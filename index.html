@@ -2576,6 +2576,8 @@
             const dayOfWeek = curr.day(); // 0 = Sunday, 6 = Saturday
             const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
             const defaultStatus = isWeekend ? 'Weekend' : (hasLogEntry ? 'Present' : 'Absent');
+            const rowRate = dayOfWeek === 6 ? dailyRate : dailyRate * 1.30;
+            const displayRate = isWeekend ? rowRate : Number(rate);
             
             row.innerHTML = `
                 <td class="ps-4">
@@ -2601,7 +2603,7 @@
                 <td>
                     <span class="text-muted" style="font-size:0.75rem;">—</span>
                 </td>
-                <td class="text-end pe-4 fw-bold row-total">₱ ${isWeekend ? (dailyRate * 1.30).toFixed(2) : rate}.00</td>
+                <td class="text-end pe-4 fw-bold row-total">₱ ${displayRate.toFixed(2)}</td>
             `;
             tbody.appendChild(row);
             
@@ -2740,7 +2742,8 @@
     function calculate() {
         const rows = document.querySelectorAll('#timesheetBody tr');
         const dailyRate = parseFloat(document.getElementById('dailyRate').value) || 0;
-        const weekendRate = dailyRate * 1.30;
+        const sundayRate = dailyRate * 1.30;
+        const saturdayRate = dailyRate;
         const otMultiplier = parseFloat(document.getElementById('otMultiplier').value) || 1.25;
         let grossTotal = 0;
         let totalHours = 0;
@@ -2749,7 +2752,8 @@
         rows.forEach(row => {
             const status = row.querySelector('.t-status').value;
             const date = moment(row.dataset.date);
-            const isWeekend = date.day() === 0 || date.day() === 6; // Sunday or Saturday
+            const isSaturday = date.day() === 6;
+            const isWeekend = date.day() === 0 || isSaturday; // Sunday or Saturday
             let netHours = 0;
             let amount = 0;
             let requiresOvertimeApproval = false;
@@ -2818,7 +2822,8 @@
                     netHours = hoursResult.totalComputedHours;
                     requiresOvertimeApproval = hoursResult.requiresOvertimeApproval;
                     overtimeHours = hoursResult.overtimeHours;
-                    const hourlyRate = weekendRate / 8;
+                    const effectiveWeekendRate = isSaturday ? saturdayRate : sundayRate;
+                    const hourlyRate = effectiveWeekendRate / 8;
                     const regHours = Math.min(netHours, 8);
                     const otHours = Math.max(0, netHours - 8);
 
