@@ -2470,9 +2470,10 @@
         const start = document.getElementById('startDate').value;
         const end = document.getElementById('endDate').value;
         const rate = document.getElementById('dailyRate').value;
+        const dailyRate = Number.parseFloat(rate) || 0;
         const otMultiplier = document.getElementById('otMultiplier').value;
 
-        if (!rate) {
+        if (!rate || dailyRate <= 0) {
             showNotification({
                 type: 'warning',
                 title: 'Missing Daily Rate',
@@ -2577,7 +2578,8 @@
             const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
             const defaultStatus = isWeekend ? 'Weekend' : (hasLogEntry ? 'Present' : 'Absent');
             const rowRate = dayOfWeek === 6 ? dailyRate : dailyRate * 1.30;
-            const displayRate = isWeekend ? rowRate : Number(rate);
+            const displayRate = Number.isFinite(rowRate) ? rowRate : dailyRate;
+            const displayRateValue = Number(displayRate || 0);
             
             row.innerHTML = `
                 <td class="ps-4">
@@ -2603,7 +2605,7 @@
                 <td>
                     <span class="text-muted" style="font-size:0.75rem;">—</span>
                 </td>
-                <td class="text-end pe-4 fw-bold row-total">₱ ${displayRate.toFixed(2)}</td>
+                <td class="text-end pe-4 fw-bold row-total">₱ ${displayRateValue.toFixed(2)}</td>
             `;
             tbody.appendChild(row);
             
