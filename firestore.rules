@@ -1,3 +1,5 @@
+rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
     // Helper functions for role-based access
@@ -96,7 +98,13 @@ service cloud.firestore {
                'totalIncentives',
                'totalBonuses',
                'totalAmount',
-               'savedAt'
+               'savedAt',
+               'approvalStatus',
+               'submittedAt',
+               'reviewedAt',
+               'reviewedBy',
+               'reviewNote',
+               'revisionNumber'
              ]) &&
              data.uid is string &&
              data.uid == userId &&
@@ -114,7 +122,154 @@ service cloud.firestore {
              (!('totalIncentives' in data) || (data.totalIncentives is number && data.totalIncentives >= 0 && data.totalIncentives <= 100000000)) &&
              (!('totalBonuses' in data) || (data.totalBonuses is number && data.totalBonuses >= 0 && data.totalBonuses <= 100000000)) &&
              data.totalAmount is number && data.totalAmount >= -100000000 && data.totalAmount <= 100000000 &&
+             data.get('approvalStatus', 'draft') in ['draft', 'submitted', 'approved', 'rejected'] &&
+             (!('submittedAt' in data) || data.submittedAt == null || data.submittedAt is timestamp) &&
+             (!('reviewedAt' in data) || data.reviewedAt == null || data.reviewedAt is timestamp) &&
+             (!('reviewedBy' in data) || data.reviewedBy == null || (data.reviewedBy is string && data.reviewedBy.size() <= 128)) &&
+             (!('reviewNote' in data) || (data.reviewNote is string && data.reviewNote.size() <= 500)) &&
+             (!('revisionNumber' in data) || (data.revisionNumber is int && data.revisionNumber >= 1 && data.revisionNumber <= 1000000)) &&
              data.savedAt is timestamp;
+    }
+
+    function timesheetAuditPath(sheetId, revision) {
+      return /databases/$(database)/documents/timesheet_audit/$(sheetId + '_' + string(revision));
+    }
+
+    function hasTimesheetAuditAfter(userId, sheetId, revision, action) {
+      let auditPath = timesheetAuditPath(sheetId, revision);
+      return existsAfter(auditPath) &&
+             getAfter(auditPath).data.employeeUid == userId &&
+             getAfter(auditPath).data.sheetId == sheetId &&
+             getAfter(auditPath).data.revision == revision &&
+             getAfter(auditPath).data.actorUid == request.auth.uid &&
+             getAfter(auditPath).data.action == action;
+    }
+
+    function employeeCanEditTimesheet(oldData, newData, userId, sheetId) {
+      return isOwner(userId) &&
+             oldData.get('approvalStatus', 'draft') in ['draft', 'rejected'] &&
+             newData.get('approvalStatus', 'draft') == oldData.get('approvalStatus', 'draft') &&
+             newData.revisionNumber == oldData.get('revisionNumber', 0) + 1 &&
+             hasTimesheetAuditAfter(userId, sheetId, newData.revisionNumber, 'updated') &&
+             newData.diff(oldData).affectedKeys().hasOnly([
+               'uid', 'empName', 'startDate', 'endDate', 'dailyRate', 'otMultiplier',
+               'timesheetData', 'salaryAdvances', 'incentives', 'bonuses',
+               'totalAdvances', 'totalIncentives', 'totalBonuses', 'totalAmount', 'revisionNumber',
+               'savedAt', 'approvalStatus', 'submittedAt', 'reviewedAt', 'reviewedBy', 'reviewNote'
+             ]) &&
+             newData.get('submittedAt', null) == oldData.get('submittedAt', null) &&
+             newData.get('reviewedAt', null) == oldData.get('reviewedAt', null) &&
+             newData.get('reviewedBy', null) == oldData.get('reviewedBy', null) &&
+             newData.get('reviewNote', '') == oldData.get('reviewNote', '');
+    }
+
+    function employeeCanSubmitTimesheet(oldData, newData, userId, sheetId) {
+      return isOwner(userId) &&
+             oldData.get('approvalStatus', 'draft') in ['draft', 'rejected'] &&
+             newData.get('approvalStatus', '') == 'submitted' &&
+             newData.revisionNumber == oldData.get('revisionNumber', 0) + 1 &&
+             hasTimesheetAuditAfter(userId, sheetId, newData.revisionNumber, 'submitted') &&
+             newData.diff(oldData).affectedKeys().hasOnly([
+               'approvalStatus', 'submittedAt', 'reviewedAt', 'reviewedBy', 'reviewNote', 'revisionNumber'
+             ]) &&
+             newData.submittedAt is timestamp &&
+             newData.reviewedAt == null &&
+             newData.reviewedBy == null &&
+             newData.reviewNote == '';
+    }
+
+    function reviewerCanDecideTimesheet(oldData, newData, userId, sheetId) {
+      return !isOwner(userId) &&
+             canManageUser(userId) &&
+             oldData.get('approvalStatus', 'draft') == 'submitted' &&
+             newData.get('approvalStatus', '') in ['approved', 'rejected'] &&
+             newData.revisionNumber == oldData.get('revisionNumber', 0) + 1 &&
+             hasTimesheetAuditAfter(userId, sheetId, newData.revisionNumber, newData.approvalStatus) &&
+             newData.diff(oldData).affectedKeys().hasOnly([
+               'approvalStatus', 'reviewedAt', 'reviewedBy', 'reviewNote', 'revisionNumber'
+             ]) &&
+             newData.reviewedAt is timestamp &&
+             newData.reviewedBy == request.auth.uid &&
+             newData.reviewNote is string &&
+             newData.reviewNote.size() <= 500 &&
+             newData.get('submittedAt', null) == oldData.get('submittedAt', null);
+    }
+
+    function validTimesheetAudit(data) {
+      return data.keys().hasAll([
+               'employeeUid', 'sheetId', 'actorUid', 'action', 'startDate',
+               'endDate', 'occurredAt', 'revision'
+             ]) &&
+             data.keys().hasOnly([
+               'employeeUid', 'sheetId', 'actorUid', 'action', 'startDate',
+               'endDate', 'occurredAt', 'totalAmount', 'approvalStatus',
+               'note', 'previousRecord', 'revision'
+             ]) &&
+             data.employeeUid is string &&
+             data.sheetId is string && data.sheetId.size() <= 150 &&
+             data.actorUid == request.auth.uid &&
+             data.action in ['created', 'updated', 'submitted', 'approved', 'rejected', 'deleted'] &&
+             data.revision is int && data.revision >= 1 && data.revision <= 1000000 &&
+             validDate(data.startDate) &&
+             validDate(data.endDate) &&
+             data.startDate <= data.endDate &&
+             data.occurredAt is timestamp &&
+             (!('totalAmount' in data) || data.totalAmount is number) &&
+             (!('approvalStatus' in data) || data.approvalStatus is string) &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 500)) &&
+             (!('previousRecord' in data) || validTimesheetPayload(data.previousRecord, data.employeeUid));
+    }
+
+    function validTimesheetAuditActor(data) {
+      return (isOwner(data.employeeUid) && data.action in ['created', 'updated', 'submitted', 'deleted']) ||
+             (isAdmin() && data.action == 'deleted') ||
+             (!isOwner(data.employeeUid) && canManageUser(data.employeeUid) &&
+              data.action in ['approved', 'rejected']);
+    }
+
+    function timesheetAuditMatchesTransition(data) {
+      let sheetPath = /databases/$(database)/documents/employees/$(data.employeeUid)/timesheets/$(data.sheetId);
+      return (data.action == 'created' &&
+              !exists(sheetPath) &&
+              existsAfter(sheetPath) &&
+              getAfter(sheetPath).data.uid == data.employeeUid &&
+              getAfter(sheetPath).data.get('approvalStatus', 'draft') == 'draft' &&
+              getAfter(sheetPath).data.revisionNumber == data.revision &&
+              !('previousRecord' in data)) ||
+             (data.action == 'updated' &&
+              exists(sheetPath) &&
+              existsAfter(sheetPath) &&
+              data.previousRecord == get(sheetPath).data &&
+              getAfter(sheetPath).data.get('approvalStatus', 'draft') == get(sheetPath).data.get('approvalStatus', 'draft') &&
+              getAfter(sheetPath).data.revisionNumber == get(sheetPath).data.get('revisionNumber', 0) + 1 &&
+              getAfter(sheetPath).data.revisionNumber == data.revision) ||
+             (data.action == 'submitted' &&
+              exists(sheetPath) &&
+              existsAfter(sheetPath) &&
+              data.previousRecord == get(sheetPath).data &&
+              get(sheetPath).data.get('approvalStatus', 'draft') in ['draft', 'rejected'] &&
+              getAfter(sheetPath).data.get('approvalStatus', '') == 'submitted' &&
+              getAfter(sheetPath).data.revisionNumber == get(sheetPath).data.get('revisionNumber', 0) + 1 &&
+              getAfter(sheetPath).data.revisionNumber == data.revision) ||
+             (data.action in ['approved', 'rejected'] &&
+              exists(sheetPath) &&
+              existsAfter(sheetPath) &&
+              data.previousRecord == get(sheetPath).data &&
+              get(sheetPath).data.get('approvalStatus', 'draft') == 'submitted' &&
+              getAfter(sheetPath).data.get('approvalStatus', '') == data.action &&
+              getAfter(sheetPath).data.revisionNumber == get(sheetPath).data.get('revisionNumber', 0) + 1 &&
+              getAfter(sheetPath).data.revisionNumber == data.revision) ||
+             (data.action == 'deleted' &&
+              exists(sheetPath) &&
+              !existsAfter(sheetPath) &&
+              data.previousRecord == get(sheetPath).data &&
+              data.revision == get(sheetPath).data.get('revisionNumber', 0) + 1);
+    }
+
+    function timesheetCanBeDeletedWithAudit(userId, sheetId, oldData) {
+      let revision = oldData.get('revisionNumber', 0) + 1;
+      return hasTimesheetAuditAfter(userId, sheetId, revision, 'deleted') &&
+             getAfter(timesheetAuditPath(sheetId, revision)).data.previousRecord == oldData;
     }
 
     function hasPrivilegedTitle(data) {
@@ -167,9 +322,17 @@ service cloud.firestore {
       // Timesheets subcollection
       match /timesheets/{sheetId} {
         allow read: if canManageUser(userId);
-        allow create: if canManageUser(userId) && validTimesheetPayload(request.resource.data, userId);
-        allow update: if canManageUser(userId) && validTimesheetPayload(request.resource.data, userId);
-        allow delete: if isAdmin() || isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         validTimesheetPayload(request.resource.data, userId) &&
+                         request.resource.data.get('approvalStatus', 'draft') == 'draft' &&
+                         request.resource.data.revisionNumber == 1 &&
+                         hasTimesheetAuditAfter(userId, sheetId, 1, 'created');
+        allow update: if validTimesheetPayload(request.resource.data, userId) &&
+                         (employeeCanEditTimesheet(resource.data, request.resource.data, userId, sheetId) ||
+                          employeeCanSubmitTimesheet(resource.data, request.resource.data, userId, sheetId) ||
+                          reviewerCanDecideTimesheet(resource.data, request.resource.data, userId, sheetId));
+        allow delete: if (isAdmin() || isOwner(userId)) &&
+                         timesheetCanBeDeletedWithAudit(userId, sheetId, resource.data);
       }
       
       // Time-ins subcollection
@@ -212,6 +375,16 @@ service cloud.firestore {
       allow update: if (isAdmin() || isOwnerFromField(resource.data)) &&
                        validMonthlyRecordPayload(request.resource.data);
       allow delete: if isAdmin() || isOwnerFromField(resource.data);
+    }
+
+    match /timesheet_audit/{eventId} {
+      allow read: if canManageUser(resource.data.employeeUid);
+      allow create: if isAuthenticated() &&
+                       validTimesheetAudit(request.resource.data) &&
+                       validTimesheetAuditActor(request.resource.data) &&
+                       timesheetAuditMatchesTransition(request.resource.data) &&
+                       eventId == request.resource.data.sheetId + '_' + string(request.resource.data.revision);
+      allow update, delete: if false;
     }
   }
 }

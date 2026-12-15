@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
-    "build": "mkdir -p public && cp -r index.html daily.html profile.html firebaseConfig.js rbac.js validation.js sessionTimeout.js public/ 2>/dev/null || true",
+    "build": "node -e \"const fs=require('fs'); fs.mkdirSync('public/assets',{recursive:true}); ['index.html','daily.html','profile.html','glassmorphism.css','firebaseConfig.js','rbac.js','validation.js','sessionTimeout.js'].forEach(f=>{if(fs.existsSync(f))fs.copyFileSync(f,'public/'+f)}); if(fs.existsSync('assets/logo.jpg'))fs.copyFileSync('assets/logo.jpg','public/assets/logo.jpg');\"",
     "serve": "firebase serve",
     "start": "firebase serve",
     "deploy:firebase": "firebase deploy --token $FIREBASE_TOKEN"

@@ -7,7 +7,7 @@
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     
     <style>
         body {
@@ -150,6 +150,14 @@
         .password-toggle-icon:hover {
             color: #d4af37;
             transform: scale(1.15);
+        }
+
+        .profile-password-toggle {
+            border: 0;
+            background: transparent;
+            color: #1a2b4d;
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
         }
 
         .password-feedback {
@@ -394,6 +402,7 @@
             }
         }
     </style>
+    <link href="glassmorphism.css" rel="stylesheet">
 </head>
 <body>
 
@@ -430,16 +439,30 @@
 
         <!-- Read-Only Information Section -->
         <div class="row mb-4">
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="info-box">
                     <div class="info-label">Email Address</div>
                     <div class="info-value" id="emailDisplay">-</div>
                 </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="info-box">
                     <div class="info-label">Username</div>
                     <div class="info-value" id="usernameDisplay">-</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="info-box">
+                    <div class="info-label">Password</div>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="info-value" id="passwordDisplay">********</div>
+                        <button type="button" class="profile-password-toggle" id="profilePasswordToggle"
+                            onclick="toggleProfilePasswordVisibility()" aria-label="Show password information"
+                            title="Show password information">
+                            <i class="fas fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <small class="text-muted">For security, the existing password cannot be retrieved.</small>
                 </div>
             </div>
         </div>
@@ -479,7 +502,7 @@
                 </div>
                 <div class="col-md-6">
                     <label for="dateJoined" class="form-label">Date Joined (Read-Only)</label>
-                    <input type="text" class="form-control" id="dateJoined" readonly style="background-color: #f8f9fa;">
+                    <input type="text" class="form-control readonly-input" id="dateJoined" readonly>
                 </div>
             </div>
 
@@ -792,6 +815,20 @@
         }
     };
 
+    window.toggleProfilePasswordVisibility = function() {
+        const display = document.getElementById('passwordDisplay');
+        const button = document.getElementById('profilePasswordToggle');
+        const icon = button.querySelector('i');
+        const isMasked = display.dataset.revealed !== 'true';
+
+        display.textContent = isMasked ? 'Cannot be viewed; use Change Password below.' : '********';
+        display.dataset.revealed = isMasked ? 'true' : 'false';
+        icon.classList.toggle('fa-eye', !isMasked);
+        icon.classList.toggle('fa-eye-slash', isMasked);
+        button.setAttribute('aria-label', isMasked ? 'Hide password information' : 'Show password information');
+        button.title = isMasked ? 'Hide password information' : 'Show password information';
+    };
+
     window.validatePasswordForm = function() {
         const currentPassword = document.getElementById('currentPassword').value;
         const newPassword = document.getElementById('newPassword').value;
@@ -979,7 +1016,9 @@
 
     function showAlert(message, type) {
         const alertContainer = document.getElementById('alertContainer');
-        const alertClass = type === 'success' ? 'alert-success-custom' : 'alert-danger-custom';
+        const alertClass = type === 'success'
+            ? 'alert-success-custom'
+            : (type === 'warning' ? 'alert-warning-custom' : 'alert-danger-custom');
         const alertHTML = `<div class="alert-custom ${alertClass}" role="alert">${message}</div>`;
         alertContainer.innerHTML = alertHTML;
         

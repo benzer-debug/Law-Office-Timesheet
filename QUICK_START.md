@@ -93,6 +93,14 @@ users collection → user-id → role field → change to 'manager' or 'admin'
 - Timesheet time validation (end time > start time)
 - XSS prevention via input sanitization
 
+### Semi-Monthly Timesheet History
+- Use **1st–15th** or **16th–Month End** to fill the pay-period dates.
+- Click **Go** to generate the timesheet, review or edit it, then choose **Save Period Record**.
+- After saving, choose **Submit for Review**. Submitted and approved records are locked; a manager must reject a submission before the employee can edit and resubmit it.
+- Managers review submitted records from an employee's **Timesheet Records** view and must provide a reason when rejecting.
+- Open **Timesheet History** to reopen a saved period, view its activity, or permanently delete it. Deletion requires confirmation and leaves an immutable audit snapshot.
+- Saving an already-saved draft or rejected date range asks before replacing its record. Existing unsaved periods are not automatically backfilled into history.
+
 ## 🧪 Testing Commands
 
 ```bash
@@ -107,6 +115,9 @@ npm run test:coverage
 
 # Run specific test
 npm test -- validation.test.js
+
+# Run Firestore security-rule tests (requires Java 21+)
+npm run test:rules
 ```
 
 ## 🎨 Code Quality Commands

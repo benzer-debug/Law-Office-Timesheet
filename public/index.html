@@ -7,7 +7,7 @@
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     
     <style>
         body { 
@@ -148,6 +148,60 @@
             letter-spacing: 1px;
             margin-bottom: 1rem;
             font-weight: 700;
+        }
+
+        .payroll-config-card {
+            overflow: hidden;
+            border-top: 5px solid #d4af37;
+            background: linear-gradient(145deg, #ffffff 0%, #fbfcfe 100%);
+        }
+
+        .pay-period-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+            padding: 1rem;
+            border: 1px solid #e4e9f1;
+            border-radius: 12px;
+            background: #f7f9fc;
+        }
+
+        .pay-period-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+
+        .pay-period-actions .btn {
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .timesheet-history-table thead th {
+            position: sticky;
+            top: 0;
+            background: #1a2b4d;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
+        .history-period-label {
+            color: #1a2b4d;
+            font-weight: 700;
+        }
+
+        @media (max-width: 576px) {
+            .pay-period-toolbar {
+                align-items: stretch;
+            }
+
+            .pay-period-actions,
+            .pay-period-actions .btn {
+                width: 100%;
+            }
         }
 
         .priority-note-inline {
@@ -1179,6 +1233,7 @@
             }
         }
     </style>
+    <link href="glassmorphism.css" rel="stylesheet">
 </head>
 <body>
 
@@ -1201,8 +1256,14 @@
 
 <div id="authContainer" class="container mt-5">
     <div class="row justify-content-center">
-        <div class="col-md-6">
+        <div class="col-md-6 col-lg-5">
             <div class="card p-4">
+                <div class="auth-brand-banner">
+                    <img src="assets/logo.jpg" alt="Repol Law Office Logo" class="firm-logo-image" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
+                    <i class="fas fa-gavel firm-logo-fallback-icon fa-2x mb-2" style="display:none;"></i>
+                    <div class="auth-brand-title">Repol Law Office</div>
+                    <div class="auth-brand-subtitle">Timesheet &amp; Payroll Portal</div>
+                </div>
                 <h3 class="text-center mb-4">Employee Login</h3>
                 <div id="loginForm">
                     <div class="mb-3">
@@ -1271,30 +1332,30 @@
 </div>
 
 <!-- Inactivity Warning Modal -->
-<div id="inactivityWarningModal" class="modal" style="display: none; background-color: rgba(0, 0, 0, 0.5); position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; align-items: center; justify-content: center;">
-    <div class="modal-dialog" style="width: 100%; max-width: 400px;">
+<div id="inactivityWarningModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; align-items: center; justify-content: center;">
+    <div class="modal-dialog" style="width: 100%; max-width: 420px; margin: 1rem;">
         <div class="modal-content">
-            <div class="modal-header" style="background: linear-gradient(90deg, #d4af37 0%, #c19a3d 100%); color: #1a2b4d; border: none;">
-                <h5 class="modal-title"><i class="fas fa-exclamation-triangle"></i> Session Timeout Warning</h5>
-                <button type="button" class="btn-close btn-close-white" onclick="if (window.sessionTimeoutManager) { window.sessionTimeoutManager.resetTimer(); } document.getElementById('inactivityWarningModal').style.display='none'" style="background-color: transparent; opacity: 0.7;"></button>
+            <div class="modal-header" style="padding: 1.15rem 1.4rem;">
+                <h5 class="modal-title"><i class="fas fa-exclamation-triangle me-2" style="color: var(--glass-gold);"></i>Session Timeout Warning</h5>
+                <button type="button" class="btn-close btn-close-white" onclick="if (window.sessionTimeoutManager) { window.sessionTimeoutManager.resetTimer(); } document.getElementById('inactivityWarningModal').style.display='none'"></button>
             </div>
             <div class="modal-body" style="padding: 1.5rem;">
-                <p style="color: #2c3e50; font-size: 1rem; margin-bottom: 1rem;">
+                <p style="font-size: 1rem; margin-bottom: 0.85rem;">
                     <strong>Your session will expire in 30 seconds</strong> due to inactivity.
                 </p>
-                <p style="color: #666; font-size: 0.9rem; margin-bottom: 1.5rem;">
+                <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 1.25rem;">
                     Click <strong>"Continue Session"</strong> to stay logged in, or you will be automatically logged out.
                 </p>
-                <div class="alert alert-warning" style="margin: 1rem 0; padding: 0.75rem; background-color: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; color: #856404; font-size: 0.9rem;">
-                    <i class="fas fa-info-circle"></i> Any unsaved work will be lost.
+                <div class="glass-rules-alert" style="margin: 0.75rem 0 0;">
+                    <i class="fas fa-info-circle me-1"></i> Any unsaved work will be lost.
                 </div>
             </div>
-            <div class="modal-footer" style="border-top: 1px solid #e0e0e0; padding: 1rem;">
-                <button type="button" class="btn" onclick="if (window.sessionTimeoutManager) { window.sessionTimeoutManager.logout(); } else if (typeof logout === 'function') { logout(); }" style="background-color: #dc3545; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer;">
-                    <i class="fas fa-sign-out-alt"></i> Logout Now
+            <div class="modal-footer" style="padding: 1rem 1.4rem;">
+                <button type="button" class="btn danger-action-btn" onclick="if (window.sessionTimeoutManager) { window.sessionTimeoutManager.logout(); } else if (typeof logout === 'function') { logout(); }">
+                    <i class="fas fa-sign-out-alt me-1"></i> Logout Now
                 </button>
-                <button type="button" class="btn btn-primary" onclick="if (window.sessionTimeoutManager) { window.sessionTimeoutManager.resetTimer(); } document.getElementById('inactivityWarningModal').style.display='none'" style="background-color: #d4af37; color: #1a2b4d; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; font-weight: 600;">
-                    <i class="fas fa-sync-alt"></i> Continue Session
+                <button type="button" class="btn btn-primary" onclick="if (window.sessionTimeoutManager) { window.sessionTimeoutManager.resetTimer(); } document.getElementById('inactivityWarningModal').style.display='none'">
+                    <i class="fas fa-sync-alt me-1"></i> Continue Session
                 </button>
             </div>
         </div>
@@ -1350,7 +1411,7 @@
             </div>
 
             <div class="manager-toolbar">
-                <button class="pdf-button" onclick="loadTeamMembers()" style="background: #d4af37; color: #1a2b4d;">
+                <button class="pdf-button" onclick="loadTeamMembers()">
                     <i class="fas fa-sync-alt"></i> Refresh Team Members
                 </button>
                 <input type="text" id="teamSearchInput" class="form-control manager-search" placeholder="Search by name or email..." oninput="loadTeamMembers()">
@@ -1396,19 +1457,19 @@
     <div id="employeeSection">
         <!-- Employee & Salary Configuration Section Info Note - Hidden for Managers -->
         <div id="employeeInfoNote">
-            <p style="color: #1a2b4d; font-style: italic; margin-bottom: 1.5rem; font-size: 0.95rem;">
-                <i class="fas fa-info-circle" style="color: #d4af37; margin-right: 0.5rem;"></i>
-                Set your daily rate and OT multiplier, then select a date range and click "Go" to generate your timesheet from Daily Logs records.
+            <p class="glass-lead-note">
+                <i class="fas fa-info-circle"></i>
+                <span>Set your daily rate and OT multiplier, then select a date range and click "Go" to generate your timesheet from Daily Logs records.</span>
             </p>
         </div>
 
     <!-- Employee Timesheet Section - Hidden for managers/admins -->
     <div id="employeeTimesheetSection">
-    <div class="card p-4 mb-4">
+    <div class="card payroll-config-card p-4 mb-4">
         <h5 class="section-header mb-4"><i class="fas fa-user-tie"></i> Employee & Salary Configuration</h5>
-        <p style="color: #d4af37; font-style: italic; margin-bottom: 1.5rem; font-size: 0.9rem; padding: 10px; background-color: #f8f4e6; border-left: 3px solid #d4af37; border-radius: 4px;">
-            <i class="fas fa-exclamation-triangle" style="margin-right: 0.5rem;"></i>
-            <strong>Note:</strong> This section must be used when generating PDF sending it to gmail.
+        <p class="glass-callout">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Note:</strong> Confirm the employee, rate, overtime multiplier, and pay period before generating, saving, or emailing a timesheet.
         </p>
         <div class="row g-3">
             <div class="col-md-3">
@@ -1435,29 +1496,46 @@
                 <button class="btn btn-dark w-100" onclick="generateSheet().catch(e => console.error(e))">Go</button>
             </div>
         </div>
+        <div class="pay-period-toolbar">
+            <div>
+                <div class="fw-bold">Semi-monthly pay periods</div>
+                <small class="text-muted">Choose a period to fill the date range. You can still adjust either date.</small>
+            </div>
+            <div class="pay-period-actions">
+                <button type="button" class="btn btn-outline-primary" onclick="setPayrollPeriod('first')">
+                    <i class="fas fa-calendar-day"></i> 1st–15th
+                </button>
+                <button type="button" class="btn btn-outline-primary" onclick="setPayrollPeriod('second')">
+                    <i class="fas fa-calendar-check"></i> 16th–Month End
+                </button>
+                <button type="button" class="btn btn-outline-secondary" onclick="openTimesheetHistory()">
+                    <i class="fas fa-clock-rotate-left"></i> Timesheet History
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- Daily Logs Information -->
-    <p style="color: #1a2b4d; font-style: italic; margin-bottom: 1.5rem; font-size: 0.95rem;">
-        <i class="fas fa-book" style="color: #1a2b4d; margin-right: 0.5rem;"></i>
-        Daily Logs show your time in/out records automatically synced from the Daily Time-In page, including date, times, break duration, and notes.
+    <p class="glass-lead-note">
+        <i class="fas fa-book"></i>
+        <span>Daily Logs show your time in/out records automatically synced from the Daily Time-In page, including date, times, break duration, and notes.</span>
     </p>
 
     <!-- Daily Logs Table Section -->
     <div class="card p-4 mb-4" style="margin-bottom: 2rem;">
         <h5 class="section-header mb-4"><i class="fas fa-calendar-check"></i> Daily Logs</h5>
 
-        <div style="background-color: #f8f9fa; border-left: 4px solid #d4af37; padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem;">
-            <h6 style="color: #1a2b4d; font-weight: 700; margin-bottom: 0.5rem;">Break Time Calculation Rule:</h6>
-            <p style="color: #666; margin: 0; font-size: 0.9rem;">
-                <i class="fas fa-info-circle" style="color: #d4af37; margin-right: 0.5rem;"></i>
-                If <strong>Total Hours > 5 hours</strong>, <strong>Break Time = 1 hour</strong> automatically deducted from rendered hours. Otherwise, Break Time = 0 hours.
+        <div class="glass-callout">
+            <h6 class="fw-bold mb-1">Break Time Calculation Rule:</h6>
+            <p class="mb-0" style="font-size: 0.9rem;">
+                <i class="fas fa-info-circle me-2"></i>
+                If <strong>Total Hours &gt; 5 hours</strong>, <strong>Break Time = 1 hour</strong> automatically deducted from rendered hours. Otherwise, Break Time = 0 hours.
             </p>
         </div>
 
         <div class="table-responsive">
-            <table class="table table-bordered table-striped mb-0" style="background-color: #fff;">
-                <thead style="background: linear-gradient(90deg, #0b3d91 0%, #ffcc00 100%); color: #fff;">
+            <table class="table table-bordered table-striped mb-0">
+                <thead>
                     <tr>
                         <th style="min-width:120px;">Date</th>
                         <th style="min-width:100px;">Time In</th>
@@ -1488,16 +1566,18 @@
     </div><!-- End employeeSection -->
     
     <!-- Timesheet Modal -->
-    <div id="timesheetModal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4);">
-        <div class="modal-content" style="background-color: #fefefe; margin: 3% auto; padding: 0; border-radius: 12px; max-width: 1100px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); overflow: hidden;">
-            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; padding: 20px; background: linear-gradient(90deg, #1a2b4d 0%, #2a3f5f 100%); border-bottom: 2px solid #d4af37;">
-                <h2 style="color: #d4af37; font-family: 'Playfair Display', serif; font-size: 1.8rem; margin: 0;">📋 Generated Timesheet</h2>
-                <button onclick="closeTimesheetModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #d4af37;">&times;</button>
+    <div id="timesheetModal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow-y: auto;">
+        <div class="modal-content" style="margin: 3% auto; padding: 0; max-width: 1120px; width: calc(100% - 24px);">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; padding: 18px 24px;">
+                <h2 style="font-family: 'Playfair Display', serif; font-size: 1.65rem; margin: 0;"><i class="fas fa-file-signature me-2"></i>Generated Timesheet</h2>
+                <button onclick="closeTimesheetModal()" style="background: none; border: none; font-size: 1.6rem; cursor: pointer; color: var(--glass-gold);">&times;</button>
             </div>
+            <div id="timesheetWorkflowBanner" class="px-4 py-2 small fw-bold status-draft">Draft · Not submitted for review</div>
             
             <div class="modal-body" style="padding: 20px; max-height: 600px; overflow-y: auto;">
+                <div class="table-responsive">
                 <table class="table table-hover mb-0">
-                    <thead style="background: linear-gradient(90deg, #1a2b4d 0%, #2a3f5f 100%); color: #d4af37; font-weight: 700; position: sticky; top: 0;">
+                    <thead style="position: sticky; top: 0; z-index: 2;">
                         <tr>
                             <th class="ps-4">Date</th>
                             <th>Time In</th>
@@ -1512,33 +1592,42 @@
                     <tbody id="timesheetBody">
                     </tbody>
                 </table>
+                </div>
             </div>
             
-            <div class="modal-footer" style="padding: 20px; border-top: 2px solid #d4af37; background-color: #f8f9fa;">
+            <div class="modal-footer" style="padding: 20px 24px;">
                 <div class="w-100">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 1rem;">
                         <div>
-                            <div style="color: #666; font-size: 0.9rem; margin-bottom: 5px;">Total Amount Payable</div>
-                            <h3 style="color: #1a2b4d; margin: 0;" id="grandTotalDisplay">₱ 0.00</h3>
+                            <div class="timesheet-summary-label mb-1">Total Amount Payable</div>
+                            <h3 style="margin: 0;" id="grandTotalDisplay">₱ 0.00</h3>
                         </div>
-                        <div class="timesheet-summary-metrics" style="display: flex; gap: 30px; text-align: center;">
+                        <div class="timesheet-summary-metrics" style="display: flex; gap: 28px; text-align: center;">
                             <div>
-                                <div style="color: #666; font-size: 0.85rem;">Days</div>
-                                <div style="color: #1a2b4d; font-weight: 700; font-size: 1.1rem;" id="daysCount">0/0</div>
+                                <div class="timesheet-summary-label">Days</div>
+                                <div class="timesheet-summary-value" id="daysCount">0/0</div>
                             </div>
                             <div>
-                                <div style="color: #666; font-size: 0.85rem;">Total Hours</div>
-                                <div style="color: #1a2b4d; font-weight: 700; font-size: 1.1rem;" id="totalHoursDisplay">0.00</div>
+                                <div class="timesheet-summary-label">Total Hours</div>
+                                <div class="timesheet-summary-value" id="totalHoursDisplay">0.00</div>
                             </div>
                             <div>
-                                <div style="color: #666; font-size: 0.85rem;">OT Rate</div>
-                                <div style="color: #1a2b4d; font-weight: 700; font-size: 1.1rem;" id="otRateDisplay">₱0.00</div>
+                                <div class="timesheet-summary-label">OT Rate</div>
+                                <div class="timesheet-summary-value" id="otRateDisplay">₱0.00</div>
                             </div>
                         </div>
-                        <button class="pdf-button" onclick="openEmailModal()" style="margin: 0;"><i class="fas fa-envelope"></i> Send PDF</button>
+                        <div class="d-flex flex-wrap gap-2 justify-content-end">
+                            <button id="saveTimesheetButton" class="btn btn-outline-primary fw-bold" onclick="saveTimesheet()">
+                                <i class="fas fa-floppy-disk"></i> Save Period Record
+                            </button>
+                            <button id="submitTimesheetButton" class="btn btn-success fw-bold" onclick="submitTimesheetForReview()" style="display: none;">
+                                <i class="fas fa-paper-plane"></i> Submit for Review
+                            </button>
+                            <button class="pdf-button" onclick="openEmailModal()" style="margin: 0;"><i class="fas fa-envelope"></i> Send PDF</button>
+                        </div>
                     </div>
-                    <div style="background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 12px; border-radius: 4px; font-size: 0.85rem; color: #856404; margin-bottom: 15px;">
-                        <strong>Status Rules:</strong> Regular Holiday = 100% if not worked, 200% if worked (first 8 hrs). Special Holiday = unpaid if not worked, 130% if worked (first 8 hrs). Sick/Vacation Leave = 100% paid. Emergency Leave = unpaid. Weekend work = 130% (first 8 hrs).
+                    <div class="glass-rules-alert">
+                        <strong>Status Rules:</strong> Regular Holiday = 100% if not worked and attendance-qualified, 200% if worked (first 8 hrs). Special Holiday = unpaid if not worked, 130% if worked (first 8 hrs). If the employee did not report on the previous workday, Regular and Special Holiday premium benefits are not paid. Sick/Vacation Leave = 100% paid. Emergency Leave = unpaid. Weekend work = 130% (first 8 hrs).
                     </div>
                     <div class="payroll-adjustments-card">
                         <div class="payroll-adjustments-title">Payroll Adjustments</div>
@@ -1640,14 +1729,12 @@
             notificationAutoCloseTimer = null;
         }
 
-        // Set type-specific styling
         const types = ['success', 'error', 'warning', 'info'];
         types.forEach(t => header.classList.remove(t));
-        
+
         const type = options.type || 'info';
         header.classList.add(type);
 
-        // Set icons based on type
         const icons = {
             success: 'fa-check-circle',
             error: 'fa-exclamation-circle',
@@ -1656,11 +1743,9 @@
         };
         icon.className = `fas ${icons[type]} notification-icon`;
 
-        // Set title and message
         title.textContent = options.title || 'Notification';
         body.innerHTML = options.message || 'No message provided.';
 
-        // Handle action button
         if (options.showAction) {
             actionBtn.style.display = 'block';
             actionBtn.textContent = options.actionText || 'Proceed';
@@ -1670,7 +1755,6 @@
             notificationCallback = null;
         }
 
-        // Show overlay
         overlay.classList.add('show');
 
         const autoCloseMs = Number(options.autoCloseMs);
@@ -1691,6 +1775,134 @@
         notificationCallback = null;
     }
 
+    const INACTIVITY_DRAFT_KEY = 'inactivityLogoutDraft';
+
+    function saveInactivityDraft() {
+        const adjustments = getPayrollAdjustments();
+        const draft = {
+            uid: auth?.currentUser?.uid || '',
+            employeeName: document.getElementById('empName')?.value || '',
+            startDate: document.getElementById('startDate')?.value || '',
+            endDate: document.getElementById('endDate')?.value || '',
+            dailyRate: document.getElementById('dailyRate')?.value || '',
+            otMultiplier: document.getElementById('otMultiplier')?.value || '',
+            adjustments: {
+                salaryAdvances: adjustments.salaryAdvances,
+                incentives: adjustments.incentives,
+                bonuses: adjustments.bonuses
+            },
+            timesheetStatus: window.currentTimesheetStatus || 'draft',
+            timesheetSaved: Boolean(window.currentTimesheetSaved),
+            rows: Array.from(document.querySelectorAll('#timesheetBody tr')).map(row => ({
+                date: row.dataset.date,
+                timeIn: row.querySelector('.t-in')?.value || '',
+                timeOut: row.querySelector('.t-out')?.value || '',
+                task: row.querySelector('.t-task')?.value || '',
+                status: row.querySelector('.t-status')?.value || '',
+                overtimeApproved: row.dataset.overtimeApproved === 'true',
+                overtimePrompted: row.dataset.overtimePrompted === 'true',
+                overtimeSignature: row.dataset.overtimeSignature || '',
+                manualTimeEdited: row.dataset.manualTimeEdited === 'true'
+            })),
+            timesheetModalOpen: document.getElementById('timesheetModal')?.style.display === 'block',
+            emailModalOpen: document.getElementById('emailModal')?.style.display === 'block',
+            monthlyModalOpen: document.getElementById('monthlyRecordsModal')?.style.display === 'block',
+            recipientEmail: document.getElementById('recipientEmail')?.value || '',
+            emailSubject: document.getElementById('emailSubject')?.value || '',
+            emailMessage: document.getElementById('emailMessage')?.value || '',
+            modalScrollTop: document.querySelector('#timesheetModal .modal-body')?.scrollTop || 0
+        };
+
+        sessionStorage.setItem(INACTIVITY_DRAFT_KEY, JSON.stringify(draft));
+    }
+
+    async function restoreInactivityDraft() {
+        const savedDraft = sessionStorage.getItem(INACTIVITY_DRAFT_KEY);
+        if (!savedDraft) return;
+
+        let draft;
+        try {
+            draft = JSON.parse(savedDraft);
+        } catch (error) {
+            console.warn('Could not restore inactivity draft:', error);
+            sessionStorage.removeItem(INACTIVITY_DRAFT_KEY);
+            return;
+        }
+
+        const currentUid = auth?.currentUser?.uid || '';
+        if (draft.uid && currentUid && draft.uid !== currentUid) {
+            sessionStorage.removeItem(INACTIVITY_DRAFT_KEY);
+            return;
+        }
+
+        document.getElementById('empName').value = draft.employeeName || '';
+        document.getElementById('startDate').value = draft.startDate || '';
+        document.getElementById('endDate').value = draft.endDate || '';
+        document.getElementById('dailyRate').value = draft.dailyRate || '800';
+        document.getElementById('otMultiplier').value = draft.otMultiplier || '1.25';
+        setPayrollAdjustments(
+            draft.adjustments?.salaryAdvances || [],
+            draft.adjustments?.incentives || [],
+            draft.adjustments?.bonuses || []
+        );
+
+        if (draft.startDate && draft.endDate && draft.rows.length > 0) {
+            await generateSheet(true);
+
+            draft.rows.forEach(savedRow => {
+                const row = document.querySelector(`#timesheetBody tr[data-date="${savedRow.date}"]`);
+                if (!row) return;
+                const timeIn = row.querySelector('.t-in');
+                const timeOut = row.querySelector('.t-out');
+                const task = row.querySelector('.t-task');
+                const status = row.querySelector('.t-status');
+
+                if (timeIn) timeIn.value = savedRow.timeIn;
+                if (timeOut) timeOut.value = savedRow.timeOut;
+                if (task) task.value = savedRow.task;
+                if (status) {
+                    status.value = savedRow.status;
+                    updateRowEditability(status);
+                }
+
+                row.dataset.overtimeApproved = savedRow.overtimeApproved ? 'true' : 'false';
+                row.dataset.overtimePrompted = savedRow.overtimePrompted ? 'true' : 'false';
+                row.dataset.overtimeSignature = savedRow.overtimeSignature || '';
+                row.dataset.manualTimeEdited = savedRow.manualTimeEdited ? 'true' : 'false';
+            });
+
+            setPayrollAdjustments(
+                draft.adjustments?.salaryAdvances || [],
+                draft.adjustments?.incentives || [],
+                draft.adjustments?.bonuses || []
+ );
+            calculate();
+            updateTimesheetWorkflowUI(
+                draft.timesheetStatus || 'draft',
+                Boolean(draft.timesheetSaved)
+            );
+
+            if (draft.timesheetModalOpen) {
+                openTimesheetModal();
+                const modalBody = document.querySelector('#timesheetModal .modal-body');
+                if (modalBody) modalBody.scrollTop = draft.modalScrollTop || 0;
+            } else {
+                closeTimesheetModal();
+            }
+        }
+
+        const recipientEmail = document.getElementById('recipientEmail');
+        const emailSubject = document.getElementById('emailSubject');
+        const emailMessage = document.getElementById('emailMessage');
+        if (recipientEmail) recipientEmail.value = draft.recipientEmail || '';
+        if (emailSubject) emailSubject.value = draft.emailSubject || '';
+        if (emailMessage) emailMessage.value = draft.emailMessage || '';
+        if (draft.emailModalOpen) document.getElementById('emailModal').style.display = 'block';
+        if (draft.monthlyModalOpen) await openMonthlyRecordsModal();
+
+        sessionStorage.removeItem(INACTIVITY_DRAFT_KEY);
+    }
+
     function handleNotificationAction() {
         if (typeof notificationCallback === 'function') {
             notificationCallback();
@@ -1698,12 +1910,11 @@
         closeNotification();
     }
 
-    // Password visibility toggle function
     function togglePasswordVisibility(fieldId) {
         const field = document.getElementById(fieldId);
         const button = event.target.closest('.password-toggle-btn');
         const icon = button.querySelector('i');
-        
+
         if (field.type === 'password') {
             field.type = 'text';
             icon.classList.remove('fa-eye');
@@ -1715,7 +1926,6 @@
         }
     }
 
-    // Auth functions
     function showSignup() {
         document.getElementById('loginForm').style.display = 'none';
         document.getElementById('signupForm').style.display = 'block';
@@ -1794,19 +2004,21 @@
             });
             setTimeout(() => {
                 document.getElementById('authContainer').style.display = 'none';
-            document.getElementById('mainApp').style.display = 'block';
-            // Ensure previous timesheet DOM is cleared for this session
-            const sheet = document.getElementById('timesheetModal');
-            const tbody = document.getElementById('timesheetBody');
-            if (tbody) tbody.innerHTML = '';
-            if (sheet) sheet.style.display = 'none';
-            // Reset totals
-            document.getElementById('grandTotalDisplay').innerText = '₱ 0.00';
-            document.getElementById('daysCount').innerText = '0/0';
-            document.getElementById('totalHoursDisplay').innerText = '0.00';
-            document.getElementById('otRateDisplay').innerText = '₱0.00';
-            loadEmployeeData(userCredential.user.uid);
-            document.getElementById('authMessage').innerText = '';
+                document.getElementById('mainApp').style.display = 'block';
+
+                if (!sessionStorage.getItem(INACTIVITY_DRAFT_KEY)) {
+                    const sheet = document.getElementById('timesheetModal');
+                    const tbody = document.getElementById('timesheetBody');
+                    if (tbody) tbody.innerHTML = '';
+                    if (sheet) sheet.style.display = 'none';
+                    document.getElementById('grandTotalDisplay').innerText = '₱ 0.00';
+                    document.getElementById('daysCount').innerText = '0/0';
+                    document.getElementById('totalHoursDisplay').innerText = '0.00';
+                    document.getElementById('otRateDisplay').innerText = '₱0.00';
+                }
+
+                restoreInactivityDraft();
+                document.getElementById('authMessage').innerText = '';
             }, 1200);
         } catch (error) {
             console.error('Login error:', error);
@@ -1947,6 +2159,7 @@
                 message: 'Your account has been successfully created. Redirecting to your timesheet...'
             });
             setTimeout(() => {
+                sessionStorage.removeItem(INACTIVITY_DRAFT_KEY);
                 document.getElementById('authContainer').style.display = 'none';
             document.getElementById('mainApp').style.display = 'block';
             // Clear any previous timesheet DOM data before showing new user's view
@@ -1985,7 +2198,13 @@
         }
     }
 
-    async function logout() {
+    async function logout(reason = 'manual') {
+        if (reason === 'inactivity') {
+            saveInactivityDraft();
+        } else {
+            sessionStorage.removeItem(INACTIVITY_DRAFT_KEY);
+        }
+
         // Destroy session timeout manager
         if (window.sessionTimeoutManager) {
             window.sessionTimeoutManager.destroy();
@@ -2041,7 +2260,7 @@
                 document.getElementById('otMultiplier').value = data.otMultiplier;
 
                 // Generate the sheet first
-                await generateSheet();
+                await generateSheet(true);
 
                 // Then populate the data
                 const rows = document.querySelectorAll('#timesheetBody tr');
@@ -2051,12 +2270,14 @@
                         rows[index].querySelector('.t-out').value = entry.timeOut;
                         rows[index].querySelector('.t-task').value = entry.task;
                         rows[index].querySelector('.t-status').value = entry.status;
+                        rows[index].dataset.manualTimeEdited = 'true';
                     }
                 });
 
                 setPayrollAdjustments(data.salaryAdvances || [], data.incentives || [], data.bonuses || []);
 
                 calculate();
+                updateTimesheetWorkflowUI(data.approvalStatus || 'draft', true, data.reviewNote || '');
                 alert('Timesheet loaded successfully!');
             } else {
                 alert('No saved timesheet found for this period.');
@@ -2066,6 +2287,316 @@
             alert('Error loading timesheet: ' + error.message);
         }
     }
+
+    window.setPayrollPeriod = function(period) {
+        const month = moment();
+        if (period === 'first') {
+            document.getElementById('startDate').value = month.clone().startOf('month').format('YYYY-MM-DD');
+            document.getElementById('endDate').value = month.clone().date(15).format('YYYY-MM-DD');
+        } else if (period === 'second') {
+            document.getElementById('startDate').value = month.clone().date(16).format('YYYY-MM-DD');
+            document.getElementById('endDate').value = month.clone().endOf('month').format('YYYY-MM-DD');
+        } else {
+            throw new Error(`Unknown payroll period: ${period}`);
+        }
+    };
+
+    function toAuditDate(value) {
+        if (value?.toDate) return value.toDate();
+        if (value?.seconds) return new Date(value.seconds * 1000);
+        return value ? new Date(value) : null;
+    }
+
+    function makeTimesheetAuditEntry(employeeUid, sheetId, action, record, note, previousRecord) {
+        const event = {
+            employeeUid,
+            sheetId,
+            action,
+            startDate: record.startDate || '',
+            endDate: record.endDate || '',
+            actorUid: auth.currentUser.uid,
+            occurredAt: new Date(),
+            revision: Number(record.revisionNumber) || 1,
+            approvalStatus: record.approvalStatus || 'draft',
+            totalAmount: Number(record.totalAmount) || 0,
+            note: sanitizePlainText(note || '', 500)
+        };
+        if (previousRecord) event.previousRecord = previousRecord;
+        return event;
+    }
+
+    window.openTimesheetHistory = async function() {
+        const user = auth.currentUser;
+        if (!user) {
+            showNotification({
+                type: 'error',
+                title: 'Not Authenticated',
+                message: 'Please log in to view timesheet history.'
+            });
+            return;
+        }
+
+        const modal = document.getElementById('timesheetHistoryModal');
+        const tableBody = document.getElementById('timesheetHistoryBody');
+        const deletedBody = document.getElementById('deletedTimesheetHistoryBody');
+        modal.style.display = 'block';
+        tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Loading saved records…</td></tr>';
+        deletedBody.innerHTML = '<tr><td colspan="3" class="text-center text-muted py-3">Loading deleted records…</td></tr>';
+
+        try {
+            const [snapshot, auditSnapshot] = await Promise.all([
+                getDocs(collection(db, 'employees', user.uid, 'timesheets')),
+                getDocs(query(collection(db, 'timesheet_audit'), where('employeeUid', '==', user.uid)))
+            ]);
+            const records = [];
+            snapshot.forEach(sheetDoc => {
+                const data = sheetDoc.data();
+                if (data.uid === user.uid) {
+                    records.push({
+                        id: sheetDoc.id,
+                        uid: user.uid,
+                        startDate: data.startDate || '',
+                        endDate: data.endDate || '',
+                        totalAmount: Number(data.totalAmount) || 0,
+                        savedAt: data.savedAt || null,
+                        approvalStatus: data.approvalStatus || 'draft'
+                    });
+                }
+            });
+            records.sort((a, b) => `${b.startDate}_${b.endDate}`.localeCompare(`${a.startDate}_${a.endDate}`));
+
+            tableBody.replaceChildren();
+            if (records.length === 0) {
+                const emptyRow = tableBody.insertRow();
+                const emptyCell = emptyRow.insertCell();
+                emptyCell.colSpan = 5;
+                emptyCell.className = 'text-center text-muted py-4';
+                emptyCell.textContent = 'No saved timesheet records yet. Generate a pay period and choose “Save Period Record.”';
+            }
+
+            records.forEach(record => {
+                const row = tableBody.insertRow();
+                const periodCell = row.insertCell();
+                periodCell.className = 'history-period-label';
+                periodCell.textContent = `${record.startDate} – ${record.endDate}`;
+
+                const statusCell = row.insertCell();
+                statusCell.textContent = record.approvalStatus.charAt(0).toUpperCase() + record.approvalStatus.slice(1);
+
+                const savedCell = row.insertCell();
+                const savedDate = toAuditDate(record.savedAt);
+                savedCell.textContent = savedDate && !Number.isNaN(savedDate.getTime())
+                    ? savedDate.toLocaleString()
+                    : 'N/A';
+
+                const amountCell = row.insertCell();
+                amountCell.className = 'text-end fw-bold';
+                amountCell.textContent = `₱ ${record.totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+                const actionCell = row.insertCell();
+                actionCell.className = 'text-end';
+                const loadButton = document.createElement('button');
+                loadButton.type = 'button';
+                loadButton.className = 'btn btn-sm btn-outline-primary fw-bold';
+                loadButton.innerHTML = '<i class="fas fa-folder-open"></i> Open';
+                loadButton.addEventListener('click', () => {
+                    window.openSavedTimesheet(record.startDate, record.endDate);
+                });
+                actionCell.appendChild(loadButton);
+
+                const activityButton = document.createElement('button');
+                activityButton.type = 'button';
+                activityButton.className = 'btn btn-sm btn-outline-secondary ms-1';
+                activityButton.textContent = 'Activity';
+                activityButton.addEventListener('click', () => window.openTimesheetAudit(record.uid, record.id));
+                actionCell.appendChild(activityButton);
+
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.className = 'btn btn-sm btn-outline-danger ms-1';
+                deleteButton.innerHTML = '<i class="fas fa-trash"></i> Delete';
+                deleteButton.addEventListener('click', () => window.deleteSavedTimesheet(record));
+                actionCell.appendChild(deleteButton);
+            });
+
+            const deletedRecords = [];
+            auditSnapshot.forEach(auditDoc => {
+                const data = auditDoc.data();
+                if (data.action === 'deleted') deletedRecords.push({ ...data, id: auditDoc.id });
+            });
+            deletedRecords.sort((a, b) => (toAuditDate(b.occurredAt)?.getTime() || 0) - (toAuditDate(a.occurredAt)?.getTime() || 0));
+            deletedBody.replaceChildren();
+            if (deletedRecords.length === 0) {
+                const emptyRow = deletedBody.insertRow();
+                const emptyCell = emptyRow.insertCell();
+                emptyCell.colSpan = 3;
+                emptyCell.className = 'text-center text-muted py-3';
+                emptyCell.textContent = 'No deleted timesheet records.';
+            } else {
+                deletedRecords.forEach(record => {
+                    const row = deletedBody.insertRow();
+                    row.insertCell().textContent = `${record.startDate || ''} – ${record.endDate || ''}`;
+                    const occurredAt = toAuditDate(record.occurredAt);
+                    row.insertCell().textContent = occurredAt && !Number.isNaN(occurredAt.getTime()) ? occurredAt.toLocaleString() : 'N/A';
+                    const actionCell = row.insertCell();
+                    actionCell.className = 'text-end';
+                    const activityButton = document.createElement('button');
+                    activityButton.type = 'button';
+                    activityButton.className = 'btn btn-sm btn-outline-secondary';
+                    activityButton.textContent = 'Activity';
+                    activityButton.addEventListener('click', () => window.openTimesheetAudit(user.uid, record.sheetId));
+                    actionCell.appendChild(activityButton);
+                });
+            }
+        } catch (error) {
+            console.error('Error loading timesheet history:', error);
+            tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-danger py-4">Could not load timesheet history. Please try again.</td></tr>';
+            deletedBody.innerHTML = '<tr><td colspan="3" class="text-center text-danger py-3">Could not load audit history.</td></tr>';
+            showNotification({
+                type: 'error',
+                title: 'History Load Failed',
+                message: error.message || 'Could not load saved timesheets.'
+            });
+        }
+    };
+
+    window.deleteSavedTimesheet = async function(record) {
+        const user = auth.currentUser;
+        if (!user || record.uid !== user.uid) return;
+        if (!window.confirm(`Permanently delete the ${record.startDate} to ${record.endDate} timesheet? This cannot be undone.`)) return;
+        try {
+            const docRef = doc(db, 'employees', user.uid, 'timesheets', record.id);
+            const snapshot = await getDoc(docRef);
+            if (!snapshot.exists()) {
+                showNotification({ type: 'warning', title: 'Record Not Found', message: 'This timesheet has already been deleted.' });
+                await window.openTimesheetHistory();
+                return;
+            }
+            const previousRecord = snapshot.data();
+            const batch = writeBatch(db);
+            const revision = (Number(previousRecord.revisionNumber) || 0) + 1;
+            const auditEvent = makeTimesheetAuditEntry(
+                user.uid, record.id, 'deleted', previousRecord, 'Timesheet permanently deleted', previousRecord
+            );
+            auditEvent.revision = revision;
+            batch.set(doc(db, 'timesheet_audit', `${record.id}_${revision}`), auditEvent);
+            batch.delete(docRef);
+            await batch.commit();
+            showNotification({ type: 'success', title: 'Timesheet Deleted', message: 'The record was permanently deleted and its audit event was retained.' });
+            await window.openTimesheetHistory();
+        } catch (error) {
+            console.error('Error deleting timesheet record:', error);
+            showNotification({ type: 'error', title: 'Delete Failed', message: error.message || 'Could not delete the timesheet.' });
+        }
+    };
+
+    window.openTimesheetAudit = async function(employeeUid, sheetId) {
+        const modal = document.getElementById('timesheetAuditModal');
+        const body = document.getElementById('timesheetAuditBody');
+        const title = document.getElementById('timesheetAuditTitle');
+        if (!modal || !body) return;
+        modal.style.display = 'block';
+        title.textContent = 'Timesheet Activity';
+        body.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Loading activity…</td></tr>';
+        try {
+            const snapshot = await getDocs(query(collection(db, 'timesheet_audit'), where('employeeUid', '==', employeeUid)));
+            const events = [];
+            snapshot.forEach(auditDoc => {
+                const data = auditDoc.data();
+                if (data.sheetId === sheetId) events.push(data);
+            });
+            events.sort((a, b) => (toAuditDate(b.occurredAt)?.getTime() || 0) - (toAuditDate(a.occurredAt)?.getTime() || 0));
+            body.replaceChildren();
+            if (events.length === 0) {
+                const row = body.insertRow();
+                const cell = row.insertCell();
+                cell.colSpan = 5;
+                cell.className = 'text-center text-muted py-4';
+                cell.textContent = 'No activity recorded for this timesheet.';
+                return;
+            }
+            events.forEach(event => {
+                const row = body.insertRow();
+                row.insertCell().textContent = event.action || 'Updated';
+                const occurredAt = toAuditDate(event.occurredAt);
+                row.insertCell().textContent = occurredAt && !Number.isNaN(occurredAt.getTime()) ? occurredAt.toLocaleString() : 'N/A';
+                row.insertCell().textContent = event.actorName || event.actorUid || 'Unknown';
+                row.insertCell().textContent = event.approvalStatus || 'draft';
+                const detailsCell = row.insertCell();
+                detailsCell.appendChild(document.createTextNode(event.note || '—'));
+                if (event.previousRecord) {
+                    const snapshotDetails = document.createElement('details');
+                    snapshotDetails.className = 'mt-1';
+                    const summary = document.createElement('summary');
+                    summary.textContent = 'View saved snapshot';
+                    const snapshotText = document.createElement('pre');
+                    snapshotText.className = 'small bg-light border rounded p-2 mt-1';
+                    snapshotText.style.maxHeight = '240px';
+                    snapshotText.style.overflow = 'auto';
+                    snapshotText.textContent = JSON.stringify(event.previousRecord, null, 2);
+                    snapshotDetails.append(summary, snapshotText);
+                    detailsCell.appendChild(snapshotDetails);
+                }
+            });
+        } catch (error) {
+            console.error('Error loading timesheet activity:', error);
+            body.innerHTML = '<tr><td colspan="5" class="text-center text-danger py-4">Could not load activity history.</td></tr>';
+            showNotification({ type: 'error', title: 'Audit Load Failed', message: error.message || 'Could not load timesheet activity.' });
+        }
+    };
+
+    window.closeTimesheetAudit = function() {
+        document.getElementById('timesheetAuditModal').style.display = 'none';
+    };
+
+    window.closeTimesheetHistory = function() {
+        document.getElementById('timesheetHistoryModal').style.display = 'none';
+    };
+
+    window.openSavedTimesheet = async function(startDate, endDate) {
+        document.getElementById('startDate').value = startDate;
+        document.getElementById('endDate').value = endDate;
+        closeTimesheetHistory();
+        await loadTimesheet();
+    };
+
+    window.updateTimesheetWorkflowUI = function(status, isSaved, reviewNote = '') {
+        const normalizedStatus = ['draft', 'rejected', 'submitted', 'approved'].includes(status) ? status : 'draft';
+        const locked = normalizedStatus === 'submitted' || normalizedStatus === 'approved';
+        window.currentTimesheetStatus = normalizedStatus;
+        window.currentTimesheetSaved = Boolean(isSaved);
+
+        const labels = {
+            draft: 'Draft · Not submitted for review',
+            rejected: 'Rejected · Edit this record and submit it again',
+            submitted: 'Submitted · Locked while awaiting manager review',
+            approved: 'Approved · This timesheet is locked'
+        };
+        const banner = document.getElementById('timesheetWorkflowBanner');
+        if (banner) {
+            banner.textContent = `${labels[normalizedStatus]}${normalizedStatus === 'rejected' && reviewNote ? ` — ${reviewNote}` : ''}`;
+            banner.classList.remove('status-draft', 'status-submitted', 'status-approved', 'status-rejected');
+            banner.classList.add(`status-${normalizedStatus}`);
+        }
+
+        const saveButton = document.getElementById('saveTimesheetButton');
+        const submitButton = document.getElementById('submitTimesheetButton');
+        if (saveButton) saveButton.disabled = locked;
+        if (submitButton) submitButton.style.display =
+            isSaved && (normalizedStatus === 'draft' || normalizedStatus === 'rejected') ? 'inline-block' : 'none';
+
+        document.querySelectorAll('#timesheetBody .t-status').forEach(statusSelect => {
+            updateRowEditability(statusSelect);
+            if (locked) {
+                const row = statusSelect.closest('tr');
+                row.querySelectorAll('.t-in, .t-out, .t-task, .t-status').forEach(input => { input.disabled = true; });
+            }
+        });
+        ['dailyRate', 'otMultiplier'].forEach(id => {
+            const input = document.getElementById(id);
+            if (input) input.disabled = locked;
+        });
+    };
 
     async function saveTimesheet() {
         const user = auth.currentUser;
@@ -2078,6 +2609,23 @@
         const otMultiplier = document.getElementById('otMultiplier').value;
 
         const rows = document.querySelectorAll('#timesheetBody tr');
+        if (!startDate || !endDate || moment(endDate).isBefore(moment(startDate), 'day')) {
+            showNotification({
+                type: 'warning',
+                title: 'Invalid Pay Period',
+                message: 'Choose a valid start and end date before saving this timesheet.'
+            });
+            return;
+        }
+        if (rows.length === 0) {
+            showNotification({
+                type: 'warning',
+                title: 'No Timesheet to Save',
+                message: 'Generate the selected pay period before saving its record.'
+            });
+            return;
+        }
+
         const timesheetData = Array.from(rows).map(row => ({
             date: row.dataset.date,
             timeIn: row.querySelector('.t-in').value,
@@ -2098,12 +2646,27 @@
         }
 
         try {
+            const docRef = doc(db, 'employees', user.uid, 'timesheets', `${startDate}_${endDate}`);
+            const existingRecord = await getDoc(docRef);
+            const previousRecord = existingRecord.exists() ? existingRecord.data() : null;
+            const existingStatus = previousRecord?.approvalStatus || 'draft';
+            if (existingStatus === 'submitted' || existingStatus === 'approved') {
+                showNotification({
+                    type: 'warning',
+                    title: 'Timesheet Locked',
+                    message: 'Submitted or approved timesheets cannot be changed. A manager must reject a submitted record before it can be edited.'
+                });
+                return;
+            }
+            if (existingRecord.exists() && !window.confirm('A saved record already exists for this period. Replace it with the current timesheet?')) {
+                return;
+            }
+
             await setDoc(doc(db, 'employees', user.uid), {
                 hasTimesheets: true
             }, { merge: true });
 
-            const docRef = doc(db, 'employees', user.uid, 'timesheets', `${startDate}_${endDate}`);
-            await setDoc(docRef, {
+            const record = {
                 uid: user.uid,
                 empName,
                 startDate,
@@ -2118,14 +2681,139 @@
                 totalIncentives: adjustments.totalIncentives,
                 totalBonuses: adjustments.totalBonuses,
                 totalAmount: parseFloat(document.getElementById('grandTotalDisplay').innerText.replace('₱ ', '').replace(/,/g, '')),
-                savedAt: new Date()
+                savedAt: new Date(),
+                approvalStatus: existingStatus,
+                submittedAt: previousRecord?.submittedAt || null,
+                reviewedAt: previousRecord?.reviewedAt || null,
+                reviewedBy: previousRecord?.reviewedBy || null,
+                reviewNote: previousRecord?.reviewNote || ''
+            };
+            record.revisionNumber = (Number(previousRecord?.revisionNumber) || 0) + 1;
+            const batch = writeBatch(db);
+            batch.set(docRef, record);
+            batch.set(doc(db, 'timesheet_audit', `${docRef.id}_${record.revisionNumber}`), makeTimesheetAuditEntry(
+                user.uid,
+                docRef.id,
+                previousRecord ? 'updated' : 'created',
+                record,
+                previousRecord ? 'Saved draft changes' : 'Timesheet draft created',
+                previousRecord || undefined
+            ));
+            await batch.commit();
+            updateTimesheetWorkflowUI(record.approvalStatus, true, record.reviewNote);
+            showNotification({
+                type: 'success',
+                title: 'Timesheet Saved',
+                message: `The ${startDate} to ${endDate} pay-period record is now in your history.`
             });
-            alert('Timesheet saved successfully!');
         } catch (error) {
             console.error('Error saving timesheet:', error);
             alert('Error saving timesheet: ' + error.message);
         }
     }
+
+    async function submitTimesheetForReview() {
+        const user = auth.currentUser;
+        if (!user) return;
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+        if (!startDate || !endDate) return;
+        try {
+            const docRef = doc(db, 'employees', user.uid, 'timesheets', `${startDate}_${endDate}`);
+            const snapshot = await getDoc(docRef);
+            if (!snapshot.exists()) {
+                showNotification({ type: 'warning', title: 'Save Before Submitting', message: 'Save this timesheet draft before submitting it for review.' });
+                return;
+            }
+            const previousRecord = snapshot.data();
+            const status = previousRecord.approvalStatus || 'draft';
+            if (status !== 'draft' && status !== 'rejected') {
+                showNotification({ type: 'warning', title: 'Cannot Submit', message: 'Only draft or rejected timesheets can be submitted.' });
+                updateTimesheetWorkflowUI(status, true, previousRecord.reviewNote || '');
+                return;
+            }
+
+            const batch = writeBatch(db);
+            const revision = (Number(previousRecord.revisionNumber) || 0) + 1;
+            batch.update(docRef, {
+                approvalStatus: 'submitted',
+                submittedAt: new Date(),
+                reviewedAt: null,
+                reviewedBy: null,
+                reviewNote: '',
+                revisionNumber: revision
+            });
+            const auditEvent = makeTimesheetAuditEntry(
+                user.uid, docRef.id, 'submitted', previousRecord, 'Submitted for manager review', previousRecord
+            );
+            auditEvent.approvalStatus = 'submitted';
+            auditEvent.revision = revision;
+            batch.set(doc(db, 'timesheet_audit', `${docRef.id}_${revision}`), auditEvent);
+            await batch.commit();
+            updateTimesheetWorkflowUI('submitted', true);
+            showNotification({ type: 'success', title: 'Submitted for Review', message: 'This timesheet is now locked until a manager approves or rejects it.' });
+        } catch (error) {
+            console.error('Error submitting timesheet:', error);
+            showNotification({ type: 'error', title: 'Submission Failed', message: error.message || 'Could not submit the timesheet.' });
+        }
+    }
+
+    window.submitTimesheetForReview = submitTimesheetForReview;
+
+    window.reviewEmployeeTimesheet = async function(employeeUid, sheetId, decision) {
+        const user = auth.currentUser;
+        if (!user || !['approve', 'reject'].includes(decision)) return;
+        let note = '';
+        if (decision === 'reject') {
+            note = window.prompt('Enter a reason for rejecting this timesheet:') || '';
+            note = sanitizePlainText(note, 500);
+            if (!note.trim()) {
+                showNotification({ type: 'warning', title: 'Reason Required', message: 'Enter a rejection reason so the employee knows what to correct.' });
+                return;
+            }
+        }
+
+        try {
+            const docRef = doc(db, 'employees', employeeUid, 'timesheets', sheetId);
+            const snapshot = await getDoc(docRef);
+            if (!snapshot.exists()) {
+                showNotification({ type: 'warning', title: 'Timesheet Not Found', message: 'The record may have been deleted.' });
+                return;
+            }
+            const previousRecord = snapshot.data();
+            if ((previousRecord.approvalStatus || 'draft') !== 'submitted') {
+                showNotification({ type: 'warning', title: 'Already Reviewed', message: 'Only submitted timesheets can be reviewed.' });
+                return;
+            }
+            const nextStatus = decision === 'approve' ? 'approved' : 'rejected';
+            const reviewNote = decision === 'reject' ? note : '';
+            const batch = writeBatch(db);
+            const revision = (Number(previousRecord.revisionNumber) || 0) + 1;
+            batch.update(docRef, {
+                approvalStatus: nextStatus,
+                reviewedAt: new Date(),
+                reviewedBy: user.uid,
+                reviewNote,
+                revisionNumber: revision
+            });
+            const auditEvent = makeTimesheetAuditEntry(
+                employeeUid, sheetId, nextStatus, previousRecord, reviewNote || 'Approved by manager', previousRecord
+            );
+            auditEvent.approvalStatus = nextStatus;
+            auditEvent.revision = revision;
+            batch.set(doc(db, 'timesheet_audit', `${sheetId}_${revision}`), auditEvent);
+            await batch.commit();
+            showNotification({
+                type: 'success',
+                title: nextStatus === 'approved' ? 'Timesheet Approved' : 'Timesheet Rejected',
+                message: nextStatus === 'approved' ? 'The timesheet has been approved and locked.' : 'The employee can edit and resubmit this timesheet.'
+            });
+            await window.viewEmployeeRecords(employeeUid, previousRecord.empName || 'Employee');
+        } catch (error) {
+            console.error('Error reviewing timesheet:', error);
+            showNotification({ type: 'error', title: 'Review Failed', message: error.message || 'Could not update the timesheet review.' });
+        }
+    };
 
     // Initialize date display
     try {
@@ -2155,7 +2843,7 @@
         const status = statusSelect.value;
 
         // Enable fields for statuses that might involve time entry
-        const editableStatuses = ['Present', 'Weekend', 'Regular Holiday', 'Special Holiday'];
+        const editableStatuses = ['Present', 'Weekend', 'Absent', 'Regular Holiday', 'Special Holiday'];
         const isEditable = editableStatuses.includes(status);
 
         timeInInput.disabled = !isEditable;
@@ -2226,6 +2914,33 @@
         };
     }
 
+    let preHolidayAttendanceMap = {};
+
+    function isPreHolidayAttendanceEligible(holidayDateStr) {
+        let previousWorkDate = moment(holidayDateStr, 'YYYY-MM-DD', true);
+        if (!previousWorkDate.isValid()) return false;
+
+        previousWorkDate.subtract(1, 'days');
+        while (previousWorkDate.day() === 0 || previousWorkDate.day() === 6) {
+            previousWorkDate.subtract(1, 'days');
+        }
+
+        const previousDateStr = previousWorkDate.format('YYYY-MM-DD');
+        const previousRow = document.querySelector(`#timesheetBody tr[data-date="${previousDateStr}"]`);
+        if (previousRow) {
+            const previousStatus = previousRow.querySelector('.t-status')?.value || '';
+            const previousTimeIn = previousRow.querySelector('.t-in')?.value || '';
+            const previousTimeOut = previousRow.querySelector('.t-out')?.value || '';
+            return (previousStatus === 'Present' || previousStatus === 'Weekend') &&
+                Boolean(previousTimeIn) && Boolean(previousTimeOut);
+        }
+
+        const previousLog = preHolidayAttendanceMap[previousDateStr];
+        return Boolean(previousLog && previousLog.timeIn && previousLog.timeOut);
+    }
+
+    window.isPreHolidayAttendanceEligible = isPreHolidayAttendanceEligible;
+
     function updateOvertimeFlagUI(row, requiresApproval, overtimeHours, isApproved) {
         const taskCell = row.querySelector('.t-task')?.closest('td');
         if (!taskCell) return;
@@ -2247,10 +2962,10 @@
         }
 
         if (isApproved) {
-            flagEl.style.color = '#198754';
+            flagEl.style.color = '#6ee7b7';
             flagEl.textContent = `✅ Overtime Approved (${overtimeHours.toFixed(2)} hrs)`;
         } else {
-            flagEl.style.color = '#dc3545';
+            flagEl.style.color = '#fca5a5';
             flagEl.textContent = `⚠ Overtime Approval Required (${overtimeHours.toFixed(2)} hrs)`;
         }
     }
@@ -2258,6 +2973,7 @@
     function handleTimeFieldChange(inputEl) {
         const row = inputEl.closest('tr');
         if (row) {
+            row.dataset.manualTimeEdited = 'true';
             row.dataset.overtimePrompted = 'false';
             row.dataset.overtimeApproved = 'false';
             row.dataset.overtimeSignature = '';
@@ -2472,7 +3188,7 @@
 
     window.computeWorkedHoursWithStandards = computeWorkedHoursWithStandards;
 
-    async function generateSheet() {
+    async function generateSheet(skipExistingLookup = false) {
         // empName is now auto-populated from account and readonly
         const start = document.getElementById('startDate').value;
         const end = document.getElementById('endDate').value;
@@ -2509,12 +3225,35 @@
             return;
         }
 
+        if (!skipExistingLookup && auth.currentUser) {
+            try {
+                const existingRef = doc(db, 'employees', auth.currentUser.uid, 'timesheets', `${start}_${end}`);
+                const existingSnapshot = await getDoc(existingRef);
+                const existingStatus = existingSnapshot.exists()
+                    ? (existingSnapshot.data().approvalStatus || 'draft')
+                    : 'draft';
+                if (existingSnapshot.exists() && (existingStatus === 'submitted' || existingStatus === 'approved')) {
+                    await loadTimesheet();
+                    return;
+                }
+            } catch (error) {
+                console.error('Could not verify timesheet workflow status:', error);
+                showNotification({
+                    type: 'error',
+                    title: 'Could Not Verify Timesheet',
+                    message: error.message || 'Check your connection and try again before generating this period.'
+                });
+                return;
+            }
+        }
+
         const tbody = document.getElementById('timesheetBody');
         tbody.innerHTML = '';
-    resetPayrollAdjustments();
+        resetPayrollAdjustments();
         
         let curr = moment(start);
         let last = moment(end);
+        const holidayLookbackStart = moment(start).subtract(7, 'days').format('YYYY-MM-DD');
 
         // Fetch time-ins from Firestore and build a map by date
         const timeInsMap = {};
@@ -2537,7 +3276,7 @@
 
                 snapshot.forEach(doc => {
                     const data = doc.data();
-                    const isWithinRange = data.date >= start && data.date <= end;
+                    const isWithinRange = data.date >= holidayLookbackStart && data.date <= end;
                     if (data.uid === user.uid && isWithinRange) {
                         const date = data.date; // Format: YYYY-MM-DD
                         if (!timeInsMap[date]) {
@@ -2555,6 +3294,7 @@
         } catch (e) {
             console.error('Error fetching daily logs:', e);
         }
+        preHolidayAttendanceMap = { ...timeInsMap };
 
         const latestLogDate = Object.keys(timeInsMap)
             .filter((dateKey) => Boolean(timeInsMap[dateKey]?.timeIn))
@@ -2577,12 +3317,11 @@
                 return `${match[1]}:${match[2]}`;
             };
 
-            const timeInVal = normalizeTimeToHourMinute(timesForDay.timeIn || '');
-            const timeOutVal = normalizeTimeToHourMinute(timesForDay.timeOut || '');
-            
             // Detect if it's a weekend and set default status
             const dayOfWeek = curr.day(); // 0 = Sunday, 6 = Saturday
             const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+            const timeInVal = normalizeTimeToHourMinute(timesForDay.timeIn || (isWeekend ? '' : '08:00'));
+            const timeOutVal = normalizeTimeToHourMinute(timesForDay.timeOut || (isWeekend ? '' : '17:00'));
             const defaultStatus = isWeekend ? 'Weekend' : (hasLogEntry ? 'Present' : 'Absent');
             const rowRate = dayOfWeek === 6 ? dailyRate : dailyRate * 1.30;
             const displayRate = Number.isFinite(rowRate) ? rowRate : dailyRate;
@@ -2614,6 +3353,7 @@
                 </td>
                 <td class="text-end pe-4 fw-bold row-total">₱ ${displayRateValue.toFixed(2)}</td>
             `;
+            row.dataset.hasDailyLog = hasLogEntry ? 'true' : 'false';
             tbody.appendChild(row);
             
             // Apply editability rules based on initial status
@@ -2623,6 +3363,7 @@
             curr.add(1, 'days');
         }
 
+        updateTimesheetWorkflowUI('draft', false);
         openTimesheetModal();
         calculate();
     }
@@ -2725,6 +3466,7 @@
             row.querySelector('.t-in').value = newTimeIn;
             row.querySelector('.t-out').value = newTimeOut;
             row.querySelector('.t-task').value = newTask;
+            row.dataset.hasDailyLog = 'true';
 
             if (newTimeIn && row.querySelector('.t-status').value === 'Absent') {
                 row.querySelector('.t-status').value = 'Present';
@@ -2777,14 +3519,17 @@
                 updateOvertimeFlagUI(row, false, 0, false);
             } else if (status === 'Regular Holiday') {
                 // Regular holiday: not worked -> 100% of daily pay; worked -> paid at 200% for first 8 hrs
+                const holidayAttendanceEligible = isPreHolidayAttendanceEligible(row.dataset.date);
+                const hasHolidayWorkRecord =
+                    row.dataset.hasDailyLog === 'true' || row.dataset.manualTimeEdited === 'true';
                 const timeInEl = row.querySelector('.t-in');
                 const timeOutEl = row.querySelector('.t-out');
-                const timeIn = timeInEl ? timeInEl.value : '';
-                const timeOut = timeOutEl ? timeOutEl.value : '';
+                const timeIn = hasHolidayWorkRecord && timeInEl ? timeInEl.value : '';
+                const timeOut = hasHolidayWorkRecord && timeOutEl ? timeOutEl.value : '';
 
                 if (!timeIn || !timeOut) {
                     netHours = 8;
-                    amount = dailyRate; // paid full day
+                    amount = holidayAttendanceEligible ? dailyRate : 0;
                 } else {
                     const hoursResult = computeWorkedHoursWithStandards(timeIn, timeOut);
                     netHours = hoursResult.totalComputedHours;
@@ -2793,6 +3538,7 @@
                     const hourlyRate = dailyRate / 8;
                     const regHours = Math.min(netHours, 8);
                     const otHours = Math.max(0, netHours - 8);
+                    const regularHolidayMultiplier = holidayAttendanceEligible ? 2 : 1;
 
                     const signature = `${timeIn}-${timeOut}`;
                     if (row.dataset.overtimeSignature !== signature) {
@@ -2810,9 +3556,9 @@
                         row.dataset.overtimePrompted = 'true';
                     }
 
-                    amount = (regHours * hourlyRate * 2);
+                    amount = (regHours * hourlyRate * regularHolidayMultiplier);
                     if (overtimeApproved) {
-                        amount += (otHours * hourlyRate * 2 * otMultiplier);
+                        amount += (otHours * hourlyRate * regularHolidayMultiplier * otMultiplier);
                     }
                     updateOvertimeFlagUI(row, requiresOvertimeApproval, overtimeHours, overtimeApproved);
                 }
@@ -2860,10 +3606,13 @@
                 }
             } else if (status === 'Special Holiday') {
                 // Special non-working holiday: not worked -> unpaid (company may choose otherwise)
+                const holidayAttendanceEligible = isPreHolidayAttendanceEligible(row.dataset.date);
+                const hasHolidayWorkRecord =
+                    row.dataset.hasDailyLog === 'true' || row.dataset.manualTimeEdited === 'true';
                 const timeInEl = row.querySelector('.t-in');
                 const timeOutEl = row.querySelector('.t-out');
-                const timeIn = timeInEl ? timeInEl.value : '';
-                const timeOut = timeOutEl ? timeOutEl.value : '';
+                const timeIn = hasHolidayWorkRecord && timeInEl ? timeInEl.value : '';
+                const timeOut = hasHolidayWorkRecord && timeOutEl ? timeOutEl.value : '';
 
                 if (!timeIn || !timeOut) {
                     netHours = 0;
@@ -2876,6 +3625,7 @@
                     const hourlyRate = dailyRate / 8;
                     const regHours = Math.min(netHours, 8);
                     const otHours = Math.max(0, netHours - 8);
+                    const specialHolidayMultiplier = holidayAttendanceEligible ? 1.30 : 1;
 
                     const signature = `${timeIn}-${timeOut}`;
                     if (row.dataset.overtimeSignature !== signature) {
@@ -2893,9 +3643,9 @@
                         row.dataset.overtimePrompted = 'true';
                     }
 
-                    amount = (regHours * hourlyRate * 1.30);
+                    amount = (regHours * hourlyRate * specialHolidayMultiplier);
                     if (overtimeApproved) {
-                        amount += (otHours * hourlyRate * 1.30 * otMultiplier);
+                        amount += (otHours * hourlyRate * specialHolidayMultiplier * otMultiplier);
                     }
                     updateOvertimeFlagUI(row, requiresOvertimeApproval, overtimeHours, overtimeApproved);
                 }
@@ -3642,11 +4392,15 @@
         const monthlyModal = document.getElementById('monthlyRecordsModal');
         const timesheetModal = document.getElementById('timesheetModal');
         const emailModal = document.getElementById('emailModal');
+        const timesheetHistoryModal = document.getElementById('timesheetHistoryModal');
+        const timesheetAuditModal = document.getElementById('timesheetAuditModal');
         const notificationModal = document.getElementById('notificationModal');
         
         if (event.target === monthlyModal) monthlyModal.style.display = 'none';
         if (event.target === timesheetModal) timesheetModal.style.display = 'none';
         if (event.target === emailModal) emailModal.style.display = 'none';
+        if (event.target === timesheetHistoryModal) closeTimesheetHistory();
+        if (event.target === timesheetAuditModal) closeTimesheetAudit();
         if (event.target === notificationModal) notificationModal.style.display = 'none';
     }
 
@@ -4152,6 +4906,9 @@
                     totalIncentives: Number(data.totalIncentives) || 0,
                     totalBonuses: Number(data.totalBonuses) || 0,
                     savedAt: data.savedAt || null,
+                    uid: employeeUid,
+                    approvalStatus: data.approvalStatus || 'draft',
+                    reviewNote: data.reviewNote || '',
                     timesheetData: Array.isArray(data.timesheetData) ? data.timesheetData : []
                 });
             });
@@ -4270,11 +5027,11 @@
         // Create records HTML
         let recordsHTML = `
             <div class="card p-4">
-                <div style="background-color: #f8f9fa; border-left: 4px solid #d4af37; padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem;">
-                    <h6 style="color: #1a2b4d; font-weight: 700; margin-bottom: 0.5rem;">Break Time Calculation Rule:</h6>
-                    <p style="color: #666; margin: 0; font-size: 0.9rem;">
-                        <i class="fas fa-info-circle" style="color: #d4af37; margin-right: 0.5rem;"></i>
-                        If <strong>Total Hours Rendered > 5 hours</strong>, <strong>Break Time = 1 hour</strong> automatically deducted from rendered hours. Otherwise, Break Time = 0 hours.
+                <div class="glass-callout">
+                    <h6 class="fw-bold mb-1">Break Time Calculation Rule:</h6>
+                    <p class="mb-0" style="font-size: 0.9rem;">
+                        <i class="fas fa-info-circle me-2"></i>
+                        If <strong>Total Hours Rendered &gt; 5 hours</strong>, <strong>Break Time = 1 hour</strong> automatically deducted from rendered hours. Otherwise, Break Time = 0 hours.
                     </p>
                 </div>
 
@@ -4299,7 +5056,7 @@
                 </div>
                 <div class="table-responsive">
                     <table class="table table-bordered table-striped">
-                        <thead style="background: linear-gradient(90deg, #0b3d91 0%, #ffcc00 100%); color: #fff;">
+                        <thead>
                             <tr>
                                 <th>Date</th>
                                 <th>Time In</th>
@@ -4340,7 +5097,7 @@
                 </div>
                 <div class="table-responsive">
                     <table class="table table-bordered table-striped">
-                        <thead style="background: linear-gradient(90deg, #1a2b4d 0%, #2a3f5f 100%); color: #fff;">
+                        <thead>
                             <tr>
                                 <th>Period</th>
                                 <th>Daily Rate</th>
@@ -4348,6 +5105,8 @@
                                 <th>Total Amount</th>
                                 <th>Adv/Incentive/Bonus</th>
                                 <th>Saved At</th>
+                                <th>Approval</th>
+                                <th>Review</th>
                             </tr>
                         </thead>
                         <tbody id="employeeTimesheetRecordsTableBody">
@@ -4365,7 +5124,7 @@
                 <h5 class="section-header mb-4"><i class="fas fa-chart-line"></i> Monthly Records</h5>
                 <div class="table-responsive">
                     <table class="table table-bordered table-striped">
-                        <thead style="background: linear-gradient(90deg, #244a2f 0%, #2f6b41 100%); color: #fff;">
+                        <thead>
                             <tr>
                                 <th>Month</th>
                                 <th>Total Hours</th>
@@ -4437,8 +5196,8 @@
                     <td>${log.timeIn || 'N/A'}</td>
                     <td>${log.timeOut || 'N/A'}</td>
                     <td><strong>${totalHours.toFixed(2)}</strong></td>
-                    <td style="background-color: #fff3cd;"><strong>${breakTime}</strong></td>
-                    <td style="background-color: #d4f1d4;"><strong>${hoursRendered}</strong></td>
+                    <td class="glass-cell-break"><strong>${breakTime}</strong></td>
+                    <td class="glass-cell-rendered"><strong>${hoursRendered}</strong></td>
                     <td>${log.notes || '-'}</td>
                 </tr>`;
         }).join('');
@@ -4469,20 +5228,44 @@
         if (!tableBody) return;
 
         if (!Array.isArray(timesheets) || timesheets.length === 0) {
-            tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No timesheet records found for the selected period.</td></tr>';
+            tableBody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">No timesheet records found for the selected period.</td></tr>';
             return;
         }
 
-        tableBody.innerHTML = timesheets.map(sheet => `
-            <tr>
-                <td><strong>${sheet.startDate || 'N/A'}</strong> to <strong>${sheet.endDate || 'N/A'}</strong></td>
-                <td>₱ ${sheet.dailyRate.toFixed(2)}</td>
-                <td>${sheet.otMultiplier.toFixed(2)}</td>
-                <td><strong>₱ ${sheet.totalAmount.toFixed(2)}</strong></td>
-                <td>₱ ${sheet.totalAdvances.toFixed(2)} / ₱ ${sheet.totalIncentives.toFixed(2)} / ₱ ${sheet.totalBonuses.toFixed(2)}</td>
-                <td>${sheet.savedAt ? (sheet.savedAt.seconds ? new Date(sheet.savedAt.seconds * 1000).toLocaleString() : new Date(sheet.savedAt).toLocaleString()) : 'N/A'}</td>
-            </tr>
-        `).join('');
+        tableBody.replaceChildren();
+        timesheets.forEach(sheet => {
+            const row = tableBody.insertRow();
+            row.insertCell().textContent = `${sheet.startDate || 'N/A'} to ${sheet.endDate || 'N/A'}`;
+            row.insertCell().textContent = `₱ ${sheet.dailyRate.toFixed(2)}`;
+            row.insertCell().textContent = sheet.otMultiplier.toFixed(2);
+            row.insertCell().textContent = `₱ ${sheet.totalAmount.toFixed(2)}`;
+            row.insertCell().textContent = `₱ ${sheet.totalAdvances.toFixed(2)} / ₱ ${sheet.totalIncentives.toFixed(2)} / ₱ ${sheet.totalBonuses.toFixed(2)}`;
+            const savedAt = toAuditDate(sheet.savedAt);
+            row.insertCell().textContent = savedAt && !Number.isNaN(savedAt.getTime()) ? savedAt.toLocaleString() : 'N/A';
+            const statusCell = row.insertCell();
+            statusCell.textContent = (sheet.approvalStatus || 'draft').toUpperCase();
+            const actionCell = row.insertCell();
+            actionCell.className = 'text-nowrap';
+
+            const activityButton = document.createElement('button');
+            activityButton.type = 'button';
+            activityButton.className = 'btn btn-sm btn-outline-secondary';
+            activityButton.textContent = 'Activity';
+            activityButton.addEventListener('click', () => window.openTimesheetAudit(sheet.uid, sheet.id));
+            actionCell.appendChild(activityButton);
+
+            if ((window.currentUserRole === 'admin' || window.currentUserRole === 'manager') &&
+                sheet.approvalStatus === 'submitted') {
+                ['approve', 'reject'].forEach(decision => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = `btn btn-sm ms-1 ${decision === 'approve' ? 'btn-success' : 'btn-outline-danger'}`;
+                    button.textContent = decision === 'approve' ? 'Approve' : 'Reject';
+                    button.addEventListener('click', () => window.reviewEmployeeTimesheet(sheet.uid, sheet.id, decision));
+                    actionCell.appendChild(button);
+                });
+            }
+        });
     };
 
     window.generateTimesheetRecordsByPeriod = () => {
@@ -4565,16 +5348,17 @@
     </div>
 
     <!-- Monthly Records Modal -->
-    <div id="monthlyRecordsModal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4);">
-        <div class="modal-content" style="background-color: #fefefe; margin: 5% auto; padding: 20px; border: 1px solid #888; border-radius: 12px; max-width: 900px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
-            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 15px; border-bottom: 2px solid #d4af37; margin-bottom: 20px;">
-                <h2 style="color: #1a2b4d; font-family: 'Playfair Display', serif; font-size: 1.8rem; margin: 0;">📊 Monthly Records</h2>
-                <button onclick="closeMonthlyRecordsModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999;">&times;</button>
+    <div id="monthlyRecordsModal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow-y: auto;">
+        <div class="modal-content" style="margin: 5% auto; padding: 0; max-width: 900px; width: calc(100% - 24px);">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; padding: 18px 24px;">
+                <h2 style="font-family: 'Playfair Display', serif; font-size: 1.65rem; margin: 0;"><i class="fas fa-chart-bar me-2"></i>Monthly Records</h2>
+                <button onclick="closeMonthlyRecordsModal()" style="background: none; border: none; font-size: 1.6rem; cursor: pointer; color: var(--glass-gold);">&times;</button>
             </div>
             
-            <div class="modal-body" style="max-height: 500px; overflow-y: auto;">
+            <div class="modal-body" style="padding: 20px 24px; max-height: 500px; overflow-y: auto;">
+                <div class="table-responsive">
                 <table class="table table-hover" style="margin-bottom: 0; border-collapse: collapse;">
-                    <thead style="background: linear-gradient(90deg, #1a2b4d 0%, #2a3f5f 100%); color: #d4af37; font-weight: 700; position: sticky; top: 0;">
+                    <thead style="position: sticky; top: 0; z-index: 2;">
                         <tr>
                             <th>Month</th>
                             <th>Total Hours</th>
@@ -4588,50 +5372,112 @@
                         <tr><td colspan="6" class="text-center text-muted">Loading...</td></tr>
                     </tbody>
                 </table>
+                </div>
             </div>
 
-            <div class="modal-footer" style="padding-top: 20px; border-top: 1px solid #ddd; text-align: right;">
+            <div class="modal-footer" style="padding: 16px 24px; text-align: right;">
                 <button onclick="closeMonthlyRecordsModal()" class="btn btn-secondary fw-bold">Close</button>
             </div>
         </div>
     </div>
 
     <!-- Email Modal -->
-    <div id="emailModal" style="display: none; position: fixed; z-index: 2001; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5);">
-        <div style="background-color: #fefefe; margin: 10% auto; padding: 0; border-radius: 12px; max-width: 450px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); overflow: hidden;">
-            <div style="background: linear-gradient(90deg, #1a2b4d 0%, #0f1419 100%); color: #d4af37; padding: 20px; display: flex; justify-content: space-between; align-items: center;">
-                <h2 style="margin: 0; font-family: 'Playfair Display', serif; font-size: 1.5rem;">📧 Send Timesheet</h2>
-                <button onclick="closeEmailModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #d4af37;">&times;</button>
+    <div id="emailModal" style="display: none; position: fixed; z-index: 2001; left: 0; top: 0; width: 100%; height: 100%; overflow-y: auto;">
+        <div class="glass-modal-card" style="margin: 8% auto; padding: 0; max-width: 470px; width: calc(100% - 24px);">
+            <div class="glass-modal-header" style="padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="margin: 0; font-family: 'Playfair Display', serif; font-size: 1.45rem;"><i class="fas fa-envelope me-2"></i>Send Timesheet</h2>
+                <button onclick="closeEmailModal()" style="background: none; border: none; font-size: 1.6rem; cursor: pointer; color: var(--glass-gold);">&times;</button>
             </div>
-            <div style="padding: 25px;">
-                <div style="margin-bottom: 18px;">
-                    <label style="display: block; font-weight: 700; color: #1a2b4d; font-size: 0.9rem; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Recipient Email Address</label>
-                    <input type="email" id="recipientEmail" placeholder="manager@repolawoffice.com" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 0.95rem; box-sizing: border-box; transition: border-color 0.3s ease;">
+            <div style="padding: 24px;">
+                <div class="mb-3">
+                    <label for="recipientEmail" class="form-label">Recipient Email Address</label>
+                    <input type="email" id="recipientEmail" class="form-control" placeholder="manager@repolawoffice.com">
                 </div>
-                <div style="margin-bottom: 18px;">
-                    <label style="display: block; font-weight: 700; color: #1a2b4d; font-size: 0.9rem; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Email Subject</label>
-                    <input type="text" id="emailSubject" placeholder="Timesheet Report" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 0.95rem; box-sizing: border-box; transition: border-color 0.3s ease;">
+                <div class="mb-3">
+                    <label for="emailSubject" class="form-label">Email Subject</label>
+                    <input type="text" id="emailSubject" class="form-control" placeholder="Timesheet Report">
                 </div>
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; font-weight: 700; color: #1a2b4d; font-size: 0.9rem; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Message</label>
-                    <textarea id="emailMessage" placeholder="Please find the attached timesheet report." style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 0.95rem; box-sizing: border-box; resize: vertical; min-height: 100px; font-family: 'Poppins', sans-serif; transition: border-color 0.3s ease;"></textarea>
+                <div class="mb-2">
+                    <label for="emailMessage" class="form-label">Message</label>
+                    <textarea id="emailMessage" class="form-control" placeholder="Please find the attached timesheet report." style="resize: vertical; min-height: 104px;"></textarea>
                 </div>
             </div>
-            <div style="padding: 16px 25px; background-color: #f8f9fa; border-top: 1px solid #e0e0e0; display: flex; gap: 10px; justify-content: flex-end;">
-                <button onclick="closeEmailModal()" style="padding: 10px 20px; background-color: #e5e7eb; color: #374151; border: none; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; transition: all 0.2s ease;">Cancel</button>
-                <button id="sendEmailButton" onclick="sendPDFViaEmail()" style="padding: 10px 20px; background: linear-gradient(90deg, #10b981 0%, #059669 100%); color: white; border: none; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; transition: all 0.2s ease;">Send Email</button>
+            <div class="glass-modal-footer" style="padding: 16px 24px; display: flex; gap: 10px; justify-content: flex-end;">
+                <button onclick="closeEmailModal()" class="btn btn-secondary">Cancel</button>
+                <button id="sendEmailButton" onclick="sendPDFViaEmail()" class="btn btn-success"><i class="fas fa-paper-plane me-1"></i>Send Email</button>
             </div>
         </div>
     </div>
 
-    <div id="emailSendingOverlay" style="display: none; position: fixed; z-index: 3000; inset: 0; background: rgba(15, 23, 42, 0.45); align-items: center; justify-content: center;">
-        <div style="background: #fff; border-radius: 12px; min-width: 280px; max-width: 92vw; padding: 20px 22px; box-shadow: 0 10px 32px rgba(0,0,0,0.25); text-align: center;">
-            <div class="spinner-border text-success" role="status" style="width: 2.2rem; height: 2.2rem;"></div>
-            <div style="margin-top: 12px; font-weight: 700; color: #1a2b4d;">Sending Timesheet</div>
-            <div id="emailSendingMessage" style="margin-top: 6px; color: #475569; font-size: 0.9rem;">Preparing PDF...</div>
+    <div id="emailSendingOverlay" style="display: none; position: fixed; z-index: 3000; inset: 0; align-items: center; justify-content: center;">
+        <div class="glass-modal-card" style="min-width: 290px; max-width: 92vw; padding: 24px 28px; text-align: center;">
+            <div class="spinner-border text-warning" role="status" style="width: 2.3rem; height: 2.3rem;"></div>
+            <div style="margin-top: 14px; font-weight: 700; color: var(--glass-gold-bright);">Sending Timesheet</div>
+            <div id="emailSendingMessage" class="text-muted" style="margin-top: 6px; font-size: 0.9rem;">Preparing PDF...</div>
         </div>
     </div>
-
+    <div id="timesheetHistoryModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="timesheetHistoryTitle" style="display: none; position: fixed; z-index: 1100; inset: 0; overflow-y: auto;">
+        <div class="modal-content" style="margin: 5vh auto; padding: 0; max-width: 920px; width: calc(100% - 24px);">
+            <div class="modal-header d-flex justify-content-between align-items-center gap-3 p-4">
+                <div>
+                    <h2 class="h4 mb-1" id="timesheetHistoryTitle" style="color: var(--glass-gold-bright);"><i class="fas fa-clock-rotate-left me-2" style="color: var(--glass-gold);"></i>Timesheet History</h2>
+                    <p class="mb-0 small text-muted">Saved pay-period records for your account</p>
+                </div>
+                <button type="button" class="btn-close btn-close-white" aria-label="Close history" onclick="closeTimesheetHistory()"></button>
+            </div>
+            <div class="p-3 p-md-4">
+                <div class="table-responsive" style="max-height: 60vh;">
+                    <table class="table table-hover align-middle timesheet-history-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Pay Period</th>
+                                <th>Status</th>
+                                <th>Saved</th>
+                                <th class="text-end">Total Payable</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="timesheetHistoryBody">
+                            <tr><td colspan="5" class="text-center text-muted py-4">Loading saved records…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h3 class="h6 fw-bold mt-4 mb-2" style="color: var(--glass-gold-bright);">Deleted Records (Audit)</h3>
+                <div class="table-responsive" style="max-height: 28vh;">
+                    <table class="table table-sm table-hover align-middle timesheet-history-table mb-0">
+                        <thead><tr><th>Pay Period</th><th>Deleted</th><th class="text-end">Audit</th></tr></thead>
+                        <tbody id="deletedTimesheetHistoryBody">
+                            <tr><td colspan="3" class="text-center text-muted py-3">Loading deleted records…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-end p-3">
+                <button type="button" class="btn btn-secondary" onclick="closeTimesheetHistory()">Close</button>
+            </div>
+        </div>
+    </div>
+    <div id="timesheetAuditModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="timesheetAuditTitle" style="display: none; position: fixed; z-index: 1200; inset: 0; overflow-y: auto;">
+        <div class="modal-content" style="margin: 8vh auto; padding: 0; max-width: 920px; width: calc(100% - 24px);">
+            <div class="modal-header d-flex justify-content-between align-items-center p-3 px-4">
+                <h2 class="h5 mb-0" id="timesheetAuditTitle" style="color: var(--glass-gold-bright);">Timesheet Activity</h2>
+                <button type="button" class="btn-close btn-close-white" aria-label="Close activity" onclick="closeTimesheetAudit()"></button>
+            </div>
+            <div class="p-3">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle">
+                        <thead><tr><th>Activity</th><th>Date</th><th>Actor</th><th>Status</th><th>Details</th></tr></thead>
+                        <tbody id="timesheetAuditBody">
+                            <tr><td colspan="5" class="text-center text-muted py-4">Select a timesheet to view activity.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-end p-3">
+                <button type="button" class="btn btn-secondary" onclick="closeTimesheetAudit()">Close</button>
+            </div>
+        </div>
+    </div>
 </div> <!-- End mainApp -->
 
 <script src="sessionTimeout.js"></script>
@@ -4640,7 +5486,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-analytics.js";
   import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, deleteDoc, addDoc } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, deleteDoc, addDoc, writeBatch } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
   // TODO: Add SDKs for Firebase products that you want to use
   // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -4679,6 +5525,7 @@
   window.getDocs = getDocs;
   window.deleteDoc = deleteDoc;
   window.addDoc = addDoc;
+  window.writeBatch = writeBatch;
 
   window.userLoggedInThisSession = false;
 
@@ -4691,7 +5538,7 @@
       const endDate   = `${currentYear}-03-15`;
 
       const logsRef = collection(db, 'daily_logs');
-      // Single-field query — no composite index required; filter dates client-side
+      // Use a single-field query (no composite index required) and filter dates client-side
       const uidQuery = query(logsRef, where('uid', '==', uid));
       const snap = await getDocs(uidQuery);
 
@@ -4805,7 +5652,7 @@
       // User is authenticated - show the app
       document.getElementById('authContainer').style.display = 'none';
       document.getElementById('mainApp').style.display = 'block';
-      loadEmployeeData(user.uid);
+      loadEmployeeData(user.uid).then(() => restoreInactivityDraft());
       
       // Initialize session timeout manager (3 minutes of inactivity)
       if (typeof SessionTimeoutManager !== 'undefined') {
@@ -4816,7 +5663,7 @@
         window.sessionTimeoutManager.init(
           () => {
             // Logout callback
-            logout();
+            logout('inactivity');
           },
           () => {
                         // Warning callback - show modal only for authenticated users in main app view
@@ -4848,6 +5695,7 @@
 
   // Make loadEmployeeData global
   window.loadEmployeeData = async (uid) => {
+    window.currentUserRole = 'employee';
     const docSnap = await getDoc(doc(db, 'employees', uid));
     if (docSnap.exists()) {
       const data = docSnap.data();
@@ -4855,6 +5703,7 @@
       
       // Check user role and show/hide sections based on role
       const userRole = data.role || 'employee';
+      window.currentUserRole = userRole;
       console.log('User role:', userRole);
       
       if (userRole === 'manager' || userRole === 'admin') {
@@ -4969,8 +5818,8 @@
                     <td>${displayTimeIn || '-'}</td>
                     <td>${displayTimeOut || '-'}</td>
           <td><strong>${totalHours.toFixed(2)}</strong></td>
-          <td style="background-color: #fff3cd;"><strong>${breakTime}</strong></td>
-          <td style="background-color: #d4f1d4;"><strong>${hoursRendered.toFixed(2)}</strong></td>
+          <td class="glass-cell-break"><strong>${breakTime}</strong></td>
+          <td class="glass-cell-rendered"><strong>${hoursRendered.toFixed(2)}</strong></td>
           <td>${record.note || '-'}</td>
         `;
         tbody.appendChild(row);

@@ -10,8 +10,10 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   doc,
+  deleteDoc,
   getDoc,
-  setDoc
+  setDoc,
+  writeBatch
 } from 'firebase/firestore';
 
 const projectId = 'law-office-apps-rules-test';
@@ -50,6 +52,48 @@ runIfEmulator('Firestore Security Rules', () => {
       await setDoc(doc(db, 'users', userId), { role, teamId });
       await setDoc(doc(db, 'employees', userId), { role, teamId, hasTimesheets });
     });
+  }
+
+  function validTimesheet(uid = 'emp-1') {
+    return {
+      uid,
+      empName: 'Employee One',
+      startDate: '2026-03-01',
+      endDate: '2026-03-15',
+      dailyRate: 800,
+      otMultiplier: 1.25,
+      timesheetData: [],
+      totalAmount: 800,
+      savedAt: new Date(),
+      approvalStatus: 'draft',
+      revisionNumber: 1
+    };
+  }
+
+  function auditEvent(uid, sheetId, action, record, revision, previousRecord, actorUid = uid) {
+    const event = {
+      employeeUid: uid,
+      sheetId,
+      actorUid,
+      action,
+      startDate: record.startDate,
+      endDate: record.endDate,
+      occurredAt: new Date(),
+      revision,
+      totalAmount: record.totalAmount,
+      approvalStatus: record.approvalStatus || 'draft',
+      note: ''
+    };
+    if (previousRecord) event.previousRecord = previousRecord;
+    return event;
+  }
+
+  async function createDraft(db, sheetId, record) {
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'employees', record.uid, 'timesheets', sheetId), record);
+    batch.set(doc(db, 'timesheet_audit', `${sheetId}_1`),
+      auditEvent(record.uid, sheetId, 'created', record, 1));
+    await batch.commit();
   }
 
   test('employee can create own valid daily log', async () => {
@@ -132,7 +176,8 @@ runIfEmulator('Firestore Security Rules', () => {
 
     const db = testEnv.authenticatedContext('emp-1').firestore();
 
-    await assertSucceeds(setDoc(doc(db, 'employees', 'emp-1', 'timesheets', '2026-03-01_2026-03-31'), {
+    const sheetId = '2026-03-01_2026-03-31';
+    const record = {
       uid: 'emp-1',
       empName: 'Employee One',
       startDate: '2026-03-01',
@@ -156,8 +201,140 @@ runIfEmulator('Firestore Security Rules', () => {
       totalIncentives: 300,
       totalBonuses: 200,
       totalAmount: 800,
-      savedAt: new Date()
-    }));
+      savedAt: new Date(),
+      approvalStatus: 'draft',
+      revisionNumber: 1
+    };
+
+    await assertSucceeds(createDraft(db, sheetId, record));
+  });
+
+  test('timesheet creation and deletion require a matching audit event', async () => {
+    await seedUser('emp-1', 'employee', 'team-a');
+
+    const db = testEnv.authenticatedContext('emp-1').firestore();
+    const sheetId = '2026-03-01_2026-03-15';
+    const timesheetRef = doc(db, 'employees', 'emp-1', 'timesheets', sheetId);
+
+    await assertFails(setDoc(timesheetRef, validTimesheet()));
+    await createDraft(db, sheetId, validTimesheet());
+    await assertFails(deleteDoc(timesheetRef));
+  });
+
+  test('submitted timesheets are locked to the employee until manager rejection', async () => {
+    await seedUser('emp-1', 'employee', 'team-a');
+    await seedUser('manager-1', 'manager', 'team-a');
+
+    const employeeDb = testEnv.authenticatedContext('emp-1').firestore();
+    const managerDb = testEnv.authenticatedContext('manager-1').firestore();
+    const sheetId = '2026-03-01_2026-03-15';
+    const timesheetRef = doc(employeeDb, 'employees', 'emp-1', 'timesheets', sheetId);
+    const draft = validTimesheet();
+    await createDraft(employeeDb, sheetId, draft);
+
+    const submitted = {
+      ...draft,
+      approvalStatus: 'submitted',
+      submittedAt: new Date(),
+      reviewedAt: null,
+      reviewedBy: null,
+      reviewNote: '',
+      revisionNumber: 2
+    };
+    const submitBatch = writeBatch(employeeDb);
+    submitBatch.set(timesheetRef, submitted);
+    submitBatch.set(doc(employeeDb, 'timesheet_audit', `${sheetId}_2`),
+      auditEvent('emp-1', sheetId, 'submitted', submitted, 2, draft));
+    await assertSucceeds(submitBatch.commit());
+    await assertFails(setDoc(timesheetRef, { ...submitted, totalAmount: 900 }));
+
+    const rejected = {
+      ...submitted,
+      approvalStatus: 'rejected',
+      reviewedAt: new Date(),
+      reviewedBy: 'manager-1',
+      reviewNote: 'Please correct the recorded hours.',
+      revisionNumber: 3
+    };
+    const rejectBatch = writeBatch(managerDb);
+    rejectBatch.set(doc(managerDb, 'employees', 'emp-1', 'timesheets', sheetId), rejected);
+    rejectBatch.set(doc(managerDb, 'timesheet_audit', `${sheetId}_3`),
+      auditEvent('emp-1', sheetId, 'rejected', rejected, 3, submitted, 'manager-1'));
+    await assertSucceeds(rejectBatch.commit());
+
+    const updated = {
+      ...rejected,
+      totalAmount: 900,
+      savedAt: new Date(),
+      revisionNumber: 4
+    };
+    const updateBatch = writeBatch(employeeDb);
+    updateBatch.set(timesheetRef, updated);
+    updateBatch.set(doc(employeeDb, 'timesheet_audit', `${sheetId}_4`),
+      auditEvent('emp-1', sheetId, 'updated', updated, 4, rejected));
+    await assertSucceeds(updateBatch.commit());
+  });
+
+  test('manager can approve a submitted timesheet but cannot change payroll data', async () => {
+    await seedUser('emp-1', 'employee', 'team-a');
+    await seedUser('manager-1', 'manager', 'team-a');
+
+    const employeeDb = testEnv.authenticatedContext('emp-1').firestore();
+    const managerDb = testEnv.authenticatedContext('manager-1').firestore();
+    const sheetId = '2026-03-01_2026-03-15';
+    const employeeRef = doc(employeeDb, 'employees', 'emp-1', 'timesheets', sheetId);
+    const managerRef = doc(managerDb, 'employees', 'emp-1', 'timesheets', sheetId);
+    const draft = validTimesheet();
+    await createDraft(employeeDb, sheetId, draft);
+
+    const submitted = {
+      ...draft,
+      approvalStatus: 'submitted',
+      submittedAt: new Date(),
+      reviewedAt: null,
+      reviewedBy: null,
+      reviewNote: '',
+      revisionNumber: 2
+    };
+    const submitBatch = writeBatch(employeeDb);
+    submitBatch.set(employeeRef, submitted);
+    submitBatch.set(doc(employeeDb, 'timesheet_audit', `${sheetId}_2`),
+      auditEvent('emp-1', sheetId, 'submitted', submitted, 2, draft));
+    await submitBatch.commit();
+
+    const approved = {
+      ...submitted,
+      approvalStatus: 'approved',
+      reviewedAt: new Date(),
+      reviewedBy: 'manager-1',
+      revisionNumber: 3
+    };
+    const approveBatch = writeBatch(managerDb);
+    approveBatch.set(managerRef, approved);
+    approveBatch.set(doc(managerDb, 'timesheet_audit', `${sheetId}_3`),
+      auditEvent('emp-1', sheetId, 'approved', approved, 3, submitted, 'manager-1'));
+    await assertSucceeds(approveBatch.commit());
+    await assertFails(setDoc(managerRef, { ...approved, totalAmount: 1, revisionNumber: 4 }));
+  });
+
+  test('timesheet audit events are immutable and can be created with deletion', async () => {
+    await seedUser('emp-1', 'employee', 'team-a');
+
+    const employeeDb = testEnv.authenticatedContext('emp-1').firestore();
+    const sheetId = '2026-03-01_2026-03-15';
+    const timesheetRef = doc(employeeDb, 'employees', 'emp-1', 'timesheets', sheetId);
+    const auditRef = doc(employeeDb, 'timesheet_audit', `${sheetId}_2`);
+    const record = validTimesheet();
+    await createDraft(employeeDb, sheetId, record);
+
+    const batch = writeBatch(employeeDb);
+    batch.set(auditRef, auditEvent('emp-1', sheetId, 'deleted', record, 2, record));
+    batch.delete(timesheetRef);
+    await assertSucceeds(batch.commit());
+
+    await assertFails(setDoc(auditRef, { note: 'tampered' }, { merge: true }));
+    expect((await getDoc(auditRef)).exists()).toBe(true);
+    expect((await getDoc(timesheetRef)).exists()).toBe(false);
   });
 
   test('employee cannot create timesheet with uid mismatch in own path', async () => {

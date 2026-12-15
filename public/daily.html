@@ -6,7 +6,7 @@
   <title>Time Tracking - Law Office</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     * {
       margin: 0;
@@ -421,15 +421,15 @@
 
     @keyframes record-success-pulse {
       0% {
-        box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.32);
-        background: linear-gradient(135deg, #ecfdf5 0%, #f8fafc 100%);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.42);
+        background: rgba(16, 185, 129, 0.22);
       }
       70% {
-        box-shadow: 0 0 0 8px rgba(5, 150, 105, 0);
+        box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
       }
       100% {
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
-        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        box-shadow: 0 10px 28px rgba(2, 6, 23, 0.34);
+        background: rgba(255, 255, 255, 0.06);
       }
     }
 
@@ -566,12 +566,17 @@
       }
     }
   </style>
+  <link href="glassmorphism.css" rel="stylesheet">
 </head>
 <body>
   <nav class="navbar navbar-dark">
-    <div class="container-fluid">
-      <span class="navbar-brand"><i class="fas fa-gavel"></i> Time Tracking</span>
-      <span class="navbar-meta">Philippine Standard Time</span>
+    <div class="container-fluid px-3 px-md-4">
+      <span class="navbar-brand">
+        <img src="assets/logo.jpg" alt="Repol Law Office Logo" class="firm-logo-image" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
+        <i class="fas fa-gavel firm-logo-fallback-icon" style="display:none;"></i>
+        <span>Time Tracking</span>
+      </span>
+      <span class="navbar-meta"><i class="fas fa-clock me-1" style="color: var(--glass-gold);"></i>Philippine Standard Time</span>
     </div>
   </nav>
 
