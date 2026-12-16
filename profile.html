@@ -405,37 +405,38 @@
     <link href="glassmorphism.css" rel="stylesheet">
 </head>
 <body>
+<a href="#mainContent" class="skip-link">Skip to main content</a>
 
-<div class="legal-header mb-5">
+<header class="legal-header mb-4" role="banner">
     <div class="container d-flex justify-content-between align-items-center">
         <div>
             <div class="firm-logo">
                 <img src="assets/logo.jpg" alt="Repol Law Office Logo" class="firm-logo-image" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
-                <i class="fas fa-gavel firm-logo-fallback-icon" style="display:none;"></i>
+                <i class="fas fa-gavel firm-logo-fallback-icon" aria-hidden="true" style="display:none;"></i>
                 <span>Repol Law Office</span>
             </div>
             <div class="firm-tagline">Employee Profile</div>
         </div>
         <div class="text-end">
-            <span id="currentDate" class="badge bg-warning text-dark" style="font-weight: 700; font-size: 0.9rem;"></span>
+            <span id="currentDate" class="badge bg-warning text-dark" style="font-weight: 700; font-size: 0.9rem;" aria-label="Current date"></span>
         </div>
     </div>
-</div>
+</header>
 
-<div class="container" id="mainContent" style="display: none;">
+<main class="container" id="mainContent" tabindex="-1" style="display: none;">
     <a href="index.html" class="back-link">
-        <i class="fas fa-arrow-left"></i> Back to Timesheet
+        <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Calendar &amp; Timesheet
     </a>
 
     <!-- Alert Messages -->
-    <div id="alertContainer"></div>
+    <div id="alertContainer" aria-live="polite" aria-atomic="true"></div>
 
     <div class="card p-5">
-        <div class="profile-icon">
+        <div class="profile-icon" aria-hidden="true">
             <i class="fas fa-user-circle"></i>
         </div>
 
-        <h2 class="section-header text-center">Edit Your Profile</h2>
+        <h1 class="section-header text-center">Edit Your Profile</h1>
 
         <!-- Read-Only Information Section -->
         <div class="row mb-4">
@@ -519,14 +520,16 @@
         <hr class="my-5">
 
         <!-- Change Password Section -->
-        <h4 class="section-header">Change Password</h4>
-        <form id="passwordForm">
+        <h2 class="section-header">Change Password</h2>
+        <form id="passwordForm" onsubmit="event.preventDefault(); changePassword();">
             <div class="row mb-3">
                 <div class="col-md-6">
                     <label for="currentPassword" class="form-label">Current Password</label>
                     <div class="password-input-group">
-                        <input type="password" class="form-control" id="currentPassword" required>
-                        <i class="fas fa-eye password-toggle-icon" onclick="togglePasswordVisibility('currentPassword', this)"></i>
+                        <input type="password" class="form-control" id="currentPassword" autocomplete="current-password" required>
+                        <button type="button" class="password-toggle-icon" aria-label="Show or hide current password" onclick="togglePasswordVisibility('currentPassword', this)">
+                            <i class="fas fa-eye" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -535,33 +538,37 @@
                 <div class="col-md-6">
                     <label for="newPassword" class="form-label">New Password</label>
                     <div class="password-input-group">
-                        <input type="password" class="form-control" id="newPassword" required oninput="validateNewPassword()">
-                        <i class="fas fa-eye password-toggle-icon" onclick="togglePasswordVisibility('newPassword', this)"></i>
+                        <input type="password" class="form-control" id="newPassword" autocomplete="new-password" required oninput="validateNewPassword()">
+                        <button type="button" class="password-toggle-icon" aria-label="Show or hide new password" onclick="togglePasswordVisibility('newPassword', this)">
+                            <i class="fas fa-eye" aria-hidden="true"></i>
+                        </button>
                     </div>
-                    <div class="password-strength-bar" id="passwordStrengthBar"></div>
-                    <div class="password-feedback" id="passwordFeedback"></div>
+                    <div class="password-strength-bar" id="passwordStrengthBar" aria-hidden="true"></div>
+                    <div class="password-feedback" id="passwordFeedback" aria-live="polite"></div>
                 </div>
                 <div class="col-md-6">
                     <label for="confirmPassword" class="form-label">Confirm New Password</label>
                     <div class="password-input-group">
-                        <input type="password" class="form-control" id="confirmPassword" required oninput="validateConfirmPassword()">
-                        <i class="fas fa-eye password-toggle-icon" onclick="togglePasswordVisibility('confirmPassword', this)"></i>
+                        <input type="password" class="form-control" id="confirmPassword" autocomplete="new-password" required oninput="validateConfirmPassword()">
+                        <button type="button" class="password-toggle-icon" aria-label="Show or hide confirm password" onclick="togglePasswordVisibility('confirmPassword', this)">
+                            <i class="fas fa-eye" aria-hidden="true"></i>
+                        </button>
                     </div>
-                    <div class="password-feedback" id="confirmFeedback"></div>
+                    <div class="password-feedback" id="confirmFeedback" aria-live="polite"></div>
                 </div>
             </div>
 
             <div class="d-flex gap-3 justify-content-center">
-                <button type="button" class="btn btn-primary" onclick="changePassword()">
-                    <i class="fas fa-key"></i> Update Password
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-key" aria-hidden="true"></i> Update Password
                 </button>
                 <button type="button" class="btn btn-secondary" onclick="resetPasswordForm()">
-                    <i class="fas fa-undo"></i> Cancel
+                    <i class="fas fa-undo" aria-hidden="true"></i> Cancel
                 </button>
             </div>
         </form>
     </div>
-</div>
+</main>
 
 <div id="authLoading" style="display: none; text-align: center; padding: 3rem; color: #d4af37; font-size: 1.2rem;">
     <div class="spinner-border text-warning" role="status"></div>
@@ -771,7 +778,7 @@
 
     window.togglePasswordVisibility = function(fieldId, triggerEl) {
         const field = document.getElementById(fieldId);
-        const icon = triggerEl || null;
+        const icon = triggerEl ? (triggerEl.querySelector('i') || triggerEl) : null;
         if (!field) return;
         
         if (field.type === 'password') {
@@ -780,11 +787,17 @@
                 icon.classList.remove('fa-eye');
                 icon.classList.add('fa-eye-slash');
             }
+            if (triggerEl && triggerEl.tagName === 'BUTTON') {
+                triggerEl.setAttribute('aria-pressed', 'true');
+            }
         } else {
             field.type = 'password';
             if (icon) {
                 icon.classList.remove('fa-eye-slash');
                 icon.classList.add('fa-eye');
+            }
+            if (triggerEl && triggerEl.tagName === 'BUTTON') {
+                triggerEl.setAttribute('aria-pressed', 'false');
             }
         }
     };

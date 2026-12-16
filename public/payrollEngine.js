@@ -2,19 +2,17 @@
  * Repol Law Office — Unified Payroll & Philippine Timekeeping Engine
  *
  * Single source of truth shared across Daily Time Tracking, Monthly Records,
- * Generated Timesheets, and Jest unit tests.
+ * Admin Payroll Calendar, Generated Timesheets, and Jest unit tests.
  *
  * Firm Policy Summary:
  * - Timezone: Asia/Manila (Philippine Standard Time, UTC+8, 24-hour h23)
  * - Meal Break: Proportional overlap with 12:00–13:00 window (no 5-hour cliff)
  * - Schedule: Mon–Sat = Regular Workday (100%); Sunday = Designated Rest Day (130%)
- * - Overtime (DOLE Labor Code):
- *     Ordinary Day / Ineligible Holiday: base * otMultiplier (default 1.25x)
- *     Sunday Rest Day / Eligible Special Holiday: 1.30 * max(otMultiplier, 1.30) = 169%
- *     Eligible Regular Holiday: 2.00 * max(otMultiplier, 1.30) = 260%
+ * - Admin Payroll Calendar: Admin configures holidays, custom multipliers,
+ *   free days, suspensions, or other Philippine day classifications per date.
  * - Pre-Holiday Attendance Rule:
- *     Absent / unpaid leave before holiday -> normal 100% if worked, 0 if unworked
- *     Present / worked rest day / paid leave on preceding workday -> full holiday benefits
+ *     When enabled for a holiday, absent/unpaid leave on preceding workday ->
+ *     normal 100% if worked, 0 if unworked; present/paid leave -> full holiday benefits.
  */
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$/;
@@ -22,6 +20,128 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const LUNCH_START_MINUTES = 12 * 60; // 12:00
 const LUNCH_END_MINUTES = 13 * 60; // 13:00
 const STANDARD_WORK_HOURS = 8;
+
+/**
+ * Philippine payroll day classification presets configurable by Admin.
+ */
+export const PHILIPPINE_CALENDAR_DAY_TYPES = {
+  regular_holiday: {
+    key: 'regular_holiday',
+    label: 'Regular Holiday',
+    shortLabel: 'Reg. Holiday',
+    workedMultiplier: 2.0,
+    unworkedMultiplier: 1.0,
+    otMultiplier: 1.3,
+    requiresPreHolidayAttendance: true,
+    timesheetStatus: 'Regular Holiday',
+    badgeTheme: 'crimson'
+  },
+  special_holiday: {
+    key: 'special_holiday',
+    label: 'Special Non-Working Holiday',
+    shortLabel: 'Special Holiday',
+    workedMultiplier: 1.3,
+    unworkedMultiplier: 0.0,
+    otMultiplier: 1.3,
+    requiresPreHolidayAttendance: true,
+    timesheetStatus: 'Special Holiday',
+    badgeTheme: 'amber'
+  },
+  special_working: {
+    key: 'special_working',
+    label: 'Special Working Day',
+    shortLabel: 'Special Working',
+    workedMultiplier: 1.0,
+    unworkedMultiplier: 0.0,
+    otMultiplier: 1.25,
+    requiresPreHolidayAttendance: false,
+    timesheetStatus: 'Present',
+    badgeTheme: 'sky'
+  },
+  double_holiday: {
+    key: 'double_holiday',
+    label: 'Double Regular Holiday',
+    shortLabel: 'Double Holiday',
+    workedMultiplier: 3.0,
+    unworkedMultiplier: 2.0,
+    otMultiplier: 1.3,
+    requiresPreHolidayAttendance: true,
+    timesheetStatus: 'Double Holiday',
+    badgeTheme: 'purple'
+  },
+  free_day: {
+    key: 'free_day',
+    label: 'Free Day (Paid Off)',
+    shortLabel: 'Free Day',
+    workedMultiplier: 1.0,
+    unworkedMultiplier: 1.0,
+    otMultiplier: 1.25,
+    requiresPreHolidayAttendance: false,
+    timesheetStatus: 'Free Day',
+    badgeTheme: 'emerald'
+  },
+  rest_day: {
+    key: 'rest_day',
+    label: 'Designated Rest Day',
+    shortLabel: 'Rest Day',
+    workedMultiplier: 1.3,
+    unworkedMultiplier: 0.0,
+    otMultiplier: 1.3,
+    requiresPreHolidayAttendance: false,
+    timesheetStatus: 'Weekend',
+    badgeTheme: 'slate'
+  },
+  unpaid_suspension: {
+    key: 'unpaid_suspension',
+    label: 'Work Suspension (Unpaid)',
+    shortLabel: 'Suspension',
+    workedMultiplier: 1.0,
+    unworkedMultiplier: 0.0,
+    otMultiplier: 1.25,
+    requiresPreHolidayAttendance: false,
+    timesheetStatus: 'Work Suspension',
+    badgeTheme: 'slate'
+  },
+  other: {
+    key: 'other',
+    label: 'Other / Custom Day',
+    shortLabel: 'Custom Day',
+    workedMultiplier: 1.0,
+    unworkedMultiplier: 0.0,
+    otMultiplier: 1.25,
+    requiresPreHolidayAttendance: false,
+    timesheetStatus: 'Custom Day',
+    badgeTheme: 'gold'
+  }
+};
+
+const NON_WORKING_PASSTHROUGH_STATUSES = [
+  'Regular Holiday',
+  'Special Holiday',
+  'Double Holiday',
+  'Free Day',
+  'Work Suspension',
+  'Custom Day'
+];
+
+export const EMPLOYEE_LEAVE_TYPES = [
+  { value: 'Sick Leave', label: 'Sick Leave (Paid — 100%)', paid: true },
+  { value: 'Vacation Leave', label: 'Vacation Leave (Paid — 100%)', paid: true },
+  { value: 'Emergency Leave', label: 'Emergency Leave (Unpaid — 0%)', paid: false },
+  { value: 'Maternity Leave', label: 'Maternity Leave (Paid — 100%)', paid: true },
+  { value: 'Paternity Leave', label: 'Paternity Leave (Paid — 100%)', paid: true },
+  { value: 'Bereavement Leave', label: 'Bereavement Leave (Paid — 100%)', paid: true },
+  { value: 'Solo Parent Leave', label: 'Solo Parent Leave (Paid — 100%)', paid: true },
+  { value: 'Unpaid Leave', label: 'Unpaid Leave (Unpaid — 0%)', paid: false }
+];
+
+export const PAID_LEAVE_STATUSES = EMPLOYEE_LEAVE_TYPES
+  .filter((item) => item.paid)
+  .map((item) => item.value);
+
+export const UNPAID_LEAVE_STATUSES = EMPLOYEE_LEAVE_TYPES
+  .filter((item) => !item.paid)
+  .map((item) => item.value);
 
 /**
  * Extract YYYY, MM, DD, HH, MM, SS parts in Asia/Manila timezone using Intl API.
@@ -143,23 +263,164 @@ function round2(value) {
 }
 
 /**
+ * Normalize an Admin payroll calendar entry with safe defaults.
+ * @param {Object|null} rule
+ * @returns {Object|null}
+ */
+export function normalizeCalendarRule(rule) {
+  if (!rule || typeof rule !== 'object') {
+    return null;
+  }
+  const preset = PHILIPPINE_CALENDAR_DAY_TYPES[rule.dayType] || PHILIPPINE_CALENDAR_DAY_TYPES.other;
+  const workedRaw = Number(rule.workedMultiplier);
+  const unworkedRaw = Number(rule.unworkedMultiplier);
+  const otRaw = Number(rule.otMultiplier);
+
+  return {
+    date: typeof rule.date === 'string' ? rule.date : '',
+    dayType: preset.key,
+    label: String(rule.label || preset.label).trim().slice(0, 120),
+    workedMultiplier: Number.isFinite(workedRaw) && workedRaw >= 0
+      ? round2(workedRaw)
+      : preset.workedMultiplier,
+    unworkedMultiplier: Number.isFinite(unworkedRaw) && unworkedRaw >= 0
+      ? round2(unworkedRaw)
+      : preset.unworkedMultiplier,
+    otMultiplier: Number.isFinite(otRaw) && otRaw >= 1
+      ? round2(otRaw)
+      : preset.otMultiplier,
+    requiresPreHolidayAttendance: typeof rule.requiresPreHolidayAttendance === 'boolean'
+      ? rule.requiresPreHolidayAttendance
+      : preset.requiresPreHolidayAttendance,
+    timesheetStatus: preset.timesheetStatus,
+    notes: typeof rule.notes === 'string' ? rule.notes.trim().slice(0, 300) : ''
+  };
+}
+
+/**
+ * Compute Gregorian Easter Sunday (UTC Date) for a given year.
+ * @param {number} year
+ * @returns {Date}
+ */
+function getEasterSundayUTC(year) {
+  const a = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(Date.UTC(year, month - 1, day));
+}
+
+function formatUtcDate(dateObj) {
+  return dateObj.toISOString().slice(0, 10);
+}
+
+function shiftUtcDays(dateObj, deltaDays) {
+  const shifted = new Date(dateObj.getTime());
+  shifted.setUTCDate(shifted.getUTCDate() + deltaDays);
+  return shifted;
+}
+
+function getLastMondayOfAugust(year) {
+  const aug31 = new Date(Date.UTC(year, 7, 31));
+  const dow = aug31.getUTCDay();
+  const offset = (dow + 6) % 7; // days back to Monday (1)
+  return formatUtcDate(shiftUtcDays(aug31, -offset));
+}
+
+/**
+ * Generate standard Philippine Regular and Special Non-Working Holidays for a year.
+ * Automatically merges colliding Regular Holidays (e.g. Araw ng Kagitingan + Holy Week)
+ * into a Double Regular Holiday (300% worked / 200% unworked).
+ *
+ * @param {number} year
+ * @returns {Array<Object>}
+ */
+export function getPhilippineStandardHolidays(year) {
+  const safeYear = Number.isInteger(Number(year)) ? Number(year) : new Date().getFullYear();
+  const easter = getEasterSundayUTC(safeYear);
+  const maundyThursday = formatUtcDate(shiftUtcDays(easter, -3));
+  const goodFriday = formatUtcDate(shiftUtcDays(easter, -2));
+  const blackSaturday = formatUtcDate(shiftUtcDays(easter, -1));
+  const nationalHeroesDay = getLastMondayOfAugust(safeYear);
+
+  const rawEntries = [
+    { date: `${safeYear}-01-01`, dayType: 'regular_holiday', label: "New Year's Day" },
+    { date: maundyThursday, dayType: 'regular_holiday', label: 'Maundy Thursday' },
+    { date: goodFriday, dayType: 'regular_holiday', label: 'Good Friday' },
+    { date: blackSaturday, dayType: 'special_holiday', label: 'Black Saturday' },
+    { date: `${safeYear}-04-09`, dayType: 'regular_holiday', label: 'Araw ng Kagitingan' },
+    { date: `${safeYear}-05-01`, dayType: 'regular_holiday', label: 'Labor Day' },
+    { date: `${safeYear}-06-12`, dayType: 'regular_holiday', label: 'Independence Day' },
+    { date: `${safeYear}-08-21`, dayType: 'special_holiday', label: 'Ninoy Aquino Day' },
+    { date: nationalHeroesDay, dayType: 'regular_holiday', label: 'National Heroes Day' },
+    { date: `${safeYear}-11-01`, dayType: 'special_holiday', label: "All Saints' Day" },
+    { date: `${safeYear}-11-02`, dayType: 'special_holiday', label: "All Souls' Day" },
+    { date: `${safeYear}-11-30`, dayType: 'regular_holiday', label: 'Bonifacio Day' },
+    {
+      date: `${safeYear}-12-08`,
+      dayType: 'special_holiday',
+      label: 'Feast of the Immaculate Conception'
+    },
+    { date: `${safeYear}-12-24`, dayType: 'special_holiday', label: 'Christmas Eve' },
+    { date: `${safeYear}-12-25`, dayType: 'regular_holiday', label: 'Christmas Day' },
+    { date: `${safeYear}-12-30`, dayType: 'regular_holiday', label: 'Rizal Day' },
+    { date: `${safeYear}-12-31`, dayType: 'special_holiday', label: 'Last Day of the Year' }
+  ];
+
+  const byDate = new Map();
+  rawEntries.forEach((entry) => {
+    const preset = PHILIPPINE_CALENDAR_DAY_TYPES[entry.dayType];
+    if (byDate.has(entry.date)) {
+      const existing = byDate.get(entry.date);
+      const bothRegular =
+        existing.dayType === 'regular_holiday' && entry.dayType === 'regular_holiday';
+      const mergedPreset = bothRegular
+        ? PHILIPPINE_CALENDAR_DAY_TYPES.double_holiday
+        : PHILIPPINE_CALENDAR_DAY_TYPES.regular_holiday;
+      byDate.set(entry.date, {
+        date: entry.date,
+        dayType: mergedPreset.key,
+        label: `${existing.label} & ${entry.label}`,
+        workedMultiplier: mergedPreset.workedMultiplier,
+        unworkedMultiplier: mergedPreset.unworkedMultiplier,
+        otMultiplier: mergedPreset.otMultiplier,
+        requiresPreHolidayAttendance: mergedPreset.requiresPreHolidayAttendance,
+        notes: `Philippine Official Holiday (${safeYear})`
+      });
+    } else {
+      byDate.set(entry.date, {
+        date: entry.date,
+        dayType: preset.key,
+        label: entry.label,
+        workedMultiplier: preset.workedMultiplier,
+        unworkedMultiplier: preset.unworkedMultiplier,
+        otMultiplier: preset.otMultiplier,
+        requiresPreHolidayAttendance: preset.requiresPreHolidayAttendance,
+        notes: `Philippine Official Holiday (${safeYear})`
+      });
+    }
+  });
+
+  return Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/**
  * Compute worked hours with proportional 12:00–13:00 lunch overlap.
  * Unified formula used across Daily Logs, Monthly Records, and Generated Timesheets.
  *
  * @param {string} timeIn - HH:MM or HH:MM:SS
  * @param {string} timeOut - HH:MM or HH:MM:SS
- * @returns {{
- *   grossHours: number,
- *   breakHours: number,
- *   netHours: number,
- *   totalComputedHours: number,
- *   regularHours: number,
- *   overtimeHours: number,
- *   requiresOvertimeApproval: boolean,
- *   deductedLunchHours: number,
- *   adjustedTimeIn: string,
- *   adjustedTimeOut: string
- * }}
+ * @returns {Object} Worked hour breakdown
  */
 export function computeWorkedHours(timeIn, timeOut) {
   const startMin = parseTimeToMinutes(timeIn);
@@ -212,7 +473,8 @@ export function computeWorkedHours(timeIn, timeOut) {
  * based on attendance on the immediately preceding regular working day.
  *
  * Saturday is treated as a regular workday when scheduled/absent; unworked
- * Saturday Weekend entries and Sundays are skipped unless worked.
+ * Saturday Weekend entries, Sundays, and successive unworked holidays/free days
+ * are stepped over unless worked.
  *
  * @param {string} holidayDateStr - YYYY-MM-DD
  * @param {(dateStr: string) => {status?: string, timeIn?: string, timeOut?: string}|null} lookupDay
@@ -266,19 +528,19 @@ export function checkPreHolidayEligibility(holidayDateStr, lookupDay) {
       return false;
     }
 
-    if (status === 'Sick Leave' || status === 'Vacation Leave') {
+    if (PAID_LEAVE_STATUSES.includes(status)) {
       return true;
     }
 
-    if (status === 'Regular Holiday' || status === 'Special Holiday') {
+    if (NON_WORKING_PASSTHROUGH_STATUSES.includes(status)) {
       if (hasWorkedTime) {
         return true;
       }
-      // Successive unworked holiday -> walk back to preceding regular workday
+      // Successive unworked holiday / free day / suspension -> check preceding workday
       continue;
     }
 
-    if (status === 'Absent' || status === 'Emergency Leave') {
+    if (status === 'Absent' || status === 'No Entry' || UNPAID_LEAVE_STATUSES.includes(status)) {
       return false;
     }
 
@@ -291,6 +553,7 @@ export function checkPreHolidayEligibility(holidayDateStr, lookupDay) {
 
 /**
  * Compute daily pay, hours, overtime requirements, and worked-day flag for a single row.
+ * Supports Admin-configured calendarRule overrides with custom Philippine multipliers.
  *
  * @param {Object} params
  * @param {string} params.status
@@ -301,14 +564,8 @@ export function checkPreHolidayEligibility(holidayDateStr, lookupDay) {
  * @param {number} [params.otMultiplier=1.25]
  * @param {boolean} [params.holidayEligible=false]
  * @param {boolean} [params.overtimeApproved=false]
- * @returns {{
- *   netHours: number,
- *   regularHours: number,
- *   overtimeHours: number,
- *   requiresOvertimeApproval: boolean,
- *   amount: number,
- *   countsAsDayWorked: boolean
- * }}
+ * @param {Object|null} [params.calendarRule=null]
+ * @returns {Object} Calculated pay breakdown
  */
 export function calculateRowPay({
   status,
@@ -318,7 +575,8 @@ export function calculateRowPay({
   dailyRate,
   otMultiplier = 1.25,
   holidayEligible = false,
-  overtimeApproved = false
+  overtimeApproved = false,
+  calendarRule = null
 }) {
   const safeRate = Number.isFinite(Number(dailyRate)) && Number(dailyRate) > 0
     ? Number(dailyRate)
@@ -328,8 +586,55 @@ export function calculateRowPay({
     : 1.25;
   const hourlyRate = safeRate / STANDARD_WORK_HOURS;
   const isSundayRestDay = dayOfWeek === 0; // Saturday (6) is a regular workday (100%)
+  const hasTime = Boolean(timeIn && timeOut);
+  const normalizedRule = normalizeCalendarRule(calendarRule);
 
-  if (status === 'Absent' || status === 'Emergency Leave') {
+  // Admin-configured Payroll Calendar rule ALWAYS supersedes the user's calendar entry
+  if (normalizedRule) {
+    const applyPremium = normalizedRule.requiresPreHolidayAttendance
+      ? Boolean(holidayEligible)
+      : true;
+
+    if (!hasTime) {
+      const effUnworkedMult = applyPremium ? normalizedRule.unworkedMultiplier : 0;
+      const paidHours = effUnworkedMult > 0
+        ? Math.min(STANDARD_WORK_HOURS, round2(STANDARD_WORK_HOURS * effUnworkedMult))
+        : 0;
+      return {
+        netHours: paidHours,
+        regularHours: paidHours,
+        overtimeHours: 0,
+        requiresOvertimeApproval: false,
+        amount: round2(safeRate * effUnworkedMult),
+        countsAsDayWorked: effUnworkedMult > 0
+      };
+    }
+
+    const hours = computeWorkedHours(timeIn, timeOut);
+    const effWorkedMult = applyPremium ? normalizedRule.workedMultiplier : 1.0;
+    const effOtMult = applyPremium
+      ? Math.max(normalizedRule.otMultiplier || safeOt, 1.0)
+      : safeOt;
+    let amount = hours.regularHours * hourlyRate * effWorkedMult;
+    if (overtimeApproved && hours.overtimeHours > 0) {
+      amount += hours.overtimeHours * hourlyRate * effWorkedMult * effOtMult;
+    }
+    return {
+      netHours: hours.netHours,
+      regularHours: hours.regularHours,
+      overtimeHours: hours.overtimeHours,
+      requiresOvertimeApproval: hours.requiresOvertimeApproval,
+      amount: round2(amount),
+      countsAsDayWorked: hours.netHours > 0
+    };
+  }
+
+  // No input from user, Absent, or Unpaid Leave -> 0 hours, 0 pay, not counted in timesheet
+  if (
+    status === 'No Entry' ||
+    status === 'Absent' ||
+    UNPAID_LEAVE_STATUSES.includes(status)
+  ) {
     return {
       netHours: 0,
       regularHours: 0,
@@ -340,7 +645,7 @@ export function calculateRowPay({
     };
   }
 
-  if (status === 'Sick Leave' || status === 'Vacation Leave') {
+  if (PAID_LEAVE_STATUSES.includes(status)) {
     return {
       netHours: STANDARD_WORK_HOURS,
       regularHours: STANDARD_WORK_HOURS,
@@ -351,7 +656,47 @@ export function calculateRowPay({
     };
   }
 
-  const hasTime = Boolean(timeIn && timeOut);
+  if (status === 'Double Holiday') {
+    return calculateRowPay({
+      status,
+      dayOfWeek,
+      timeIn,
+      timeOut,
+      dailyRate,
+      otMultiplier,
+      holidayEligible,
+      overtimeApproved,
+      calendarRule: PHILIPPINE_CALENDAR_DAY_TYPES.double_holiday
+    });
+  }
+
+  if (status === 'Free Day') {
+    return calculateRowPay({
+      status,
+      dayOfWeek,
+      timeIn,
+      timeOut,
+      dailyRate,
+      otMultiplier,
+      holidayEligible,
+      overtimeApproved,
+      calendarRule: PHILIPPINE_CALENDAR_DAY_TYPES.free_day
+    });
+  }
+
+  if (status === 'Work Suspension') {
+    return calculateRowPay({
+      status,
+      dayOfWeek,
+      timeIn,
+      timeOut,
+      dailyRate,
+      otMultiplier,
+      holidayEligible,
+      overtimeApproved,
+      calendarRule: PHILIPPINE_CALENDAR_DAY_TYPES.unpaid_suspension
+    });
+  }
 
   if (status === 'Regular Holiday') {
     if (!hasTime) {
@@ -411,7 +756,7 @@ export function calculateRowPay({
     };
   }
 
-  // Present or Weekend:
+  // Present, Weekend, or Custom Day without rule:
   // Saturday (6) = 100% regular workday; Sunday (0) = 130% designated rest day
   if (!hasTime) {
     return {
@@ -443,6 +788,10 @@ export function calculateRowPay({
 }
 
 export default {
+  PHILIPPINE_CALENDAR_DAY_TYPES,
+  EMPLOYEE_LEAVE_TYPES,
+  PAID_LEAVE_STATUSES,
+  UNPAID_LEAVE_STATUSES,
   getPhilippineDateParts,
   getPhilippineDateString,
   getPhilippineTimeString,
@@ -450,6 +799,8 @@ export default {
   getPhilippineDisplayDate,
   normalizeTimeToHourMinute,
   parseTimeToMinutes,
+  normalizeCalendarRule,
+  getPhilippineStandardHolidays,
   computeWorkedHours,
   checkPreHolidayEligibility,
   calculateRowPay

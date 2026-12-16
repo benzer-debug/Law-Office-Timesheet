@@ -1236,20 +1236,22 @@
     <link href="glassmorphism.css" rel="stylesheet">
 </head>
 <body>
+<a href="#mainContentLandmark" class="skip-link">Skip to main content</a>
+<div id="srStatusAnnouncer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <!-- Professional Notification Modal -->
-<div id="notificationOverlay" class="notification-overlay">
+<div id="notificationOverlay" class="notification-overlay" role="alertdialog" aria-modal="true" aria-labelledby="notificationTitle" aria-describedby="notificationBody">
     <div class="notification-modal">
         <div id="notificationHeader" class="notification-header">
-            <i id="notificationIcon" class="fas fa-info-circle notification-icon"></i>
+            <i id="notificationIcon" class="fas fa-info-circle notification-icon" aria-hidden="true"></i>
             <span id="notificationTitle" class="notification-title">Notification</span>
         </div>
         <div id="notificationBody" class="notification-body">
             Notification message will appear here.
         </div>
         <div class="notification-footer">
-            <button class="notification-btn notification-btn-secondary" onclick="closeNotification()">Close</button>
-            <button id="notificationActionBtn" class="notification-btn notification-btn-primary" onclick="handleNotificationAction()" style="display: none;">Proceed</button>
+            <button type="button" class="notification-btn notification-btn-secondary" onclick="closeNotification()">Close</button>
+            <button type="button" id="notificationActionBtn" class="notification-btn notification-btn-primary" onclick="handleNotificationAction()" style="display: none;">Proceed</button>
         </div>
     </div>
 </div>
@@ -1260,12 +1262,12 @@
             <div class="card p-4">
                 <div class="auth-brand-banner">
                     <img src="assets/logo.jpg" alt="Repol Law Office Logo" class="firm-logo-image" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
-                    <i class="fas fa-gavel firm-logo-fallback-icon fa-2x mb-2" style="display:none;"></i>
+                    <i class="fas fa-gavel firm-logo-fallback-icon fa-2x mb-2" aria-hidden="true" style="display:none;"></i>
                     <div class="auth-brand-title">Repol Law Office</div>
                     <div class="auth-brand-subtitle">Timesheet &amp; Payroll Portal</div>
                 </div>
-                <h3 class="text-center mb-4">Employee Login</h3>
-                <div id="loginForm">
+                <h1 class="h3 text-center mb-4">Employee Login</h1>
+                <form id="loginForm" onsubmit="event.preventDefault(); login();">
                     <div class="mb-3">
                         <label for="loginUsername" class="form-label">Username or Email</label>
                         <input type="text" class="form-control" id="loginUsername" autocomplete="username" placeholder="username or email@domain.com" required>
@@ -1274,30 +1276,30 @@
                         <label for="loginPassword" class="form-label">Password</label>
                         <div class="password-input-wrapper">
                             <input type="password" class="form-control" id="loginPassword" autocomplete="current-password" required>
-                            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('loginPassword', this)" title="Show/Hide Password">
-                                <i class="fas fa-eye"></i>
+                            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Show or hide password" title="Show/Hide Password">
+                                <i class="fas fa-eye" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
-                    <button class="btn btn-primary w-100" onclick="login()">Login</button>
+                    <button type="submit" class="btn btn-primary w-100">Login</button>
                     <p class="text-center mt-3 mb-0 small text-muted">
-                        <i class="fas fa-shield-halved me-1" style="color: var(--glass-gold);"></i>
+                        <i class="fas fa-shield-halved me-1" aria-hidden="true" style="color: var(--glass-gold);"></i>
                         Internal Staff Portal · New accounts are provisioned by your Firm Administrator.
                     </p>
-                </div>
-                <div id="authMessage" class="mt-3 text-center text-danger"></div>
+                </form>
+                <div id="authMessage" class="mt-3 text-center text-danger" role="alert" aria-live="assertive"></div>
             </div>
         </div>
     </div>
 </div>
 
 <!-- Inactivity Warning Modal -->
-<div id="inactivityWarningModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; align-items: center; justify-content: center;">
+<div id="inactivityWarningModal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="inactivityTitle" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; align-items: center; justify-content: center;">
     <div class="modal-dialog" style="width: 100%; max-width: 420px; margin: 1rem;">
         <div class="modal-content">
             <div class="modal-header" style="padding: 1.15rem 1.4rem;">
-                <h5 class="modal-title"><i class="fas fa-exclamation-triangle me-2" style="color: var(--glass-gold);"></i>Session Timeout Warning</h5>
-                <button type="button" class="btn-close btn-close-white" onclick="if (window.sessionTimeoutManager) { window.sessionTimeoutManager.resetTimer(); } document.getElementById('inactivityWarningModal').style.display='none'"></button>
+                <h5 id="inactivityTitle" class="modal-title"><i class="fas fa-exclamation-triangle me-2" aria-hidden="true" style="color: var(--glass-gold);"></i>Session Timeout Warning</h5>
+                <button type="button" class="btn-close btn-close-white" aria-label="Continue session and close warning" onclick="if (window.sessionTimeoutManager) { window.sessionTimeoutManager.resetTimer(); } document.getElementById('inactivityWarningModal').style.display='none'"></button>
             </div>
             <div class="modal-body" style="padding: 1.5rem;">
                 <p style="font-size: 1rem; margin-bottom: 0.85rem;">
@@ -1307,15 +1309,15 @@
                     Click <strong>"Continue Session"</strong> to stay logged in, or you will be automatically logged out.
                 </p>
                 <div class="glass-rules-alert" style="margin: 0.75rem 0 0;">
-                    <i class="fas fa-info-circle me-1"></i> Any unsaved work will be lost.
+                    <i class="fas fa-info-circle me-1" aria-hidden="true"></i> Any unsaved work will be lost.
                 </div>
             </div>
             <div class="modal-footer" style="padding: 1rem 1.4rem;">
                 <button type="button" class="btn danger-action-btn" onclick="if (window.sessionTimeoutManager) { window.sessionTimeoutManager.logout(); } else if (typeof logout === 'function') { logout(); }">
-                    <i class="fas fa-sign-out-alt me-1"></i> Logout Now
+                    <i class="fas fa-sign-out-alt me-1" aria-hidden="true"></i> Logout Now
                 </button>
                 <button type="button" class="btn btn-primary" onclick="if (window.sessionTimeoutManager) { window.sessionTimeoutManager.resetTimer(); } document.getElementById('inactivityWarningModal').style.display='none'">
-                    <i class="fas fa-sync-alt me-1"></i> Continue Session
+                    <i class="fas fa-sync-alt me-1" aria-hidden="true"></i> Continue Session
                 </button>
             </div>
         </div>
@@ -1324,216 +1326,501 @@
 
 <div id="mainApp" style="display: none;">
 
-<div class="legal-header mb-5">
+<header class="legal-header mb-4" role="banner">
     <div class="container d-flex justify-content-between align-items-center">
         <div>
             <div class="firm-logo">
                 <img src="assets/logo.jpg" alt="Repol Law Office Logo" class="firm-logo-image" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
-                <i class="fas fa-gavel firm-logo-fallback-icon" style="display:none;"></i>
+                <i class="fas fa-gavel firm-logo-fallback-icon" aria-hidden="true" style="display:none;"></i>
                 <span>Repol Law Office</span>
             </div>
-            <div class="firm-tagline">Employee Timesheet & Payroll System</div>
+            <div class="firm-tagline">Employee Timesheet &amp; Payroll System</div>
         </div>
         <div class="text-end d-flex align-items-center gap-3">
-            <span id="currentDate" class="badge bg-warning text-dark" style="font-weight: 700; font-size: 0.9rem;"></span>
+            <span id="currentDate" class="badge bg-warning text-dark" style="font-weight: 700; font-size: 0.9rem;" aria-label="Current date"></span>
             
             <!-- Profile Dropdown -->
             <div class="profile-dropdown-container">
-                <button class="profile-icon-btn" id="profileIconBtn" title="Profile Menu" onclick="toggleProfileDropdown()">
-                    <i class="fas fa-user-circle"></i>
+                <button type="button" class="profile-icon-btn" id="profileIconBtn" aria-label="Open profile menu" aria-haspopup="menu" aria-expanded="false" aria-controls="profileDropdown" title="Profile Menu" onclick="toggleProfileDropdown()">
+                    <i class="fas fa-user-circle" aria-hidden="true"></i>
                 </button>
-                <div id="profileDropdown" class="profile-dropdown-menu" style="display: none;">
-                    <a href="profile.html" class="dropdown-item">
-                        <i class="fas fa-edit"></i> Edit Profile
+                <div id="profileDropdown" class="profile-dropdown-menu" role="menu" aria-labelledby="profileIconBtn" style="display: none;">
+                    <a href="profile.html" class="dropdown-item" role="menuitem">
+                        <i class="fas fa-edit" aria-hidden="true"></i> Edit Profile
                     </a>
-                    <a href="#" onclick="logout()" class="dropdown-item">
-                        <i class="fas fa-sign-out-alt"></i> Logout
+                    <a href="#" onclick="event.preventDefault(); logout();" class="dropdown-item" role="menuitem">
+                        <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Logout
                     </a>
                 </div>
             </div>
         </div>
     </div>
-</div>
+</header>
 
-<div class="container">
+<main id="mainContentLandmark" class="container" tabindex="-1">
 
-    <!-- Manager Dashboard Section (Hidden for non-managers) -->
+    <!-- Manager / Admin Dashboard Section (Hidden for Employees) -->
     <div id="managerDashboard" style="display: none;">
         <div class="manager-section">
             <div class="manager-header">
                 <div class="manager-header-main">
-                    <i class="fas fa-users-cog"></i>
+                    <i id="consoleHeaderIcon" class="fas fa-users-cog"></i>
                     <div>
-                        <h2>Team Administration Console</h2>
-                        <p>Review team accounts, inspect records, and manage role access in one place.</p>
+                        <h2 id="consoleHeaderTitle">Team Administration Console</h2>
+                        <p id="consoleHeaderSubtitle">Review team accounts, inspect records, and manage role access in one place.</p>
                     </div>
                 </div>
             </div>
 
-            <div class="manager-toolbar">
-                <button class="pdf-button" onclick="loadTeamMembers()">
-                    <i class="fas fa-sync-alt"></i> Refresh Team Members
-                </button>
-                <button id="openCreateAccountBtn" class="btn btn-success fw-bold" onclick="openCreateAccountModal()" style="display: none;">
-                    <i class="fas fa-user-plus me-1"></i> Create Employee Account
-                </button>
-                <input type="text" id="teamSearchInput" class="form-control manager-search" placeholder="Search by name or email..." oninput="filterTeamMembers()">
-            </div>
-
-            <div class="manager-kpis">
-                <div class="manager-kpi">
-                    <div class="manager-kpi-label">Total Team Members</div>
-                    <div id="managerTotalMembers" class="manager-kpi-value">0</div>
-                </div>
-                <div class="manager-kpi">
-                    <div class="manager-kpi-label">Employees</div>
-                    <div id="managerEmployeeCount" class="manager-kpi-value">0</div>
-                </div>
-                <div class="manager-kpi">
-                    <div class="manager-kpi-label">Managers/Admins</div>
-                    <div id="managerPrivilegedCount" class="manager-kpi-value">0</div>
+            <!-- Admin Separation-of-Duties Privacy Banner -->
+            <div id="adminPrivacyNotice" class="admin-privacy-banner" style="display: none;">
+                <i class="fas fa-shield-halved"></i>
+                <div>
+                    <strong>Timesheet Privacy Enforced:</strong> Admin accounts manage the Philippine payroll calendar, staff accounts, and password reset links only. Employee timesheets, daily logs, and payroll history are strictly hidden from Admins.
                 </div>
             </div>
 
-            <div class="current-account-section">
-                <div class="current-account-label"><i class="fas fa-user-circle" style="margin-right: 0.4rem;"></i>Logged-in Account</div>
-                <div id="currentAccountCard" class="current-account-card">
-                    <div class="current-account-info">
-                        <div class="ca-name">Loading...</div>
+            <!-- Admin Console View Tabs (Shown for Admins only) -->
+            <div id="adminConsoleTabs" class="admin-console-tabs" role="tablist" aria-label="Admin Console sections" style="display: none;">
+                <button type="button" id="tabBtnCalendar" class="admin-tab-btn active" role="tab" aria-selected="true" aria-controls="adminCalendarPanel" onclick="switchAdminConsoleTab('calendar')">
+                    <i class="fas fa-calendar-days" aria-hidden="true"></i> Philippine Payroll Calendar
+                    <span id="calendarConfiguredBadge" class="admin-tab-badge">0</span>
+                </button>
+                <button type="button" id="tabBtnAccounts" class="admin-tab-btn" role="tab" aria-selected="false" aria-controls="adminAccountsPanel" onclick="switchAdminConsoleTab('accounts')">
+                    <i class="fas fa-users-gear" aria-hidden="true"></i> Staff Accounts &amp; Password Resets
+                    <span id="accountsCountBadge" class="admin-tab-badge">0</span>
+                </button>
+            </div>
+
+            <!-- Admin Philippine Payroll Calendar Panel -->
+            <div id="adminCalendarPanel" role="tabpanel" aria-labelledby="tabBtnCalendar" style="display: none;">
+                <div class="ph-calendar-toolbar">
+                    <div class="ph-calendar-nav">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigatePayrollCalendar(-1)">
+                            <i class="fas fa-chevron-left"></i> Prev
+                        </button>
+                        <h3 id="calendarMonthTitle" class="ph-calendar-month-title">December 2026</h3>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigatePayrollCalendar(1)">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="jumpPayrollCalendarToday()">
+                            Today
+                        </button>
+                    </div>
+                    <div class="ph-calendar-actions">
+                        <button type="button" id="loadPhHolidaysBtn" class="btn btn-sm btn-primary" onclick="loadPhilippineHolidaysIntoCalendar()">
+                            <i class="fas fa-flag"></i> Load PH Holidays (<span id="calendarYearLabel">2026</span>)
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="loadPayrollCalendarMonth()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div class="ph-calendar-legend">
+                    <span class="cal-legend-pill cal-theme-crimson"><span class="cal-dot"></span>Regular Holiday (2.0&times;)</span>
+                    <span class="cal-legend-pill cal-theme-amber"><span class="cal-dot"></span>Special Non-Working (1.3&times;)</span>
+                    <span class="cal-legend-pill cal-theme-purple"><span class="cal-dot"></span>Double Holiday (3.0&times;)</span>
+                    <span class="cal-legend-pill cal-theme-emerald"><span class="cal-dot"></span>Free Day (Paid Off)</span>
+                    <span class="cal-legend-pill cal-theme-sky"><span class="cal-dot"></span>Special Working (1.0&times;)</span>
+                    <span class="cal-legend-pill cal-theme-gold"><span class="cal-dot"></span>Custom / Other</span>
+                    <span class="cal-legend-pill cal-theme-sunday"><span class="cal-dot"></span>Sunday Rest Day (1.3&times;)</span>
+                </div>
+
+                <div class="ph-calendar-layout">
+                    <div class="ph-calendar-grid-card">
+                        <div class="ph-calendar-weekdays">
+                            <div class="is-sunday">Sun</div>
+                            <div>Mon</div>
+                            <div>Tue</div>
+                            <div>Wed</div>
+                            <div>Thu</div>
+                            <div>Fri</div>
+                            <div>Sat</div>
+                        </div>
+                        <div id="payrollCalendarGrid" class="ph-calendar-grid">
+                            <!-- Populated by renderPayrollCalendar() -->
+                        </div>
+                    </div>
+
+                    <div class="ph-calendar-editor-card" id="calendarDayEditor">
+                        <div class="cal-editor-header">
+                            <div>
+                                <div class="cal-editor-eyebrow">Configure Selected Date</div>
+                                <h4 id="calSelectedDateHeading" class="cal-editor-date-title">Select a date</h4>
+                            </div>
+                            <span id="calSelectedDateBadge" class="cal-date-chip">YYYY-MM-DD</span>
+                        </div>
+
+                        <div id="calSundayNote" class="cal-sunday-hint" style="display: none;">
+                            <i class="fas fa-sun me-1"></i> Default Sunday Rest Day (130% if worked). Saving a rule overrides this date's multiplier.
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="calDayType" class="form-label">Day Classification (Philippines)</label>
+                            <select id="calDayType" class="form-select" onchange="handleCalendarDayTypeChange()">
+                                <option value="">Normal Workday (Default: 100% Mon–Sat / 130% Sun)</option>
+                                <option value="regular_holiday">Regular Holiday (200% worked / 100% unworked)</option>
+                                <option value="special_holiday">Special Non-Working Holiday (130% worked / Unpaid off)</option>
+                                <option value="special_working">Special Working Day (100% normal workday)</option>
+                                <option value="double_holiday">Double Regular Holiday (300% worked / 200% unworked)</option>
+                                <option value="free_day">Free Day / Paid Company Off (100% paid unworked)</option>
+                                <option value="rest_day">Designated Rest Day Override (130% worked)</option>
+                                <option value="unpaid_suspension">Work Suspension — No Work, No Pay (0% off / 100% worked)</option>
+                                <option value="other">Other / Custom Day (Custom Philippine Multiplier)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="calDayLabel" class="form-label">Holiday / Day Label *</label>
+                            <input type="text" id="calDayLabel" class="form-control" maxlength="120" placeholder="e.g. Independence Day, Typhoon Free Day, Manila Day">
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-4">
+                                <label for="calWorkedMult" class="form-label">Worked Mult.</label>
+                                <input type="number" id="calWorkedMult" class="form-control form-control-sm" min="0" max="10" step="0.05" value="2.00" oninput="updateCalendarPayPreview()">
+                            </div>
+                            <div class="col-4">
+                                <label for="calUnworkedMult" class="form-label">Unworked Mult.</label>
+                                <input type="number" id="calUnworkedMult" class="form-control form-control-sm" min="0" max="10" step="0.05" value="1.00" oninput="updateCalendarPayPreview()">
+                            </div>
+                            <div class="col-4">
+                                <label for="calOtMult" class="form-label">OT Factor</label>
+                                <input type="number" id="calOtMult" class="form-control form-control-sm" min="1" max="10" step="0.05" value="1.30" oninput="updateCalendarPayPreview()">
+                            </div>
+                        </div>
+
+                        <div id="calPayPreviewBox" class="cal-pay-preview">
+                            Worked: <strong>200%</strong> &middot; Unworked: <strong>100% (Paid)</strong> &middot; Approved OT: <strong>260%</strong>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="calRequirePreHoliday" checked onchange="updateCalendarPayPreview()">
+                            <label class="form-check-label small" for="calRequirePreHoliday">
+                                Require attendance on preceding workday for holiday benefits
+                                <span class="d-block text-muted" style="font-size: 0.76rem;">If checked, staff absent the day before get normal 100% if worked (0% if unworked).</span>
+                            </label>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="calNotes" class="form-label">Proclamation / Notes (Optional)</label>
+                            <input type="text" id="calNotes" class="form-control form-control-sm" maxlength="300" placeholder="e.g. Proclamation No. 727 / Court Memo">
+                        </div>
+
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button type="button" id="saveCalendarDayBtn" class="btn btn-primary flex-grow-1" onclick="saveCalendarDayRule()">
+                                <i class="fas fa-floppy-disk me-1"></i> Save Day Rule
+                            </button>
+                            <button type="button" id="clearCalendarDayBtn" class="btn btn-outline-danger" onclick="clearCalendarDayRule()" style="display: none;">
+                                <i class="fas fa-rotate-left me-1"></i> Reset Day
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Month Configured Days Summary -->
+                <div class="ph-calendar-summary-card mt-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                        <h6 class="fw-bold mb-0"><i class="fas fa-list-check me-2" style="color: var(--glass-gold);"></i>Configured Days in <span id="calSummaryMonthName">This Month</span></h6>
+                        <small class="text-muted">Employees automatically inherit these rules when generating timesheets.</small>
+                    </div>
+                    <div id="calendarMonthRulesList" class="cal-rules-list">
+                        <div class="text-muted small py-2">No custom calendar days configured for this month yet.</div>
                     </div>
                 </div>
             </div>
 
-            <div class="team-list-shell">
-                <div class="team-list-header">
-                    <div>Member Details</div>
-                    <div>Actions</div>
+            <!-- Staff Accounts & Directory Panel (Managers see Team + Records; Admins see Accounts + Reset Link + Roles) -->
+            <div id="adminAccountsPanel" role="tabpanel" aria-labelledby="tabBtnAccounts">
+                <div class="manager-toolbar">
+                    <button class="pdf-button" onclick="loadTeamMembers()">
+                        <i class="fas fa-sync-alt"></i> Refresh Team Members
+                    </button>
+                    <button id="openCreateAccountBtn" class="btn btn-success fw-bold" onclick="openCreateAccountModal()" style="display: none;">
+                        <i class="fas fa-user-plus me-1"></i> Create Employee Account
+                    </button>
+                    <input type="text" id="teamSearchInput" class="form-control manager-search" placeholder="Search by name or email..." oninput="filterTeamMembers()">
                 </div>
-                <div id="teamMembersContainer">
-                    <div class="no-employees">Loading team members...</div>
+
+                <div class="manager-kpis">
+                    <div class="manager-kpi">
+                        <div class="manager-kpi-label">Total Team Members</div>
+                        <div id="managerTotalMembers" class="manager-kpi-value">0</div>
+                    </div>
+                    <div class="manager-kpi">
+                        <div class="manager-kpi-label">Employees</div>
+                        <div id="managerEmployeeCount" class="manager-kpi-value">0</div>
+                    </div>
+                    <div class="manager-kpi">
+                        <div class="manager-kpi-label">Managers/Admins</div>
+                        <div id="managerPrivilegedCount" class="manager-kpi-value">0</div>
+                    </div>
+                </div>
+
+                <div class="current-account-section">
+                    <div class="current-account-label"><i class="fas fa-user-circle" style="margin-right: 0.4rem;"></i>Logged-in Account</div>
+                    <div id="currentAccountCard" class="current-account-card">
+                        <div class="current-account-info">
+                            <div class="ca-name">Loading...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="team-list-shell">
+                    <div class="team-list-header">
+                        <div>Member Details</div>
+                        <div>Actions</div>
+                    </div>
+                    <div id="teamMembersContainer">
+                        <div class="no-employees">Loading team members...</div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Employee Timesheet Section (Hidden for Managers) -->
+    <!-- Employee Timesheet Section (Hidden for Managers and Admins) -->
     <div id="employeeSection">
-        <!-- Employee & Salary Configuration Section Info Note - Hidden for Managers -->
+        <!-- Upcoming Firm Calendar Banner for Employees -->
+        <div id="employeeCalendarBanner" class="employee-calendar-banner mb-3" role="region" aria-label="Upcoming firm holidays and special payroll days" style="display: none;">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="fas fa-calendar-check" aria-hidden="true" style="color: var(--glass-gold);"></i>
+                <strong style="font-size: 0.9rem;">Admin Payroll Calendar — Upcoming Holidays &amp; Special Days</strong>
+            </div>
+            <div id="employeeCalendarChips" class="d-flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Employee Calendar Flow Info Note -->
         <div id="employeeInfoNote">
             <p class="glass-lead-note">
-                <i class="fas fa-info-circle"></i>
-                <span>Set your daily rate and OT multiplier, then select a date range and click "Go" to generate your timesheet from Daily Logs records.</span>
+                <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                <span>Click any date on your calendar below to log your <strong>Time In / Time Out</strong>, <strong>Leave</strong> (with type), or <strong>Absent</strong> status and remarks. Dates with no entry will not count in your timesheet, and <strong>Admin holiday/calendar rules always take precedence</strong>.</span>
             </p>
         </div>
 
-    <!-- Employee Timesheet Section - Hidden for managers/admins -->
+    <!-- Employee Calendar & Timesheet Section - Hidden for managers/admins -->
     <div id="employeeTimesheetSection">
-    <div class="card payroll-config-card p-4 mb-4">
-        <h5 class="section-header mb-4"><i class="fas fa-user-tie"></i> Employee & Salary Configuration</h5>
-        <p class="glass-callout">
-            <i class="fas fa-exclamation-triangle me-2"></i>
-            <strong>Note:</strong> Confirm the employee, rate, overtime multiplier, and pay period before generating, saving, or emailing a timesheet.
-        </p>
-        <div class="row g-3">
-            <div class="col-md-3">
-                <label class="form-label small fw-bold">Employee Name</label>
-                <input type="text" id="empName" class="form-control" placeholder="Juan Dela Cruz" readonly>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-bold">Daily Rate (PHP)</label>
-                <input type="number" id="dailyRate" class="form-control" value="800" onchange="calculate()">
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-bold">OT Multiplier</label>
-                <input type="number" step="0.05" id="otMultiplier" class="form-control" value="1.25">
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-bold">Start Date</label>
-                <input type="date" id="startDate" class="form-control">
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-bold">End Date</label>
-                <input type="date" id="endDate" class="form-control">
-            </div>
-            <div class="col-md-1 d-flex align-items-end">
-                <button class="btn btn-dark w-100" onclick="generateSheet().catch(e => console.error(e))">Go</button>
-            </div>
-        </div>
-        <div class="pay-period-toolbar">
-            <div>
-                <div class="fw-bold">Semi-monthly pay periods</div>
-                <small class="text-muted">Choose a period to fill the date range. You can still adjust either date.</small>
-            </div>
-            <div class="pay-period-actions">
-                <button type="button" class="btn btn-outline-primary" onclick="setPayrollPeriod('first')">
-                    <i class="fas fa-calendar-day"></i> 1st–15th
+    <!-- 1. Interactive Employee Attendance & Payroll Calendar (Primary Workflow) -->
+    <section class="card p-4 mb-4" aria-labelledby="userCalendarHeading">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h2 id="userCalendarHeading" class="section-header mb-0">
+                <i class="fas fa-calendar-days" aria-hidden="true"></i> My Attendance &amp; Payroll Calendar
+            </h2>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="loadUserCalendarMonth()">
+                    <i class="fas fa-sync-alt" aria-hidden="true"></i> Sync Calendar
                 </button>
-                <button type="button" class="btn btn-outline-primary" onclick="setPayrollPeriod('second')">
-                    <i class="fas fa-calendar-check"></i> 16th–Month End
-                </button>
-                <button type="button" class="btn btn-outline-secondary" onclick="openTimesheetHistory()">
-                    <i class="fas fa-clock-rotate-left"></i> Timesheet History
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Daily Logs Information -->
-    <p class="glass-lead-note">
-        <i class="fas fa-book"></i>
-        <span>Daily Logs show your time in/out records automatically synced from the Daily Time-In page, including date, times, break duration, and notes.</span>
-    </p>
-
-    <!-- Daily Logs Table Section -->
-    <div class="card p-4 mb-4" style="margin-bottom: 2rem;">
-        <h5 class="section-header mb-4"><i class="fas fa-calendar-check"></i> Daily Logs</h5>
-
-        <div class="glass-callout">
-            <h6 class="fw-bold mb-1">Break Time Calculation Rule:</h6>
-            <p class="mb-0" style="font-size: 0.9rem;">
-                <i class="fas fa-info-circle me-2"></i>
-                Unified <strong>12:00–13:00 proportional lunch overlap</strong>: any shift time overlapping the 12:00 PM–1:00 PM meal window is deducted proportionally (up to 1.00 hr), consistently across Daily Logs, Monthly Records, and Timesheets.
-            </p>
-        </div>
-
-        <div class="table-responsive">
-            <table class="table table-bordered table-striped mb-0">
-                <thead>
-                    <tr>
-                        <th style="min-width:120px;">Date</th>
-                        <th style="min-width:100px;">Time In</th>
-                        <th style="min-width:100px;">Time Out</th>
-                        <th style="min-width:100px;">Total Hours</th>
-                        <th style="min-width:100px;">Break Time (hrs)</th>
-                        <th style="min-width:100px;">Hours Rendered</th>
-                        <th style="min-width:180px;">Note</th>
-                    </tr>
-                </thead>
-                <tbody id="timesheet-data-body">
-                    <!-- JS will populate rows here -->
-                </tbody>
-            </table>
-        </div>
-    </div>
-    </div><!-- End employeeTimesheetSection -->
-
-            <!-- Action bar: Monthly Records/Daily Time-In - Hidden for Managers -->
-            <div id="employeeActionBar" class="d-flex gap-2 mb-3 align-items-center" style="display: none !important;">
-                <button class="btn btn-outline-success fw-bold" onclick="openMonthlyRecordsModal()">📊 Monthly Records</button>
-                <a href="daily.html" class="priority-note-inline" style="text-decoration: none; display: inline-flex;">
-                    <i class="fas fa-exclamation-circle"></i>
-                    <span class="priority-note-inline-text">Daily Time-In</span>
+                <a href="daily.html" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-clock" aria-hidden="true"></i> Live Clock-In Page
                 </a>
             </div>
+        </div>
+
+        <!-- Unified Employee Payroll & Range Controls Inside Calendar -->
+        <div class="calendar-payroll-bar mb-3" role="region" aria-label="Employee payroll rate and timesheet date range controls">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label for="empName" class="form-label small fw-bold">Employee Name</label>
+                    <input type="text" id="empName" class="form-control form-control-sm" placeholder="Juan Dela Cruz" readonly>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="dailyRate" class="form-label small fw-bold">Daily Rate (PHP)</label>
+                    <input type="number" id="dailyRate" class="form-control form-control-sm" value="800" min="0" step="1" onchange="calculate()">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="otMultiplier" class="form-label small fw-bold">OT Multiplier</label>
+                    <input type="number" step="0.05" min="1" id="otMultiplier" class="form-control form-control-sm" value="1.25">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="startDate" class="form-label small fw-bold">Start Date</label>
+                    <input type="date" id="startDate" class="form-control form-control-sm" onchange="syncCalendarRangeHighlight(true)">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="endDate" class="form-label small fw-bold">End Date</label>
+                    <input type="date" id="endDate" class="form-control form-control-sm" onchange="syncCalendarRangeHighlight(false)">
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button type="button" id="generateTimesheetGoBtn" class="btn btn-primary btn-sm w-100 cal-go-btn" aria-label="Generate timesheet for highlighted calendar range" onclick="generateSheet().catch(e => console.error(e))">
+                        Go
+                    </button>
+                </div>
+            </div>
+
+            <div class="calendar-period-strip mt-3">
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <span class="fw-bold small" style="color: var(--glass-text);">Pay Period:</span>
+                    <button type="button" id="periodBtnFirst" class="btn btn-sm btn-outline-primary period-preset-btn" aria-pressed="false" onclick="setPayrollPeriod('first')">
+                        <i class="fas fa-calendar-day" aria-hidden="true"></i> 1st–15th
+                    </button>
+                    <button type="button" id="periodBtnSecond" class="btn btn-sm btn-outline-primary period-preset-btn" aria-pressed="false" onclick="setPayrollPeriod('second')">
+                        <i class="fas fa-calendar-check" aria-hidden="true"></i> 16th–Month End
+                    </button>
+                    <span id="activePayPeriodBadge" class="cal-range-status-pill" aria-live="polite" style="display: none;"></span>
+                </div>
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="openTimesheetHistory()">
+                        <i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Timesheet History
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-success" onclick="openMonthlyRecordsModal()">
+                        <i class="fas fa-chart-bar" aria-hidden="true"></i> Monthly Records
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="ph-calendar-toolbar">
+            <div class="ph-calendar-nav" role="group" aria-label="Calendar month navigation">
+                <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Previous month" onclick="navigateUserCalendar(-1)">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i> Prev
+                </button>
+                <h3 id="userCalendarMonthTitle" class="ph-calendar-month-title" aria-live="polite">December 2026</h3>
+                <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Next month" onclick="navigateUserCalendar(1)">
+                    Next <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="jumpUserCalendarToday()">
+                    Today
+                </button>
+            </div>
+            <div class="user-cal-month-stats" aria-live="polite">
+                <span class="cal-legend-pill cal-theme-emerald" id="userCalWorkedCountBadge">0 Worked</span>
+                <span class="cal-legend-pill cal-theme-sky" id="userCalLeaveCountBadge">0 Leave</span>
+                <span class="cal-legend-pill cal-theme-crimson" id="userCalAdminRuleCountBadge">0 Admin Rules</span>
+            </div>
+        </div>
+
+        <div class="ph-calendar-legend" aria-label="Calendar color legend">
+            <span class="cal-legend-pill cal-theme-range"><span class="cal-dot" aria-hidden="true"></span>Selected Timesheet Range</span>
+            <span class="cal-legend-pill cal-theme-crimson"><span class="cal-dot" aria-hidden="true"></span>Admin Holiday / Rule (Supersedes)</span>
+            <span class="cal-legend-pill cal-theme-emerald"><span class="cal-dot" aria-hidden="true"></span>Worked Shift</span>
+            <span class="cal-legend-pill cal-theme-sky"><span class="cal-dot" aria-hidden="true"></span>On Leave</span>
+            <span class="cal-legend-pill cal-theme-slate"><span class="cal-dot" aria-hidden="true"></span>Absent</span>
+            <span class="cal-legend-pill cal-theme-sunday"><span class="cal-dot" aria-hidden="true"></span>Sunday Rest Day (1.3&times;)</span>
+            <span class="cal-legend-pill cal-theme-gold"><span class="cal-dot" aria-hidden="true"></span>Blank = Not Counted</span>
+        </div>
+
+        <div class="ph-calendar-layout">
+            <div class="ph-calendar-grid-card">
+                <div class="ph-calendar-weekdays" aria-hidden="true">
+                    <div class="is-sunday">Sun</div>
+                    <div>Mon</div>
+                    <div>Tue</div>
+                    <div>Wed</div>
+                    <div>Thu</div>
+                    <div>Fri</div>
+                    <div>Sat</div>
+                </div>
+                <div id="userPayrollCalendarGrid" class="ph-calendar-grid" role="grid" aria-label="Employee attendance calendar. Use arrow keys to move between dates.">
+                    <!-- Populated by renderUserCalendar() -->
+                </div>
+            </div>
+
+            <div class="ph-calendar-editor-card" id="userCalendarDayEditor" role="region" aria-labelledby="userCalSelectedDateHeading">
+                <div class="cal-editor-header">
+                    <div>
+                        <div class="cal-editor-eyebrow">Log Attendance for Date</div>
+                        <h4 id="userCalSelectedDateHeading" class="cal-editor-date-title">Select a date</h4>
+                    </div>
+                    <span id="userCalSelectedDateBadge" class="cal-date-chip">YYYY-MM-DD</span>
+                </div>
+
+                <!-- Shown when Admin configured a holiday / free day / multiplier on this date -->
+                <div id="userCalAdminOverrideBox" class="user-cal-admin-override" role="note" style="display: none;"></div>
+
+                <div id="userCalSundayNote" class="cal-sunday-hint" style="display: none;">
+                    <i class="fas fa-sun me-1" aria-hidden="true"></i> Designated Rest Day (Sunday — 130% pay if worked).
+                </div>
+
+                <fieldset class="mb-3">
+                    <legend class="form-label mb-2">Attendance Entry Type</legend>
+                    <div class="user-entry-mode-group" role="radiogroup" aria-label="Select attendance status for this date">
+                        <label class="user-mode-option" for="userCalModeWork">
+                            <input type="radio" id="userCalModeWork" name="userCalEntryType" value="work" checked onchange="handleUserEntryModeChange()">
+                            <span><i class="fas fa-business-time" aria-hidden="true"></i> Worked</span>
+                        </label>
+                        <label class="user-mode-option" for="userCalModeLeave">
+                            <input type="radio" id="userCalModeLeave" name="userCalEntryType" value="leave" onchange="handleUserEntryModeChange()">
+                            <span><i class="fas fa-umbrella-beach" aria-hidden="true"></i> On Leave</span>
+                        </label>
+                        <label class="user-mode-option" for="userCalModeAbsent">
+                            <input type="radio" id="userCalModeAbsent" name="userCalEntryType" value="absent" onchange="handleUserEntryModeChange()">
+                            <span><i class="fas fa-user-slash" aria-hidden="true"></i> Absent</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <!-- Worked Shift Fields -->
+                <div id="userCalWorkFields">
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label for="userCalTimeIn" class="form-label">Time In *</label>
+                            <input type="time" id="userCalTimeIn" class="form-control" oninput="updateUserCalendarHoursPreview()">
+                        </div>
+                        <div class="col-6">
+                            <label for="userCalTimeOut" class="form-label">Time Out</label>
+                            <input type="time" id="userCalTimeOut" class="form-control" oninput="updateUserCalendarHoursPreview()">
+                        </div>
+                    </div>
+                    <div id="userCalHoursPreview" class="cal-pay-preview" aria-live="polite">
+                        Enter Time In and Time Out to preview net hours (12:00–13:00 lunch deducted proportionally).
+                    </div>
+                </div>
+
+                <!-- Leave Type Fields -->
+                <div id="userCalLeaveFields" style="display: none;">
+                    <div class="mb-3">
+                        <label for="userCalLeaveType" class="form-label">Type of Leave *</label>
+                        <select id="userCalLeaveType" class="form-select">
+                            <option value="Sick Leave">Sick Leave (Paid — 100%)</option>
+                            <option value="Vacation Leave">Vacation Leave (Paid — 100%)</option>
+                            <option value="Emergency Leave">Emergency Leave (Unpaid — 0%)</option>
+                            <option value="Maternity Leave">Maternity Leave (Paid — 100%)</option>
+                            <option value="Paternity Leave">Paternity Leave (Paid — 100%)</option>
+                            <option value="Bereavement Leave">Bereavement Leave (Paid — 100%)</option>
+                            <option value="Solo Parent Leave">Solo Parent Leave (Paid — 100%)</option>
+                            <option value="Unpaid Leave">Unpaid Leave (Unpaid — 0%)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Absent Notice -->
+                <div id="userCalAbsentNote" class="glass-callout mb-3" style="display: none;">
+                    <i class="fas fa-info-circle me-1" aria-hidden="true"></i>
+                    <strong>Marked as Absent:</strong> Recorded as 0.00 hrs (₱ 0.00) unless superseded by a paid Admin calendar rule.
+                </div>
+
+                <div class="mb-3">
+                    <label for="userCalRemarks" class="form-label">Remarks / Tasks / Reason</label>
+                    <textarea id="userCalRemarks" class="form-control" rows="2" maxlength="250" placeholder="e.g. Drafting pleadings, clinic visit, or reason for absence..."></textarea>
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap">
+                    <button type="button" id="saveUserCalEntryBtn" class="btn btn-primary flex-grow-1" onclick="saveUserCalendarEntry()">
+                        <i class="fas fa-floppy-disk me-1" aria-hidden="true"></i> Save Date Entry
+                    </button>
+                    <button type="button" id="clearUserCalEntryBtn" class="btn btn-outline-danger" onclick="clearUserCalendarEntry()" style="display: none;">
+                        <i class="fas fa-eraser me-1" aria-hidden="true"></i> Clear Entry
+                    </button>
+                </div>
+                <p class="small text-muted mt-2 mb-0">
+                    <i class="fas fa-circle-info me-1" aria-hidden="true"></i> Dates with no saved input will not count in your timesheet.
+                </p>
+            </div>
+        </div>
+    </section>
+    </div><!-- End employeeTimesheetSection -->
+
+            <!-- Legacy action bar placeholder preserved for compatibility -->
+            <div id="employeeActionBar" class="d-flex gap-2 mb-3 align-items-center" style="display: none !important;"></div>
 
     </div><!-- End employeeSection -->
     
     <!-- Timesheet Modal -->
-    <div id="timesheetModal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow-y: auto;">
+    <div id="timesheetModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="generatedTimesheetTitle" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow-y: auto;">
         <div class="modal-content" style="margin: 3% auto; padding: 0; max-width: 1120px; width: calc(100% - 24px);">
             <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; padding: 18px 24px;">
-                <h2 style="font-family: 'Playfair Display', serif; font-size: 1.65rem; margin: 0;"><i class="fas fa-file-signature me-2"></i>Generated Timesheet</h2>
-                <button onclick="closeTimesheetModal()" style="background: none; border: none; font-size: 1.6rem; cursor: pointer; color: var(--glass-gold);">&times;</button>
+                <h2 id="generatedTimesheetTitle" style="font-family: 'Playfair Display', serif; font-size: 1.65rem; margin: 0;"><i class="fas fa-file-signature me-2" aria-hidden="true"></i>Generated Timesheet</h2>
+                <button type="button" class="modal-close-icon-btn" aria-label="Close generated timesheet" onclick="closeTimesheetModal()">&times;</button>
             </div>
             <div id="timesheetWorkflowBanner" class="px-4 py-2 small fw-bold status-draft">Draft · Not submitted for review</div>
             
@@ -1590,7 +1877,7 @@
                         </div>
                     </div>
                     <div class="glass-rules-alert">
-                        <strong>Status Rules:</strong> Mon–Sat = Regular Workday (100%). Sunday = Designated Rest Day (130% first 8 hrs, 169% OT). If present on the previous workday: Regular Holiday = 200% if worked (260% OT) or 100% if not worked (clear Time In/Out); Special Holiday = 130% if worked (169% OT) or unpaid if not worked (clear Time In/Out). If absent on the previous workday: normal pay only (100% if worked, unpaid if not worked — no holiday premium benefits). Sick/Vacation Leave = 100% paid. Emergency Leave = unpaid.
+                        <strong>Calendar &amp; Payroll Rules:</strong> Dates with <strong>No Entry</strong> are not counted (0.00 hrs, ₱ 0.00). <strong>Admin Payroll Calendar</strong> rules (Regular/Special/Double Holidays, Paid Free Days, Suspensions, or Custom Multipliers) <strong>always supersede</strong> user entries. Mon–Sat = 100%; Sunday Rest Day = 130%. Paid Leaves (Sick, Vacation, Maternity, Paternity, Bereavement, Solo Parent) = 100%. Emergency &amp; Unpaid Leave = 0%.
                     </div>
                     <div class="payroll-adjustments-card">
                         <div class="payroll-adjustments-title">Payroll Adjustments</div>
@@ -1622,12 +1909,12 @@
                     </div>
                 </div>
                 <div style="text-align: right;">
-                    <button onclick="closeTimesheetModal()" class="btn btn-secondary fw-bold">Close</button>
+                    <button type="button" onclick="closeTimesheetModal()" class="btn btn-secondary fw-bold">Close</button>
                 </div>
             </div>
         </div>
     </div>
-</div>
+</main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -1983,16 +2270,65 @@
         }
     };
 
-    // Profile Dropdown Toggle
+    function announceScreenReader(message) {
+        const announcer = document.getElementById('srStatusAnnouncer');
+        if (!announcer) return;
+        announcer.textContent = '';
+        setTimeout(() => {
+            announcer.textContent = String(message || '');
+        }, 30);
+    }
+
+    // Accessible Escape key handler for all open modals and menus
+    document.addEventListener('keydown', function(event) {
+        if (event.key !== 'Escape') return;
+        const notif = document.getElementById('notificationOverlay');
+        if (notif && notif.classList.contains('show')) {
+            closeNotification();
+            return;
+        }
+        const dropdown = document.getElementById('profileDropdown');
+        if (dropdown && dropdown.classList.contains('show')) {
+            dropdown.classList.remove('show');
+            dropdown.style.display = 'none';
+            const btn = document.getElementById('profileIconBtn');
+            if (btn) {
+                btn.setAttribute('aria-expanded', 'false');
+                btn.focus();
+            }
+            return;
+        }
+        const closeMap = [
+            ['passwordResetModal', () => window.closePasswordResetModal?.()],
+            ['createAccountModal', () => window.closeCreateAccountModal?.()],
+            ['timesheetAuditModal', () => window.closeTimesheetAudit?.()],
+            ['timesheetHistoryModal', () => window.closeTimesheetHistory?.()],
+            ['emailModal', () => closeEmailModal?.()],
+            ['monthlyRecordsModal', () => window.closeMonthlyRecordsModal?.()],
+            ['timesheetModal', () => closeTimesheetModal?.()]
+        ];
+        for (const [id, closeFn] of closeMap) {
+            const el = document.getElementById(id);
+            if (el && el.style.display && el.style.display !== 'none') {
+                closeFn();
+                return;
+            }
+        }
+        const recordsModal = document.getElementById('employeeRecordsModal');
+        if (recordsModal && recordsModal.classList.contains('show')) {
+            window.closeEmployeeRecordsModal?.();
+        }
+    });
+
+    // Profile Dropdown Toggle (with ARIA aria-expanded sync)
     function toggleProfileDropdown() {
         const dropdown = document.getElementById('profileDropdown');
+        const btn = document.getElementById('profileIconBtn');
         if (dropdown) {
             dropdown.classList.toggle('show');
-            if (dropdown.classList.contains('show')) {
-                dropdown.style.display = 'block';
-            } else {
-                dropdown.style.display = 'none';
-            }
+            const isOpen = dropdown.classList.contains('show');
+            dropdown.style.display = isOpen ? 'block' : 'none';
+            if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         }
     }
 
@@ -2001,9 +2337,11 @@
         const profileContainer = document.querySelector('.profile-dropdown-container');
         if (profileContainer && !profileContainer.contains(event.target)) {
             const dropdown = document.getElementById('profileDropdown');
+            const btn = document.getElementById('profileIconBtn');
             if (dropdown) {
                 dropdown.classList.remove('show');
                 dropdown.style.display = 'none';
+                if (btn) btn.setAttribute('aria-expanded', 'false');
             }
         }
     });
@@ -2128,7 +2466,74 @@
         document.getElementById('authContainer').style.display = 'block';
     }
 
+    function blockAdminTimesheetAccess() {
+        if (window.currentUserRole === 'admin') {
+            showNotification({
+                type: 'warning',
+                title: 'Access Restricted (Admin Privacy Policy)',
+                message: 'Admin accounts cannot view or access user timesheet records, daily logs, or payroll history.'
+            });
+            return true;
+        }
+        return false;
+    }
+
+    window.activePayrollCalendarMap = {};
+
+    async function fetchPayrollCalendarMap(startDate, endDate) {
+        const result = {};
+        try {
+            const calRef = collection(db, 'payroll_calendar');
+            let snap;
+            try {
+                snap = await getDocs(
+                    query(calRef, where('date', '>=', startDate), where('date', '<=', endDate))
+                );
+            } catch (queryErr) {
+                console.warn('Filtered payroll_calendar query fallback:', queryErr);
+                snap = await getDocs(calRef);
+            }
+            const normalizer = window.payrollEngine?.normalizeCalendarRule;
+            snap.forEach((docSnap) => {
+                const raw = { date: docSnap.id, ...docSnap.data() };
+                if (raw.date >= startDate && raw.date <= endDate) {
+                    result[raw.date] = typeof normalizer === 'function' ? normalizer(raw) : raw;
+                }
+            });
+        } catch (err) {
+            console.warn('Could not load payroll_calendar entries:', err);
+        }
+        return result;
+    }
+
+    function renderRowCalendarBadge(row, calRule) {
+        const dateCell = row?.querySelector('td');
+        if (!dateCell) return;
+        const existing = dateCell.querySelector('.timesheet-cal-badge');
+        if (existing) existing.remove();
+        if (!calRule) return;
+
+        const dayTypes = window.payrollEngine?.PHILIPPINE_CALENDAR_DAY_TYPES || {};
+        const preset = dayTypes[calRule.dayType] || dayTypes.other || { badgeTheme: 'gold' };
+        const badge = document.createElement('div');
+        badge.className = `timesheet-cal-badge cal-theme-${preset.badgeTheme || 'gold'}`;
+        const multText = Number(calRule.workedMultiplier || 0) > 0
+            ? `${Number(calRule.workedMultiplier).toFixed(2)}×`
+            : 'Off';
+        const paidNote = Number(calRule.unworkedMultiplier || 0) > 0
+            ? ` · Unworked ${Math.round(Number(calRule.unworkedMultiplier) * 100)}%`
+            : '';
+        badge.textContent = `🔒 Admin: ${calRule.label || preset.shortLabel} (${multText}${paidNote})`;
+        if (calRule.notes) {
+            badge.title = `${calRule.notes} — Admin calendar supersedes user entry`;
+        } else {
+            badge.title = 'Admin calendar setting supersedes user entry';
+        }
+        dateCell.appendChild(badge);
+    }
+
     async function loadTimesheet() {
+        if (blockAdminTimesheetAccess()) return;
         const user = auth.currentUser;
         if (!user) return;
 
@@ -2136,7 +2541,11 @@
         const endDate = document.getElementById('endDate').value;
 
         if (!startDate || !endDate) {
-            alert('Please select start and end dates first.');
+            showNotification({
+                type: 'warning',
+                title: 'Missing Dates',
+                message: 'Please select both start and end dates first.'
+            });
             return;
         }
 
@@ -2152,14 +2561,24 @@
                 // Generate the sheet first
                 await generateSheet(true);
 
-                // Then populate the data
+                // Then populate the data (Admin calendar rule still supersedes status if present)
                 const rows = document.querySelectorAll('#timesheetBody tr');
                 data.timesheetData.forEach((entry, index) => {
                     if (rows[index]) {
-                        rows[index].querySelector('.t-in').value = entry.timeIn;
-                        rows[index].querySelector('.t-out').value = entry.timeOut;
-                        rows[index].querySelector('.t-task').value = entry.task;
-                        rows[index].querySelector('.t-status').value = entry.status;
+                        rows[index].querySelector('.t-in').value = entry.timeIn || '';
+                        rows[index].querySelector('.t-out').value = entry.timeOut || '';
+                        rows[index].querySelector('.t-task').value = entry.task || '';
+                        const isAdminLocked = rows[index].dataset.adminLocked === 'true';
+                        if (!isAdminLocked) {
+                            const statusEl = rows[index].querySelector('.t-status');
+                            if (statusEl && entry.status) statusEl.value = entry.status;
+                            if (entry.calendarRule && typeof entry.calendarRule === 'object') {
+                                rows[index].dataset.calendarRule = JSON.stringify(entry.calendarRule);
+                                rows[index].dataset.adminLocked = 'true';
+                                if (statusEl) statusEl.disabled = true;
+                                renderRowCalendarBadge(rows[index], entry.calendarRule);
+                            }
+                        }
                         rows[index].dataset.manualTimeEdited = 'true';
                         if (typeof entry.overtimeApproved === 'boolean') {
                             rows[index].dataset.overtimeApproved = entry.overtimeApproved ? 'true' : 'false';
@@ -2173,27 +2592,134 @@
 
                 calculate();
                 updateTimesheetWorkflowUI(data.approvalStatus || 'draft', true, data.reviewNote || '');
-                alert('Timesheet loaded successfully!');
+                showNotification({
+                    type: 'success',
+                    title: 'Timesheet Loaded',
+                    message: `Loaded saved record for ${startDate} to ${endDate}.`,
+                    autoCloseMs: 2200
+                });
             } else {
-                alert('No saved timesheet found for this period.');
+                showNotification({
+                    type: 'info',
+                    title: 'No Saved Record',
+                    message: 'No saved timesheet was found for that pay period.'
+                });
             }
         } catch (error) {
             console.error('Error loading timesheet:', error);
-            alert('Error loading timesheet: ' + error.message);
+            showNotification({
+                type: 'error',
+                title: 'Load Failed',
+                message: error.message || 'Could not load saved timesheet.'
+            });
         }
     }
 
+    function updatePayPeriodRangeUI() {
+        const startVal = (document.getElementById('startDate')?.value || '').trim();
+        const endVal = (document.getElementById('endDate')?.value || '').trim();
+        const hasValidRange = Boolean(startVal && endVal && startVal <= endVal);
+
+        if (window.userCalendarState) {
+            window.userCalendarState.rangeStart = hasValidRange ? startVal : '';
+            window.userCalendarState.rangeEnd = hasValidRange ? endVal : '';
+        }
+
+        const year = window.userCalendarState?.year ?? new Date().getFullYear();
+        const month = window.userCalendarState?.month ?? new Date().getMonth();
+        const mm = String(month + 1).padStart(2, '0');
+        const lastDay = new Date(year, month + 1, 0).getDate();
+        const firstStart = `${year}-${mm}-01`;
+        const firstEnd = `${year}-${mm}-15`;
+        const secondStart = `${year}-${mm}-16`;
+        const secondEnd = `${year}-${mm}-${String(lastDay).padStart(2, '0')}`;
+
+        const isFirst = hasValidRange && startVal === firstStart && endVal === firstEnd;
+        const isSecond = hasValidRange && startVal === secondStart && endVal === secondEnd;
+
+        const firstBtn = document.getElementById('periodBtnFirst');
+        const secondBtn = document.getElementById('periodBtnSecond');
+        if (firstBtn) {
+            firstBtn.classList.toggle('is-period-active', isFirst);
+            firstBtn.setAttribute('aria-pressed', isFirst ? 'true' : 'false');
+        }
+        if (secondBtn) {
+            secondBtn.classList.toggle('is-period-active', isSecond);
+            secondBtn.setAttribute('aria-pressed', isSecond ? 'true' : 'false');
+        }
+
+        const rangeBadge = document.getElementById('activePayPeriodBadge');
+        if (rangeBadge) {
+            if (hasValidRange) {
+                const startDisp = moment(startVal, 'YYYY-MM-DD').format('MMM DD');
+                const endDisp = moment(endVal, 'YYYY-MM-DD').format('MMM DD, YYYY');
+                const dayCount = Math.round(
+                    (new Date(`${endVal}T00:00:00Z`) - new Date(`${startVal}T00:00:00Z`)) / 86400000
+                ) + 1;
+                rangeBadge.textContent = `Highlighted: ${startDisp} – ${endDisp} (${dayCount} day${dayCount === 1 ? '' : 's'})`;
+                rangeBadge.style.display = 'inline-flex';
+            } else {
+                rangeBadge.style.display = 'none';
+            }
+        }
+
+        document.querySelectorAll('#userPayrollCalendarGrid .ph-cal-cell:not(.is-empty)').forEach((cell) => {
+            const d = cell.dataset.date || '';
+            const inRange = Boolean(hasValidRange && d >= startVal && d <= endVal);
+            cell.classList.toggle('is-in-range', inRange);
+            cell.classList.toggle('is-range-start', Boolean(hasValidRange && d === startVal));
+            cell.classList.toggle('is-range-end', Boolean(hasValidRange && d === endVal));
+        });
+    }
+
+    window.syncCalendarRangeHighlight = async function(navigateToStart = false) {
+        const startVal = (document.getElementById('startDate')?.value || '').trim();
+        if (navigateToStart && /^\d{4}-\d{2}-\d{2}$/.test(startVal) && window.userCalendarState) {
+            const [y, m] = startVal.split('-').map(Number);
+            if (window.userCalendarState.year !== y || window.userCalendarState.month !== m - 1) {
+                window.userCalendarState.year = y;
+                window.userCalendarState.month = m - 1;
+                window.userCalendarState.selectedDate = startVal;
+                if (typeof window.loadUserCalendarMonth === 'function' && auth.currentUser) {
+                    await window.loadUserCalendarMonth();
+                    updatePayPeriodRangeUI();
+                    return;
+                }
+            }
+        }
+        updatePayPeriodRangeUI();
+    };
+
     window.setPayrollPeriod = function(period) {
-        const month = moment();
+        const year = window.userCalendarState?.year ?? new Date().getFullYear();
+        const month = window.userCalendarState?.month ?? new Date().getMonth();
+        const mm = String(month + 1).padStart(2, '0');
+        const lastDay = new Date(year, month + 1, 0).getDate();
+        let startStr = '';
+        let endStr = '';
+
         if (period === 'first') {
-            document.getElementById('startDate').value = month.clone().startOf('month').format('YYYY-MM-DD');
-            document.getElementById('endDate').value = month.clone().date(15).format('YYYY-MM-DD');
+            startStr = `${year}-${mm}-01`;
+            endStr = `${year}-${mm}-15`;
         } else if (period === 'second') {
-            document.getElementById('startDate').value = month.clone().date(16).format('YYYY-MM-DD');
-            document.getElementById('endDate').value = month.clone().endOf('month').format('YYYY-MM-DD');
+            startStr = `${year}-${mm}-16`;
+            endStr = `${year}-${mm}-${String(lastDay).padStart(2, '0')}`;
         } else {
             throw new Error(`Unknown payroll period: ${period}`);
         }
+
+        const startInput = document.getElementById('startDate');
+        const endInput = document.getElementById('endDate');
+        if (startInput) startInput.value = startStr;
+        if (endInput) endInput.value = endStr;
+
+        updatePayPeriodRangeUI();
+        if (typeof renderUserCalendar === 'function') {
+            renderUserCalendar();
+        }
+        announceScreenReader(
+            `Highlighted pay period ${startStr} to ${endStr} on calendar. Press Go to generate your timesheet.`
+        );
     };
 
     function toAuditDate(value) {
@@ -2221,6 +2747,7 @@
     }
 
     window.openTimesheetHistory = async function() {
+        if (blockAdminTimesheetAccess()) return;
         const user = auth.currentUser;
         if (!user) {
             showNotification({
@@ -2388,6 +2915,7 @@
     };
 
     window.openTimesheetAudit = async function(employeeUid, sheetId) {
+        if (blockAdminTimesheetAccess()) return;
         const modal = document.getElementById('timesheetAuditModal');
         const body = document.getElementById('timesheetAuditBody');
         const title = document.getElementById('timesheetAuditTitle');
@@ -2484,8 +3012,11 @@
 
         document.querySelectorAll('#timesheetBody .t-status').forEach(statusSelect => {
             updateRowEditability(statusSelect);
+            const row = statusSelect.closest('tr');
+            if (row?.dataset.adminLocked === 'true') {
+                statusSelect.disabled = true;
+            }
             if (locked) {
-                const row = statusSelect.closest('tr');
                 row.querySelectorAll('.t-in, .t-out, .t-task, .t-status').forEach(input => { input.disabled = true; });
             }
         });
@@ -2523,15 +3054,29 @@
             return;
         }
 
-        const timesheetData = Array.from(rows).map(row => ({
-            date: row.dataset.date,
-            timeIn: row.querySelector('.t-in').value,
-            timeOut: row.querySelector('.t-out').value,
-            task: sanitizePlainText(row.querySelector('.t-task').value, 250),
-            status: row.querySelector('.t-status').value,
-            overtimeApproved: row.dataset.overtimeApproved === 'true',
-            amount: parseFloat(row.dataset.amount) || 0
-        }));
+        const timesheetData = Array.from(rows).map(row => {
+            let parsedCalendarRule = null;
+            if (row.dataset.calendarRule) {
+                try {
+                    parsedCalendarRule = JSON.parse(row.dataset.calendarRule);
+                } catch (_err) {
+                    parsedCalendarRule = null;
+                }
+            }
+            const entry = {
+                date: row.dataset.date,
+                timeIn: row.querySelector('.t-in').value,
+                timeOut: row.querySelector('.t-out').value,
+                task: sanitizePlainText(row.querySelector('.t-task').value, 250),
+                status: row.querySelector('.t-status').value,
+                overtimeApproved: row.dataset.overtimeApproved === 'true',
+                amount: parseFloat(row.dataset.amount) || 0
+            };
+            if (parsedCalendarRule) {
+                entry.calendarRule = parsedCalendarRule;
+            }
+            return entry;
+        });
         const adjustments = getPayrollAdjustments();
 
         if (adjustments.invalidIncentives > 0) {
@@ -2606,7 +3151,11 @@
             });
         } catch (error) {
             console.error('Error saving timesheet:', error);
-            alert('Error saving timesheet: ' + error.message);
+            showNotification({
+                type: 'error',
+                title: 'Save Failed',
+                message: error.message || 'Could not save timesheet.'
+            });
         }
     }
 
@@ -2732,7 +3281,7 @@
 
 
 
-    // Update row editability based on status
+    // Update row editability based on status (respecting Admin calendar lock)
     function updateRowEditability(statusSelect) {
         const row = statusSelect.closest('tr');
         const timeInInput = row.querySelector('.t-in');
@@ -2740,9 +3289,25 @@
         const taskInput = row.querySelector('.t-task');
         const status = statusSelect.value;
 
-        // Enable fields for statuses that might involve time entry
-        const editableStatuses = ['Present', 'Weekend', 'Absent', 'Regular Holiday', 'Special Holiday'];
-        const isEditable = editableStatuses.includes(status);
+        if (row.dataset.adminLocked === 'true') {
+            statusSelect.disabled = true;
+            statusSelect.title = 'Governed by Admin Payroll Calendar (supersedes user calendar)';
+        }
+
+        // Enable fields for statuses that might involve time entry (Admin rules always allow worked time input)
+        const editableStatuses = [
+            'Present',
+            'Weekend',
+            'Absent',
+            'No Entry',
+            'Regular Holiday',
+            'Special Holiday',
+            'Double Holiday',
+            'Free Day',
+            'Work Suspension',
+            'Custom Day'
+        ];
+        const isEditable = row.dataset.adminLocked === 'true' || editableStatuses.includes(status);
 
         timeInInput.disabled = !isEditable;
         timeOutInput.disabled = !isEditable;
@@ -2847,7 +3412,23 @@
             };
         }
         const log = preHolidayAttendanceMap[dateStr];
-        if (log) {
+        const calRule = window.activePayrollCalendarMap?.[dateStr] || null;
+        if (calRule) {
+            const workedTimeIn = log && (log.entryType || 'work') === 'work' ? (log.timeIn || '') : '';
+            const workedTimeOut = log && (log.entryType || 'work') === 'work' ? (log.timeOut || '') : '';
+            return {
+                status: calRule.timesheetStatus || 'Regular Holiday',
+                timeIn: workedTimeIn,
+                timeOut: workedTimeOut
+            };
+        }
+        if (log && log.entryType !== 'none') {
+            if (log.entryType === 'leave') {
+                return { status: log.leaveType || 'Sick Leave', timeIn: '', timeOut: '' };
+            }
+            if (log.entryType === 'absent') {
+                return { status: 'Absent', timeIn: '', timeOut: '' };
+            }
             return {
                 status: 'Present',
                 timeIn: log.timeIn || '',
@@ -2919,10 +3500,10 @@
         }
 
         if (isApproved) {
-            flagEl.style.color = '#6ee7b7';
+            flagEl.style.color = '#047857';
             flagEl.textContent = `✅ Overtime Approved (${overtimeHours.toFixed(2)} hrs)`;
         } else {
-            flagEl.style.color = '#fca5a5';
+            flagEl.style.color = '#b91c1c';
             flagEl.textContent = `⚠ Overtime Approval Required (${overtimeHours.toFixed(2)} hrs)`;
         }
     }
@@ -3146,6 +3727,7 @@
     window.computeWorkedHoursWithStandards = computeWorkedHoursWithStandards;
 
     async function generateSheet(skipExistingLookup = false) {
+        if (blockAdminTimesheetAccess()) return;
         // empName is now auto-populated from account and readonly
         const start = document.getElementById('startDate').value;
         const end = document.getElementById('endDate').value;
@@ -3231,20 +3813,20 @@
                     snapshot = await getDocs(logsRef);
                 }
 
-                snapshot.forEach(doc => {
-                    const data = doc.data();
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
                     const isWithinRange = data.date >= holidayLookbackStart && data.date <= end;
-                    if (data.uid === user.uid && isWithinRange) {
+                    const entryType = data.entryType || 'work';
+                    if (data.uid === user.uid && isWithinRange && entryType !== 'none') {
                         const date = data.date; // Format: YYYY-MM-DD
-                        if (!timeInsMap[date]) {
-                            timeInsMap[date] = { timeIn: null, timeOut: null };
-                        }
-                        if (data.timeIn) {
-                            timeInsMap[date].timeIn = data.timeIn;
-                        }
-                        if (data.timeOut) {
-                            timeInsMap[date].timeOut = data.timeOut;
-                        }
+                        timeInsMap[date] = {
+                            docId: docSnap.id,
+                            entryType,
+                            timeIn: entryType === 'work' ? (data.timeIn || '') : '',
+                            timeOut: entryType === 'work' ? (data.timeOut || '') : '',
+                            leaveType: entryType === 'leave' ? (data.leaveType || 'Sick Leave') : '',
+                            note: data.note || data.notes || ''
+                        };
                     }
                 });
             }
@@ -3252,11 +3834,28 @@
             console.error('Error fetching daily logs:', e);
         }
         preHolidayAttendanceMap = { ...timeInsMap };
+        window.activePayrollCalendarMap = await fetchPayrollCalendarMap(holidayLookbackStart, end);
 
-        const latestLogDate = Object.keys(timeInsMap)
-            .filter((dateKey) => Boolean(timeInsMap[dateKey]?.timeIn))
-            .sort()
-            .pop() || null;
+        const statusOptionsList = [
+            { value: 'No Entry', label: 'No Entry (Not Counted)' },
+            { value: 'Present', label: 'Present' },
+            { value: 'Weekend', label: 'Weekend / Rest Day' },
+            { value: 'Absent', label: 'Absent' },
+            { value: 'Sick Leave', label: 'Sick Leave (Paid)' },
+            { value: 'Vacation Leave', label: 'Vacation Leave (Paid)' },
+            { value: 'Emergency Leave', label: 'Emergency Leave (Unpaid)' },
+            { value: 'Maternity Leave', label: 'Maternity Leave (Paid)' },
+            { value: 'Paternity Leave', label: 'Paternity Leave (Paid)' },
+            { value: 'Bereavement Leave', label: 'Bereavement Leave (Paid)' },
+            { value: 'Solo Parent Leave', label: 'Solo Parent Leave (Paid)' },
+            { value: 'Unpaid Leave', label: 'Unpaid Leave (Unpaid)' },
+            { value: 'Regular Holiday', label: 'Regular Holiday' },
+            { value: 'Special Holiday', label: 'Special Holiday' },
+            { value: 'Double Holiday', label: 'Double Holiday' },
+            { value: 'Free Day', label: 'Free Day (Paid Off)' },
+            { value: 'Work Suspension', label: 'Work Suspension' },
+            { value: 'Custom Day', label: 'Custom Day' }
+        ];
 
         while (curr <= last) {
             const row = document.createElement('tr');
@@ -3264,9 +3863,9 @@
             const dateStr = curr.format('YYYY-MM-DD');
             row.dataset.date = dateStr;
             
-            // Get time-in and time-out values from Firestore or defaults
-            const timesForDay = timeInsMap[dateStr] || {};
-            const hasLogEntry = dateStr in timeInsMap;
+            const userLog = timeInsMap[dateStr] || null;
+            const hasLogEntry = Boolean(userLog && userLog.entryType !== 'none');
+            const calRule = window.activePayrollCalendarMap[dateStr] || null;
             const normalizeTimeToHourMinute = (value) => {
                 if (typeof value !== 'string') return '';
                 const match = value.match(/^([01]\d|2[0-3]):([0-5]\d)/);
@@ -3274,43 +3873,61 @@
                 return `${match[1]}:${match[2]}`;
             };
 
-            // Detect Sunday rest day vs Mon–Sat regular workday
             const dayOfWeek = curr.day(); // 0 = Sunday (Rest Day 130%), 6 = Saturday (Regular 100%)
-            const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-            const timeInVal = normalizeTimeToHourMinute(timesForDay.timeIn || (isWeekend ? '' : '08:00'));
-            const timeOutVal = normalizeTimeToHourMinute(timesForDay.timeOut || (isWeekend ? '' : '17:00'));
-            const defaultStatus = hasLogEntry ? 'Present' : (isWeekend ? 'Weekend' : 'Absent');
-            const rowRate = dayOfWeek === 0 ? dailyRate * 1.30 : dailyRate;
-            const displayRate = Number.isFinite(rowRate) ? rowRate : dailyRate;
-            const displayRateValue = Number(displayRate || 0);
+            const isWorkEntry = Boolean(userLog && userLog.entryType === 'work');
+            // NEVER fabricate default 08:00-17:00 times: no input from user = blank (not counted)
+            const timeInVal = isWorkEntry ? normalizeTimeToHourMinute(userLog.timeIn || '') : '';
+            const timeOutVal = isWorkEntry ? normalizeTimeToHourMinute(userLog.timeOut || '') : '';
+            const remarksVal = userLog?.note ? sanitizePlainText(userLog.note, 250) : '';
+
+            let defaultStatus = 'No Entry';
+            if (calRule) {
+                // Admin calendar setting ALWAYS supersedes the user's calendar entry
+                if (calRule.dayType === 'special_working') {
+                    defaultStatus = (isWorkEntry && timeInVal) ? 'Present' : 'No Entry';
+                } else {
+                    defaultStatus = calRule.timesheetStatus || 'Custom Day';
+                }
+            } else if (hasLogEntry) {
+                if (userLog.entryType === 'leave') {
+                    defaultStatus = userLog.leaveType || 'Sick Leave';
+                } else if (userLog.entryType === 'absent') {
+                    defaultStatus = 'Absent';
+                } else if (isWorkEntry && timeInVal) {
+                    defaultStatus = dayOfWeek === 0 ? 'Weekend' : 'Present';
+                }
+            }
+
+            const optionsHtml = statusOptionsList.map((opt) =>
+                `<option value="${opt.value}" ${defaultStatus === opt.value ? 'selected' : ''}>${opt.label}</option>`
+            ).join('');
             
             row.innerHTML = `
                 <td class="ps-4">
                     <span class="fw-bold d-block">${curr.format('MMM DD, YYYY')}</span>
                     <small class="text-muted">${curr.format('dddd')}</small>
                 </td>
-                <td><input type="time" class="form-control form-control-sm t-in" value="${timeInVal}" onchange="handleTimeFieldChange(this)"></td>
-                <td><input type="time" class="form-control form-control-sm t-out" value="${timeOutVal}" onchange="handleTimeFieldChange(this)"></td>
+                <td><input type="time" class="form-control form-control-sm t-in" aria-label="Time in for ${dateStr}" value="${timeInVal}" onchange="handleTimeFieldChange(this)"></td>
+                <td><input type="time" class="form-control form-control-sm t-out" aria-label="Time out for ${dateStr}" value="${timeOutVal}" onchange="handleTimeFieldChange(this)"></td>
                 <td><span class="t-total-hours fw-bold">0.00</span></td>
-                <td><input type="text" class="form-control form-control-sm t-task" placeholder="e.g. Drafting pleadings"></td>
+                <td><input type="text" class="form-control form-control-sm t-task" aria-label="Remarks for ${dateStr}" placeholder="Remarks / tasks"></td>
                 <td>
-                    <select class="form-select form-select-sm t-status" onchange="updateRowEditability(this); calculate()">
-                        <option value="Present" ${defaultStatus === 'Present' ? 'selected' : ''}>Present</option>
-                        <option value="Weekend" ${defaultStatus === 'Weekend' ? 'selected' : ''}>Weekend</option>
-                        <option value="Absent" ${defaultStatus === 'Absent' ? 'selected' : ''}>Absent</option>
-                        <option value="Sick Leave" ${defaultStatus === 'Sick Leave' ? 'selected' : ''}>Sick Leave</option>
-                        <option value="Vacation Leave" ${defaultStatus === 'Vacation Leave' ? 'selected' : ''}>Vacation Leave</option>
-                        <option value="Emergency Leave" ${defaultStatus === 'Emergency Leave' ? 'selected' : ''}>Emergency Leave</option>
-                        <option value="Regular Holiday" ${defaultStatus === 'Regular Holiday' ? 'selected' : ''}>Regular Holiday</option>
-                        <option value="Special Holiday" ${defaultStatus === 'Special Holiday' ? 'selected' : ''}>Special Holiday</option>
+                    <select class="form-select form-select-sm t-status" aria-label="Status for ${dateStr}" onchange="updateRowEditability(this); calculate()">
+                        ${optionsHtml}
                     </select>
                 </td>
                 <td>
-                    <span class="text-muted" style="font-size:0.75rem;">—</span>
+                    <span class="text-muted" style="font-size:0.75rem;">${calRule ? 'Admin Rule' : (hasLogEntry ? 'Calendar' : 'No Entry')}</span>
                 </td>
-                <td class="text-end pe-4 fw-bold row-total">₱ ${displayRateValue.toFixed(2)}</td>
+                <td class="text-end pe-4 fw-bold row-total">₱ 0.00</td>
             `;
+            row.querySelector('.t-task').value = remarksVal;
             row.dataset.hasDailyLog = hasLogEntry ? 'true' : 'false';
+            if (calRule) {
+                row.dataset.calendarRule = JSON.stringify(calRule);
+                row.dataset.adminLocked = 'true';
+                renderRowCalendarBadge(row, calRule);
+            }
             tbody.appendChild(row);
             
             // Apply editability rules based on initial status
@@ -3461,10 +4078,29 @@
             const dayOfWeek = date.day(); // 0 = Sunday (130% Rest Day), 6 = Saturday (100% Regular)
             const timeIn = row.querySelector('.t-in')?.value || '';
             const timeOut = row.querySelector('.t-out')?.value || '';
-            const isHoliday = status === 'Regular Holiday' || status === 'Special Holiday';
-            const holidayEligible = isHoliday ? isPreHolidayAttendanceEligible(row.dataset.date) : false;
+            let calendarRule = null;
+            if (row.dataset.calendarRule) {
+                try {
+                    calendarRule = JSON.parse(row.dataset.calendarRule);
+                } catch (_err) {
+                    calendarRule = null;
+                }
+            }
+            const requiresPreHoliday = calendarRule
+                ? Boolean(calendarRule.requiresPreHolidayAttendance)
+                : ['Regular Holiday', 'Special Holiday', 'Double Holiday'].includes(status);
+            const holidayEligible = requiresPreHoliday ? isPreHolidayAttendanceEligible(row.dataset.date) : false;
 
-            const isWorkedStatus = ['Present', 'Weekend', 'Regular Holiday', 'Special Holiday'].includes(status);
+            const isWorkedStatus = [
+                'Present',
+                'Weekend',
+                'Regular Holiday',
+                'Special Holiday',
+                'Double Holiday',
+                'Free Day',
+                'Work Suspension',
+                'Custom Day'
+            ].includes(status);
             let overtimeApproved = false;
 
             if (isWorkedStatus && timeIn && timeOut) {
@@ -3502,7 +4138,8 @@
                     dailyRate,
                     otMultiplier,
                     holidayEligible,
-                    overtimeApproved
+                    overtimeApproved,
+                    calendarRule
                 });
             } else {
                 const hourlyRate = dailyRate / 8;
@@ -4222,6 +4859,7 @@
         const timesheetHistoryModal = document.getElementById('timesheetHistoryModal');
         const timesheetAuditModal = document.getElementById('timesheetAuditModal');
         const createAccountModal = document.getElementById('createAccountModal');
+        const passwordResetModal = document.getElementById('passwordResetModal');
         const notificationModal = document.getElementById('notificationModal');
         
         if (event.target === monthlyModal) monthlyModal.style.display = 'none';
@@ -4230,11 +4868,13 @@
         if (event.target === timesheetHistoryModal) closeTimesheetHistory();
         if (event.target === timesheetAuditModal) closeTimesheetAudit();
         if (event.target === createAccountModal) closeCreateAccountModal();
+        if (event.target === passwordResetModal) closePasswordResetModal();
         if (event.target === notificationModal) notificationModal.style.display = 'none';
     }
 
     // Monthly Records Functions
     window.openMonthlyRecordsModal = async () => {
+        if (blockAdminTimesheetAccess()) return;
         const modal = document.getElementById('monthlyRecordsModal');
         if (!modal) return;
         modal.style.display = 'block';
@@ -4247,6 +4887,7 @@
     };
 
     window.loadAllMonthlyRecords = async () => {
+        if (blockAdminTimesheetAccess()) return;
         const user = auth.currentUser;
         if (!user) return;
 
@@ -4406,9 +5047,11 @@
         const totalMembersEl = document.getElementById('managerTotalMembers');
         const employeeCountEl = document.getElementById('managerEmployeeCount');
         const privilegedCountEl = document.getElementById('managerPrivilegedCount');
+        const accountsCountBadge = document.getElementById('accountsCountBadge');
         if (totalMembersEl) totalMembersEl.textContent = String(totalMembers);
         if (employeeCountEl) employeeCountEl.textContent = String(employeeCount);
         if (privilegedCountEl) privilegedCountEl.textContent = String(privilegedCount);
+        if (accountsCountBadge) accountsCountBadge.textContent = String(allMembers.length);
 
         const container = document.getElementById('teamMembersContainer');
         if (!container) return;
@@ -4454,14 +5097,25 @@
             const actions = document.createElement('div');
             actions.className = 'employee-actions';
 
-            const recordsBtn = document.createElement('button');
-            recordsBtn.type = 'button';
-            recordsBtn.className = 'update-role-btn';
-            recordsBtn.innerHTML = '<i class="fas fa-eye"></i> Records';
-            recordsBtn.addEventListener('click', () => window.viewEmployeeRecords(member.uid, displayName));
-            actions.appendChild(recordsBtn);
+            // Separation of duties: Only Managers inspect user timesheets/logs/history; Admins NEVER see Records
+            if (!isAdminViewer) {
+                const recordsBtn = document.createElement('button');
+                recordsBtn.type = 'button';
+                recordsBtn.className = 'update-role-btn';
+                recordsBtn.innerHTML = '<i class="fas fa-eye"></i> Records';
+                recordsBtn.addEventListener('click', () => window.viewEmployeeRecords(member.uid, displayName));
+                actions.appendChild(recordsBtn);
+            }
 
             if (isAdminViewer) {
+                const resetBtn = document.createElement('button');
+                resetBtn.type = 'button';
+                resetBtn.className = 'update-role-btn reset-link-action-btn';
+                resetBtn.innerHTML = '<i class="fas fa-key"></i> Reset Link';
+                resetBtn.title = 'Generate a password reset link for this user';
+                resetBtn.addEventListener('click', () => window.openPasswordResetModal(member.uid, displayName, member.email || ''));
+                actions.appendChild(resetBtn);
+
                 const roleSelect = document.createElement('select');
                 roleSelect.className = 'role-select';
                 roleSelect.id = `role-${member.uid}`;
@@ -4709,8 +5363,9 @@
         }
     };
 
-    // View Employee Records Function (uses filtered where('uid', '==', employeeUid) queries)
+    // View Employee Records Function (Managers only — Admins strictly prohibited)
     window.viewEmployeeRecords = async (employeeUid, employeeName) => {
+        if (blockAdminTimesheetAccess()) return;
         try {
             showNotification({
                 type: 'info',
@@ -4726,10 +5381,14 @@
             let employeeLogs = [];
             snapshot.forEach(docSnap => {
                 const data = docSnap.data();
+                const entryType = data.entryType || 'work';
+                if (entryType === 'none') return;
                 employeeLogs.push({
                     date: data.date,
-                    timeIn: data.timeIn,
-                    timeOut: data.timeOut,
+                    entryType,
+                    leaveType: data.leaveType || '',
+                    timeIn: entryType === 'work' ? data.timeIn : '',
+                    timeOut: entryType === 'work' ? data.timeOut : '',
                     breakDuration: data.breakDuration || 0,
                     notes: data.notes || data.note || ''
                 });
@@ -5033,11 +5692,22 @@
             return;
         }
         logsToRender.forEach(log => {
-            const hours = computeWorkedHoursWithStandards(log.timeIn || '', log.timeOut || '');
+            const entryType = log.entryType || 'work';
+            const hours = entryType === 'work'
+                ? computeWorkedHoursWithStandards(log.timeIn || '', log.timeOut || '')
+                : { grossHours: 0, breakHours: 0, netHours: 0 };
             const row = tableBody.insertRow();
             row.insertCell().textContent = log.date || '-';
-            row.insertCell().textContent = log.timeIn || 'N/A';
-            row.insertCell().textContent = log.timeOut || 'N/A';
+            if (entryType === 'leave') {
+                row.insertCell().textContent = log.leaveType || 'On Leave';
+                row.insertCell().textContent = 'Leave';
+            } else if (entryType === 'absent') {
+                row.insertCell().textContent = 'Absent';
+                row.insertCell().textContent = '-';
+            } else {
+                row.insertCell().textContent = log.timeIn || 'N/A';
+                row.insertCell().textContent = log.timeOut || 'N/A';
+            }
 
             const grossCell = row.insertCell();
             const grossStrong = document.createElement('strong');
@@ -5176,6 +5846,1225 @@
         renderEmployeeTimesheetRecords(source);
     };
 
+    // =========================================================================
+    // Admin Console Tabs, Philippine Payroll Calendar & Password Reset Link
+    // =========================================================================
+    window.adminCalendarState = {
+        year: new Date().getFullYear(),
+        month: new Date().getMonth(), // 0..11
+        selectedDate: null,
+        rulesByDate: {}
+    };
+
+    window.switchAdminConsoleTab = (tabName) => {
+        if (window.currentUserRole !== 'admin') return;
+        const calPanel = document.getElementById('adminCalendarPanel');
+        const accPanel = document.getElementById('adminAccountsPanel');
+        const calBtn = document.getElementById('tabBtnCalendar');
+        const accBtn = document.getElementById('tabBtnAccounts');
+        const showCalendar = tabName === 'calendar';
+        if (calPanel) calPanel.style.display = showCalendar ? 'block' : 'none';
+        if (accPanel) accPanel.style.display = showCalendar ? 'none' : 'block';
+        if (calBtn) {
+            calBtn.classList.toggle('active', showCalendar);
+            calBtn.setAttribute('aria-selected', showCalendar ? 'true' : 'false');
+        }
+        if (accBtn) {
+            accBtn.classList.toggle('active', !showCalendar);
+            accBtn.setAttribute('aria-selected', !showCalendar ? 'true' : 'false');
+        }
+        announceScreenReader(showCalendar ? 'Philippine Payroll Calendar view selected' : 'Staff Accounts and Password Resets view selected');
+    };
+
+    function handleCalendarGridKeydown(event, gridEl, selectFn) {
+        const keyMap = {
+            ArrowLeft: -1,
+            ArrowRight: 1,
+            ArrowUp: -7,
+            ArrowDown: 7
+        };
+        const cells = Array.from(gridEl.querySelectorAll('.ph-cal-cell:not(.is-empty)'));
+        if (cells.length === 0) return;
+        const idx = cells.indexOf(event.currentTarget);
+        if (idx === -1) return;
+
+        let targetIdx = null;
+        if (event.key in keyMap) {
+            targetIdx = Math.max(0, Math.min(cells.length - 1, idx + keyMap[event.key]));
+        } else if (event.key === 'Home') {
+            targetIdx = 0;
+        } else if (event.key === 'End') {
+            targetIdx = cells.length - 1;
+        }
+        if (targetIdx !== null && cells[targetIdx]) {
+            event.preventDefault();
+            cells[targetIdx].focus();
+            selectFn(cells[targetIdx].dataset.date);
+        }
+    }
+
+    function getMonthDateBounds(year, monthIndex) {
+        const mm = String(monthIndex + 1).padStart(2, '0');
+        const lastDay = new Date(year, monthIndex + 1, 0).getDate();
+        return {
+            startDate: `${year}-${mm}-01`,
+            endDate: `${year}-${mm}-${String(lastDay).padStart(2, '0')}`,
+            lastDay
+        };
+    }
+
+    window.loadPayrollCalendarMonth = async () => {
+        const { year, month } = window.adminCalendarState;
+        const { startDate, endDate } = getMonthDateBounds(year, month);
+        const rules = await fetchPayrollCalendarMap(startDate, endDate);
+        window.adminCalendarState.rulesByDate = rules;
+
+        const todayPh = window.payrollEngine?.getPhilippineDateString
+            ? window.payrollEngine.getPhilippineDateString(new Date())
+            : moment().format('YYYY-MM-DD');
+
+        if (
+            !window.adminCalendarState.selectedDate ||
+            !window.adminCalendarState.selectedDate.startsWith(`${year}-${String(month + 1).padStart(2, '0')}`)
+        ) {
+            window.adminCalendarState.selectedDate = todayPh.startsWith(`${year}-${String(month + 1).padStart(2, '0')}`)
+                ? todayPh
+                : startDate;
+        }
+
+        renderPayrollCalendar();
+        selectCalendarDate(window.adminCalendarState.selectedDate);
+    };
+
+    window.navigatePayrollCalendar = async (deltaMonths) => {
+        const next = new Date(window.adminCalendarState.year, window.adminCalendarState.month + deltaMonths, 1);
+        window.adminCalendarState.year = next.getFullYear();
+        window.adminCalendarState.month = next.getMonth();
+        window.adminCalendarState.selectedDate = null;
+        await window.loadPayrollCalendarMonth();
+    };
+
+    window.jumpPayrollCalendarToday = async () => {
+        const todayPh = window.payrollEngine?.getPhilippineDateString
+            ? window.payrollEngine.getPhilippineDateString(new Date())
+            : moment().format('YYYY-MM-DD');
+        const [y, m] = todayPh.split('-').map(Number);
+        window.adminCalendarState.year = y;
+        window.adminCalendarState.month = m - 1;
+        window.adminCalendarState.selectedDate = todayPh;
+        await window.loadPayrollCalendarMonth();
+    };
+
+    function renderPayrollCalendar() {
+        const { year, month, rulesByDate, selectedDate } = window.adminCalendarState;
+        const grid = document.getElementById('payrollCalendarGrid');
+        if (!grid) return;
+
+        const monthLabel = new Date(year, month, 1).toLocaleDateString('en-US', {
+            month: 'long',
+            year: 'numeric'
+        });
+        const titleEl = document.getElementById('calendarMonthTitle');
+        const yearEl = document.getElementById('calendarYearLabel');
+        const summaryMonthEl = document.getElementById('calSummaryMonthName');
+        const badgeEl = document.getElementById('calendarConfiguredBadge');
+
+        if (titleEl) titleEl.textContent = monthLabel;
+        if (yearEl) yearEl.textContent = String(year);
+        if (summaryMonthEl) summaryMonthEl.textContent = monthLabel;
+
+        const configuredDates = Object.keys(rulesByDate).sort();
+        if (badgeEl) badgeEl.textContent = String(configuredDates.length);
+
+        const todayPh = window.payrollEngine?.getPhilippineDateString
+            ? window.payrollEngine.getPhilippineDateString(new Date())
+            : moment().format('YYYY-MM-DD');
+        const dayTypes = window.payrollEngine?.PHILIPPINE_CALENDAR_DAY_TYPES || {};
+        const firstDow = new Date(year, month, 1).getDay();
+        const { lastDay } = getMonthDateBounds(year, month);
+
+        grid.replaceChildren();
+
+        for (let blank = 0; blank < firstDow; blank += 1) {
+            const emptyCell = document.createElement('div');
+            emptyCell.className = 'ph-cal-cell is-empty';
+            grid.appendChild(emptyCell);
+        }
+
+        for (let dayNum = 1; dayNum <= lastDay; dayNum += 1) {
+            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+            const dow = new Date(year, month, dayNum).getDay();
+            const rule = rulesByDate[dateStr] || null;
+
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = 'ph-cal-cell';
+            cell.dataset.date = dateStr;
+            if (dow === 0) cell.classList.add('is-sunday');
+            if (dateStr === todayPh) cell.classList.add('is-today');
+            if (dateStr === selectedDate) cell.classList.add('is-selected');
+
+            const topRow = document.createElement('div');
+            topRow.className = 'ph-cal-cell-top';
+            const numSpan = document.createElement('span');
+            numSpan.className = 'ph-cal-day-num';
+            numSpan.textContent = String(dayNum);
+            topRow.appendChild(numSpan);
+
+            if (rule) {
+                const preset = dayTypes[rule.dayType] || dayTypes.other || { badgeTheme: 'gold', shortLabel: 'Custom' };
+                cell.classList.add('has-rule', `cal-cell-${preset.badgeTheme || 'gold'}`);
+
+                const multBadge = document.createElement('span');
+                multBadge.className = `ph-cal-mult cal-theme-${preset.badgeTheme || 'gold'}`;
+                multBadge.textContent = rule.dayType === 'free_day' && Number(rule.unworkedMultiplier) > 0
+                    ? `Free ${Math.round(Number(rule.unworkedMultiplier) * 100)}%`
+                    : `${Number(rule.workedMultiplier || 0).toFixed(2)}×`;
+                topRow.appendChild(multBadge);
+
+                const labelDiv = document.createElement('div');
+                labelDiv.className = 'ph-cal-label';
+                labelDiv.textContent = rule.label || preset.shortLabel;
+                labelDiv.title = `${rule.label} — Worked ${Math.round(rule.workedMultiplier * 100)}%, Unworked ${Math.round(rule.unworkedMultiplier * 100)}%`;
+
+                cell.append(topRow, labelDiv);
+            } else if (dow === 0) {
+                const restTag = document.createElement('div');
+                restTag.className = 'ph-cal-rest-hint';
+                restTag.textContent = 'Rest Day · 1.3×';
+                cell.append(topRow, restTag);
+            } else {
+                cell.appendChild(topRow);
+            }
+
+            cell.setAttribute('aria-pressed', dateStr === selectedDate ? 'true' : 'false');
+            if (dateStr === todayPh) cell.setAttribute('aria-current', 'date');
+            cell.setAttribute(
+                'aria-label',
+                `${moment(dateStr, 'YYYY-MM-DD').format('dddd, MMMM DD, YYYY')}${rule ? ` — ${rule.label} (${Number(rule.workedMultiplier).toFixed(2)}x)` : (dow === 0 ? ' — Sunday Rest Day (1.30x)' : ' — Normal Workday')}`
+            );
+            cell.addEventListener('click', () => window.selectCalendarDate(dateStr));
+            cell.addEventListener('keydown', (e) => handleCalendarGridKeydown(e, grid, window.selectCalendarDate));
+            grid.appendChild(cell);
+        }
+
+        // Render monthly configured rules summary list
+        const listEl = document.getElementById('calendarMonthRulesList');
+        if (listEl) {
+            listEl.replaceChildren();
+            if (configuredDates.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'text-muted small py-2';
+                empty.textContent = `No holidays, free days, or custom multipliers configured for ${monthLabel} yet. Click any date or use "Load PH Holidays".`;
+                listEl.appendChild(empty);
+            } else {
+                configuredDates.forEach((dKey) => {
+                    const rule = rulesByDate[dKey];
+                    const preset = dayTypes[rule.dayType] || dayTypes.other || { badgeTheme: 'gold', shortLabel: 'Custom' };
+                    const rowItem = document.createElement('div');
+                    rowItem.className = 'cal-rule-summary-item';
+
+                    const left = document.createElement('div');
+                    left.className = 'd-flex align-items-center gap-2 flex-wrap';
+
+                    const dateStrong = document.createElement('strong');
+                    dateStrong.className = 'tabular-nums';
+                    dateStrong.textContent = dKey;
+
+                    const typePill = document.createElement('span');
+                    typePill.className = `cal-legend-pill cal-theme-${preset.badgeTheme || 'gold'}`;
+                    typePill.textContent = preset.shortLabel || rule.dayType;
+
+                    const titleSpan = document.createElement('span');
+                    titleSpan.className = 'fw-semibold';
+                    titleSpan.textContent = rule.label;
+
+                    const metaSpan = document.createElement('small');
+                    metaSpan.className = 'text-muted';
+                    const effOtPct = Math.round(Number(rule.workedMultiplier) * Number(rule.otMultiplier) * 100);
+                    metaSpan.textContent = `Worked ${Math.round(rule.workedMultiplier * 100)}% · Unworked ${Math.round(rule.unworkedMultiplier * 100)}% · OT ${effOtPct}%${rule.requiresPreHolidayAttendance ? ' · Pre-Holiday Rule' : ''}`;
+
+                    left.append(dateStrong, typePill, titleSpan, metaSpan);
+
+                    const editBtn = document.createElement('button');
+                    editBtn.type = 'button';
+                    editBtn.className = 'btn btn-sm btn-outline-primary';
+                    editBtn.innerHTML = '<i class="fas fa-pen"></i> Edit';
+                    editBtn.addEventListener('click', () => window.selectCalendarDate(dKey));
+
+                    rowItem.append(left, editBtn);
+                    listEl.appendChild(rowItem);
+                });
+            }
+        }
+    }
+
+    window.selectCalendarDate = (dateStr) => {
+        if (!dateStr) return;
+        window.adminCalendarState.selectedDate = dateStr;
+
+        document.querySelectorAll('#payrollCalendarGrid .ph-cal-cell').forEach((el) => {
+            const isMatch = el.dataset.date === dateStr;
+            el.classList.toggle('is-selected', isMatch);
+            el.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        });
+
+        const parsed = moment(dateStr, 'YYYY-MM-DD', true);
+        const headingEl = document.getElementById('calSelectedDateHeading');
+        const badgeEl = document.getElementById('calSelectedDateBadge');
+        const sundayHint = document.getElementById('calSundayNote');
+        if (headingEl) headingEl.textContent = parsed.isValid() ? parsed.format('dddd, MMMM DD, YYYY') : dateStr;
+        if (badgeEl) badgeEl.textContent = dateStr;
+        if (sundayHint) sundayHint.style.display = parsed.isValid() && parsed.day() === 0 ? 'block' : 'none';
+
+        const existing = window.adminCalendarState.rulesByDate[dateStr] || null;
+        const typeEl = document.getElementById('calDayType');
+        const labelEl = document.getElementById('calDayLabel');
+        const workedEl = document.getElementById('calWorkedMult');
+        const unworkedEl = document.getElementById('calUnworkedMult');
+        const otEl = document.getElementById('calOtMult');
+        const preHolEl = document.getElementById('calRequirePreHoliday');
+        const notesEl = document.getElementById('calNotes');
+        const clearBtn = document.getElementById('clearCalendarDayBtn');
+
+        if (existing) {
+            if (typeEl) typeEl.value = existing.dayType || 'other';
+            if (labelEl) labelEl.value = existing.label || '';
+            if (workedEl) workedEl.value = Number(existing.workedMultiplier ?? 1).toFixed(2);
+            if (unworkedEl) unworkedEl.value = Number(existing.unworkedMultiplier ?? 0).toFixed(2);
+            if (otEl) otEl.value = Number(existing.otMultiplier ?? 1.25).toFixed(2);
+            if (preHolEl) preHolEl.checked = Boolean(existing.requiresPreHolidayAttendance);
+            if (notesEl) notesEl.value = existing.notes || '';
+            if (clearBtn) clearBtn.style.display = 'inline-flex';
+        } else {
+            const isSun = parsed.isValid() && parsed.day() === 0;
+            if (typeEl) typeEl.value = '';
+            if (labelEl) labelEl.value = '';
+            if (workedEl) workedEl.value = isSun ? '1.30' : '1.00';
+            if (unworkedEl) unworkedEl.value = '0.00';
+            if (otEl) otEl.value = isSun ? '1.30' : '1.25';
+            if (preHolEl) preHolEl.checked = false;
+            if (notesEl) notesEl.value = '';
+            if (clearBtn) clearBtn.style.display = 'none';
+        }
+        window.updateCalendarPayPreview();
+    };
+
+    window.handleCalendarDayTypeChange = () => {
+        const typeKey = document.getElementById('calDayType')?.value || '';
+        const dayTypes = window.payrollEngine?.PHILIPPINE_CALENDAR_DAY_TYPES || {};
+        const preset = dayTypes[typeKey];
+        const labelEl = document.getElementById('calDayLabel');
+        const workedEl = document.getElementById('calWorkedMult');
+        const unworkedEl = document.getElementById('calUnworkedMult');
+        const otEl = document.getElementById('calOtMult');
+        const preHolEl = document.getElementById('calRequirePreHoliday');
+
+        if (!preset) {
+            const parsed = moment(window.adminCalendarState.selectedDate, 'YYYY-MM-DD', true);
+            const isSun = parsed.isValid() && parsed.day() === 0;
+            if (workedEl) workedEl.value = isSun ? '1.30' : '1.00';
+            if (unworkedEl) unworkedEl.value = '0.00';
+            if (otEl) otEl.value = isSun ? '1.30' : '1.25';
+            if (preHolEl) preHolEl.checked = false;
+            window.updateCalendarPayPreview();
+            return;
+        }
+
+        const knownLabels = Object.values(dayTypes).map((item) => item.label);
+        if (labelEl && (!labelEl.value.trim() || knownLabels.includes(labelEl.value.trim()))) {
+            labelEl.value = preset.label;
+        }
+        if (workedEl) workedEl.value = preset.workedMultiplier.toFixed(2);
+        if (unworkedEl) unworkedEl.value = preset.unworkedMultiplier.toFixed(2);
+        if (otEl) otEl.value = preset.otMultiplier.toFixed(2);
+        if (preHolEl) preHolEl.checked = Boolean(preset.requiresPreHolidayAttendance);
+        window.updateCalendarPayPreview();
+    };
+
+    window.updateCalendarPayPreview = () => {
+        const previewEl = document.getElementById('calPayPreviewBox');
+        if (!previewEl) return;
+        const worked = Math.max(0, Number(document.getElementById('calWorkedMult')?.value || 0));
+        const unworked = Math.max(0, Number(document.getElementById('calUnworkedMult')?.value || 0));
+        const ot = Math.max(1, Number(document.getElementById('calOtMult')?.value || 1.25));
+        const reqPre = Boolean(document.getElementById('calRequirePreHoliday')?.checked);
+        const effOtPct = Math.round(worked * ot * 100);
+        const unworkedText = unworked > 0 ? `${Math.round(unworked * 100)}% (Paid)` : '0% (Unpaid)';
+
+        previewEl.innerHTML =
+            `Worked: <strong>${Math.round(worked * 100)}%</strong> &middot; ` +
+            `Unworked: <strong>${unworkedText}</strong> &middot; ` +
+            `Approved OT: <strong>${effOtPct}%</strong>` +
+            (reqPre ? ' &middot; <span class="text-muted">Pre-holiday attendance required</span>' : '');
+    };
+
+    window.saveCalendarDayRule = async () => {
+        const user = auth.currentUser;
+        if (!user || window.currentUserRole !== 'admin') {
+            showNotification({ type: 'error', title: 'Permission Denied', message: 'Only Admins can configure the payroll calendar.' });
+            return;
+        }
+
+        const dateStr = window.adminCalendarState.selectedDate;
+        const dayType = document.getElementById('calDayType')?.value || '';
+        if (!dateStr) {
+            showNotification({ type: 'warning', title: 'No Date Selected', message: 'Click a date on the calendar first.' });
+            return;
+        }
+
+        if (!dayType) {
+            if (window.adminCalendarState.rulesByDate[dateStr]) {
+                await window.clearCalendarDayRule();
+            } else {
+                showNotification({
+                    type: 'info',
+                    title: 'Default Workday',
+                    message: 'Select a Day Classification (Holiday, Free Day, Custom, etc.) to override this date.'
+                });
+            }
+            return;
+        }
+
+        const dayTypes = window.payrollEngine?.PHILIPPINE_CALENDAR_DAY_TYPES || {};
+        const preset = dayTypes[dayType] || dayTypes.other;
+        const label = sanitizePlainText(document.getElementById('calDayLabel')?.value || preset.label, 120);
+        const workedMultiplier = Number(document.getElementById('calWorkedMult')?.value);
+        const unworkedMultiplier = Number(document.getElementById('calUnworkedMult')?.value);
+        const otMultiplier = Number(document.getElementById('calOtMult')?.value);
+        const requiresPreHolidayAttendance = Boolean(document.getElementById('calRequirePreHoliday')?.checked);
+        const notes = sanitizePlainText(document.getElementById('calNotes')?.value || '', 300);
+
+        if (!label) {
+            showNotification({ type: 'warning', title: 'Missing Label', message: 'Please enter a name or label for this calendar date.' });
+            return;
+        }
+        if (
+            !Number.isFinite(workedMultiplier) || workedMultiplier < 0 || workedMultiplier > 10 ||
+            !Number.isFinite(unworkedMultiplier) || unworkedMultiplier < 0 || unworkedMultiplier > 10 ||
+            !Number.isFinite(otMultiplier) || otMultiplier < 1 || otMultiplier > 10
+        ) {
+            showNotification({
+                type: 'warning',
+                title: 'Invalid Multiplier',
+                message: 'Multipliers must be valid numbers (Worked/Unworked: 0–10, OT Factor: 1–10).'
+            });
+            return;
+        }
+
+        const btn = document.getElementById('saveCalendarDayBtn');
+        if (btn) btn.disabled = true;
+        try {
+            const payload = {
+                date: dateStr,
+                dayType,
+                label,
+                workedMultiplier: Math.round(workedMultiplier * 100) / 100,
+                unworkedMultiplier: Math.round(unworkedMultiplier * 100) / 100,
+                otMultiplier: Math.round(otMultiplier * 100) / 100,
+                requiresPreHolidayAttendance,
+                notes,
+                updatedBy: user.uid,
+                updatedAt: new Date()
+            };
+            await setDoc(doc(db, 'payroll_calendar', dateStr), payload);
+            await window.loadPayrollCalendarMonth();
+            showNotification({
+                type: 'success',
+                title: 'Calendar Day Saved',
+                message: `${dateStr} (${label}) saved to the firm payroll calendar.`,
+                autoCloseMs: 2600
+            });
+        } catch (error) {
+            console.error('Error saving calendar rule:', error);
+            showNotification({
+                type: 'error',
+                title: 'Save Failed',
+                message: error.message || 'Could not save calendar day. Ensure updated firestore.rules are published.'
+            });
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    };
+
+    window.clearCalendarDayRule = async () => {
+        const user = auth.currentUser;
+        if (!user || window.currentUserRole !== 'admin') return;
+        const dateStr = window.adminCalendarState.selectedDate;
+        if (!dateStr) return;
+
+        try {
+            await deleteDoc(doc(db, 'payroll_calendar', dateStr));
+            await window.loadPayrollCalendarMonth();
+            showNotification({
+                type: 'success',
+                title: 'Date Reset',
+                message: `${dateStr} has been reset to a normal workday.`,
+                autoCloseMs: 2200
+            });
+        } catch (error) {
+            console.error('Error clearing calendar day:', error);
+            showNotification({
+                type: 'error',
+                title: 'Reset Failed',
+                message: error.message || 'Could not reset calendar date.'
+            });
+        }
+    };
+
+    window.loadPhilippineHolidaysIntoCalendar = async () => {
+        const user = auth.currentUser;
+        if (!user || window.currentUserRole !== 'admin') return;
+        const year = window.adminCalendarState.year;
+        const generator = window.payrollEngine?.getPhilippineStandardHolidays;
+        if (typeof generator !== 'function') return;
+
+        const holidays = generator(year);
+        if (!window.confirm(
+            `Load ${holidays.length} official Philippine Regular & Special Non-Working Holidays for ${year} into the firm calendar? Existing customized dates will be updated to official presets.`
+        )) {
+            return;
+        }
+
+        const btn = document.getElementById('loadPhHolidaysBtn');
+        if (btn) btn.disabled = true;
+        try {
+            const batch = writeBatch(db);
+            const now = new Date();
+            holidays.forEach((h) => {
+                batch.set(doc(db, 'payroll_calendar', h.date), {
+                    date: h.date,
+                    dayType: h.dayType,
+                    label: h.label,
+                    workedMultiplier: h.workedMultiplier,
+                    unworkedMultiplier: h.unworkedMultiplier,
+                    otMultiplier: h.otMultiplier,
+                    requiresPreHolidayAttendance: h.requiresPreHolidayAttendance,
+                    notes: h.notes || `Philippine Official Holiday (${year})`,
+                    updatedBy: user.uid,
+                    updatedAt: now
+                });
+            });
+            await batch.commit();
+            await window.loadPayrollCalendarMonth();
+            showNotification({
+                type: 'success',
+                title: `PH Holidays Loaded (${year})`,
+                message: `${holidays.length} Philippine holidays for ${year} were loaded. Click any date to customize multipliers, add local holidays, or set Free Days.`
+            });
+        } catch (error) {
+            console.error('Error loading PH holidays:', error);
+            showNotification({
+                type: 'error',
+                title: 'Load Failed',
+                message: error.message || 'Could not load Philippine holidays. Ensure updated firestore.rules are published.'
+            });
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    };
+
+    // =========================================================================
+    // Employee Attendance & Payroll Calendar Flow (Admin Rules Always Supersede)
+    // =========================================================================
+    window.userCalendarState = {
+        year: new Date().getFullYear(),
+        month: new Date().getMonth(),
+        selectedDate: null,
+        rangeStart: '',
+        rangeEnd: '',
+        userEntriesByDate: {},
+        adminRulesByDate: {}
+    };
+
+    window.loadUserCalendarMonth = async () => {
+        const user = auth.currentUser;
+        if (!user || window.currentUserRole === 'admin') return;
+
+        const { year, month } = window.userCalendarState;
+        const { startDate, endDate } = getMonthDateBounds(year, month);
+        const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+        const [adminRules, logsSnap] = await Promise.all([
+            fetchPayrollCalendarMap(startDate, endDate),
+            getDocs(query(collection(db, 'daily_logs'), where('uid', '==', user.uid))).catch(() => null)
+        ]);
+
+        const entriesByDate = {};
+        if (logsSnap) {
+            logsSnap.forEach((docSnap) => {
+                const data = docSnap.data();
+                if (typeof data.date !== 'string' || !data.date.startsWith(monthPrefix)) return;
+                const entryType = data.entryType || 'work';
+                if (entryType === 'none') {
+                    // Keep docId reference so future saves update the same doc, but treat as blank
+                    entriesByDate[data.date] = {
+                        docId: docSnap.id,
+                        date: data.date,
+                        entryType: 'none',
+                        timeIn: '',
+                        timeOut: '',
+                        leaveType: '',
+                        note: ''
+                    };
+                    return;
+                }
+                const normTime = (v) => (
+                    window.payrollEngine && typeof window.payrollEngine.normalizeTimeToHourMinute === 'function'
+                        ? window.payrollEngine.normalizeTimeToHourMinute(v)
+                        : String(v || '').slice(0, 5)
+                );
+                entriesByDate[data.date] = {
+                    docId: docSnap.id,
+                    date: data.date,
+                    entryType,
+                    timeIn: entryType === 'work' ? normTime(data.timeIn || '') : '',
+                    timeOut: entryType === 'work' ? normTime(data.timeOut || '') : '',
+                    leaveType: entryType === 'leave' ? (data.leaveType || 'Sick Leave') : '',
+                    note: data.note || data.notes || ''
+                };
+            });
+        }
+
+        window.userCalendarState.adminRulesByDate = adminRules;
+        window.userCalendarState.userEntriesByDate = entriesByDate;
+
+        const todayPh = window.payrollEngine?.getPhilippineDateString
+            ? window.payrollEngine.getPhilippineDateString(new Date())
+            : moment().format('YYYY-MM-DD');
+
+        if (
+            !window.userCalendarState.selectedDate ||
+            !window.userCalendarState.selectedDate.startsWith(monthPrefix)
+        ) {
+            window.userCalendarState.selectedDate = todayPh.startsWith(monthPrefix) ? todayPh : startDate;
+        }
+
+        renderUserCalendar();
+        window.selectUserCalendarDate(window.userCalendarState.selectedDate);
+    };
+
+    window.navigateUserCalendar = async (deltaMonths) => {
+        const next = new Date(window.userCalendarState.year, window.userCalendarState.month + deltaMonths, 1);
+        window.userCalendarState.year = next.getFullYear();
+        window.userCalendarState.month = next.getMonth();
+        window.userCalendarState.selectedDate = null;
+        await window.loadUserCalendarMonth();
+    };
+
+    window.jumpUserCalendarToday = async () => {
+        const todayPh = window.payrollEngine?.getPhilippineDateString
+            ? window.payrollEngine.getPhilippineDateString(new Date())
+            : moment().format('YYYY-MM-DD');
+        const [y, m] = todayPh.split('-').map(Number);
+        window.userCalendarState.year = y;
+        window.userCalendarState.month = m - 1;
+        window.userCalendarState.selectedDate = todayPh;
+        await window.loadUserCalendarMonth();
+    };
+
+    function renderUserCalendar() {
+        const { year, month, userEntriesByDate, adminRulesByDate, selectedDate } = window.userCalendarState;
+        const grid = document.getElementById('userPayrollCalendarGrid');
+        if (!grid) return;
+
+        const monthLabel = new Date(year, month, 1).toLocaleDateString('en-US', {
+            month: 'long',
+            year: 'numeric'
+        });
+        const titleEl = document.getElementById('userCalendarMonthTitle');
+        if (titleEl) titleEl.textContent = monthLabel;
+
+        const activeEntries = Object.values(userEntriesByDate).filter((e) => e && e.entryType !== 'none');
+        const workedCount = activeEntries.filter((e) => e.entryType === 'work' && e.timeIn).length;
+        const leaveCount = activeEntries.filter((e) => e.entryType === 'leave').length;
+        const adminRuleCount = Object.keys(adminRulesByDate).length;
+
+        const workedBadge = document.getElementById('userCalWorkedCountBadge');
+        const leaveBadge = document.getElementById('userCalLeaveCountBadge');
+        const adminBadge = document.getElementById('userCalAdminRuleCountBadge');
+        if (workedBadge) workedBadge.textContent = `${workedCount} Worked`;
+        if (leaveBadge) leaveBadge.textContent = `${leaveCount} Leave`;
+        if (adminBadge) adminBadge.textContent = `${adminRuleCount} Admin Rule${adminRuleCount === 1 ? '' : 's'}`;
+
+        const todayPh = window.payrollEngine?.getPhilippineDateString
+            ? window.payrollEngine.getPhilippineDateString(new Date())
+            : moment().format('YYYY-MM-DD');
+        const dayTypes = window.payrollEngine?.PHILIPPINE_CALENDAR_DAY_TYPES || {};
+        const firstDow = new Date(year, month, 1).getDay();
+        const { lastDay } = getMonthDateBounds(year, month);
+
+        grid.replaceChildren();
+
+        for (let blank = 0; blank < firstDow; blank += 1) {
+            const emptyCell = document.createElement('div');
+            emptyCell.className = 'ph-cal-cell is-empty';
+            emptyCell.setAttribute('aria-hidden', 'true');
+            grid.appendChild(emptyCell);
+        }
+
+        for (let dayNum = 1; dayNum <= lastDay; dayNum += 1) {
+            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+            const dow = new Date(year, month, dayNum).getDay();
+            const adminRule = adminRulesByDate[dateStr] || null;
+            const userEntry = userEntriesByDate[dateStr] && userEntriesByDate[dateStr].entryType !== 'none'
+                ? userEntriesByDate[dateStr]
+                : null;
+
+            const startRange = (document.getElementById('startDate')?.value || window.userCalendarState.rangeStart || '').trim();
+            const endRange = (document.getElementById('endDate')?.value || window.userCalendarState.rangeEnd || '').trim();
+            const hasActiveRange = Boolean(startRange && endRange && startRange <= endRange);
+
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = 'ph-cal-cell user-cal-cell';
+            cell.dataset.date = dateStr;
+            if (dow === 0) cell.classList.add('is-sunday');
+            if (dateStr === todayPh) {
+                cell.classList.add('is-today');
+                cell.setAttribute('aria-current', 'date');
+            }
+            if (hasActiveRange && dateStr >= startRange && dateStr <= endRange) {
+                cell.classList.add('is-in-range');
+                if (dateStr === startRange) cell.classList.add('is-range-start');
+                if (dateStr === endRange) cell.classList.add('is-range-end');
+            }
+            if (dateStr === selectedDate) cell.classList.add('is-selected');
+            cell.setAttribute('aria-pressed', dateStr === selectedDate ? 'true' : 'false');
+
+            const topRow = document.createElement('div');
+            topRow.className = 'ph-cal-cell-top';
+            const numSpan = document.createElement('span');
+            numSpan.className = 'ph-cal-day-num';
+            numSpan.textContent = String(dayNum);
+            topRow.appendChild(numSpan);
+
+            const ariaParts = [moment(dateStr, 'YYYY-MM-DD').format('dddd, MMMM DD, YYYY')];
+
+            if (adminRule) {
+                const preset = dayTypes[adminRule.dayType] || dayTypes.other || { badgeTheme: 'gold', shortLabel: 'Custom' };
+                cell.classList.add('has-rule', `cal-cell-${preset.badgeTheme || 'gold'}`);
+                const multBadge = document.createElement('span');
+                multBadge.className = `ph-cal-mult cal-theme-${preset.badgeTheme || 'gold'}`;
+                multBadge.textContent = adminRule.dayType === 'free_day' && Number(adminRule.unworkedMultiplier) > 0
+                    ? 'Free'
+                    : `${Number(adminRule.workedMultiplier || 0).toFixed(2)}×`;
+                topRow.appendChild(multBadge);
+                ariaParts.push(`Admin Rule: ${adminRule.label} (${Number(adminRule.workedMultiplier).toFixed(2)}x)`);
+            } else if (userEntry) {
+                if (userEntry.entryType === 'work') cell.classList.add('user-cell-work');
+                else if (userEntry.entryType === 'leave') cell.classList.add('user-cell-leave');
+                else if (userEntry.entryType === 'absent') cell.classList.add('user-cell-absent');
+            }
+
+            cell.appendChild(topRow);
+
+            if (adminRule) {
+                const adminLabel = document.createElement('div');
+                adminLabel.className = 'user-cal-admin-tag';
+                adminLabel.textContent = `★ ${adminRule.label}`;
+                adminLabel.title = `Admin rule supersedes user entry: ${adminRule.label}`;
+                cell.appendChild(adminLabel);
+            } else if (dow === 0 && !userEntry) {
+                const restTag = document.createElement('div');
+                restTag.className = 'ph-cal-rest-hint';
+                restTag.textContent = 'Rest Day · 1.3×';
+                cell.appendChild(restTag);
+            }
+
+            if (userEntry) {
+                const userPill = document.createElement('div');
+                userPill.className = `user-cal-entry-pill is-${userEntry.entryType}`;
+                if (userEntry.entryType === 'work') {
+                    const tIn = userEntry.timeIn || '--:--';
+                    const tOut = userEntry.timeOut || '--:--';
+                    userPill.textContent = `${tIn}–${tOut}`;
+                    ariaParts.push(`Worked ${tIn} to ${tOut}`);
+                } else if (userEntry.entryType === 'leave') {
+                    userPill.textContent = userEntry.leaveType || 'On Leave';
+                    ariaParts.push(`Leave: ${userEntry.leaveType || 'On Leave'}`);
+                } else if (userEntry.entryType === 'absent') {
+                    userPill.textContent = 'Absent';
+                    ariaParts.push('Marked Absent');
+                }
+                cell.appendChild(userPill);
+            } else if (!adminRule) {
+                ariaParts.push('No entry, not counted');
+            }
+
+            if (hasActiveRange && dateStr >= startRange && dateStr <= endRange) {
+                ariaParts.push('In selected timesheet range');
+            }
+            cell.setAttribute('aria-label', ariaParts.join(' — '));
+            cell.addEventListener('click', () => window.selectUserCalendarDate(dateStr));
+            cell.addEventListener('keydown', (e) => handleCalendarGridKeydown(e, grid, window.selectUserCalendarDate));
+            grid.appendChild(cell);
+        }
+        updatePayPeriodRangeUI();
+    }
+
+    window.selectUserCalendarDate = (dateStr) => {
+        if (!dateStr) return;
+        window.userCalendarState.selectedDate = dateStr;
+
+        document.querySelectorAll('#userPayrollCalendarGrid .ph-cal-cell').forEach((el) => {
+            const isMatch = el.dataset.date === dateStr;
+            el.classList.toggle('is-selected', isMatch);
+            el.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        });
+
+        const parsed = moment(dateStr, 'YYYY-MM-DD', true);
+        const headingEl = document.getElementById('userCalSelectedDateHeading');
+        const badgeEl = document.getElementById('userCalSelectedDateBadge');
+        const sundayHint = document.getElementById('userCalSundayNote');
+        const adminOverrideBox = document.getElementById('userCalAdminOverrideBox');
+        if (headingEl) headingEl.textContent = parsed.isValid() ? parsed.format('dddd, MMMM DD, YYYY') : dateStr;
+        if (badgeEl) badgeEl.textContent = dateStr;
+
+        const adminRule = window.userCalendarState.adminRulesByDate[dateStr] || null;
+        if (sundayHint) {
+            sundayHint.style.display = (!adminRule && parsed.isValid() && parsed.day() === 0) ? 'block' : 'none';
+        }
+
+        if (adminOverrideBox) {
+            if (adminRule) {
+                const dayTypes = window.payrollEngine?.PHILIPPINE_CALENDAR_DAY_TYPES || {};
+                const preset = dayTypes[adminRule.dayType] || dayTypes.other || { label: 'Custom Day' };
+                const workedPct = Math.round(Number(adminRule.workedMultiplier || 0) * 100);
+                const unworkedPct = Math.round(Number(adminRule.unworkedMultiplier || 0) * 100);
+                const effOtPct = Math.round(Number(adminRule.workedMultiplier || 0) * Number(adminRule.otMultiplier || 1.25) * 100);
+                adminOverrideBox.replaceChildren();
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'fw-bold mb-1';
+                titleDiv.textContent = `🔒 Admin Calendar Active (Supersedes User Entry): ${adminRule.label}`;
+                const metaDiv = document.createElement('div');
+                metaDiv.className = 'small';
+                metaDiv.textContent = `${preset.label} · Worked ${workedPct}% · Unworked ${unworkedPct > 0 ? `${unworkedPct}% (Paid)` : '0% (Unpaid)'} · Approved OT ${effOtPct}%`;
+                const helpDiv = document.createElement('div');
+                helpDiv.className = 'small text-muted mt-1';
+                helpDiv.textContent = adminRule.notes
+                    ? `${adminRule.notes} — Enter Time In & Time Out below only if you worked on this date.`
+                    : 'Enter Time In & Time Out below only if you worked on this date; otherwise Admin\'s unworked rule applies automatically.';
+                adminOverrideBox.append(titleDiv, metaDiv, helpDiv);
+                adminOverrideBox.style.display = 'block';
+            } else {
+                adminOverrideBox.style.display = 'none';
+            }
+        }
+
+        const existing = window.userCalendarState.userEntriesByDate[dateStr];
+        const hasActiveEntry = Boolean(existing && existing.entryType !== 'none');
+        const mode = hasActiveEntry ? existing.entryType : 'work';
+
+        const modeRadio = document.querySelector(`input[name="userCalEntryType"][value="${mode}"]`);
+        if (modeRadio) modeRadio.checked = true;
+
+        const timeInEl = document.getElementById('userCalTimeIn');
+        const timeOutEl = document.getElementById('userCalTimeOut');
+        const leaveTypeEl = document.getElementById('userCalLeaveType');
+        const remarksEl = document.getElementById('userCalRemarks');
+        const clearBtn = document.getElementById('clearUserCalEntryBtn');
+
+        if (timeInEl) timeInEl.value = hasActiveEntry && mode === 'work' ? (existing.timeIn || '') : '';
+        if (timeOutEl) timeOutEl.value = hasActiveEntry && mode === 'work' ? (existing.timeOut || '') : '';
+        if (leaveTypeEl) leaveTypeEl.value = hasActiveEntry && mode === 'leave' && existing.leaveType ? existing.leaveType : 'Sick Leave';
+        if (remarksEl) remarksEl.value = hasActiveEntry ? (existing.note || '') : '';
+        if (clearBtn) clearBtn.style.display = hasActiveEntry ? 'inline-flex' : 'none';
+
+        window.handleUserEntryModeChange();
+        window.updateUserCalendarHoursPreview();
+    };
+
+    window.handleUserEntryModeChange = () => {
+        const selected = document.querySelector('input[name="userCalEntryType"]:checked')?.value || 'work';
+        const workFields = document.getElementById('userCalWorkFields');
+        const leaveFields = document.getElementById('userCalLeaveFields');
+        const absentNote = document.getElementById('userCalAbsentNote');
+        if (workFields) workFields.style.display = selected === 'work' ? 'block' : 'none';
+        if (leaveFields) leaveFields.style.display = selected === 'leave' ? 'block' : 'none';
+        if (absentNote) absentNote.style.display = selected === 'absent' ? 'block' : 'none';
+    };
+
+    window.updateUserCalendarHoursPreview = () => {
+        const previewEl = document.getElementById('userCalHoursPreview');
+        if (!previewEl) return;
+        const tIn = document.getElementById('userCalTimeIn')?.value || '';
+        const tOut = document.getElementById('userCalTimeOut')?.value || '';
+        if (!tIn && !tOut) {
+            previewEl.textContent = 'Enter Time In and Time Out to preview net hours (12:00–13:00 lunch deducted proportionally).';
+            return;
+        }
+        if (tIn && !tOut) {
+            previewEl.innerHTML = 'Time In recorded (<strong>' + sanitizePlainText(tIn, 10) + '</strong>) &middot; Add Time Out to complete shift hours.';
+            return;
+        }
+        const hours = computeWorkedHoursWithStandards(tIn, tOut);
+        if (hours.grossHours <= 0) {
+            previewEl.textContent = 'Time Out must be later than Time In.';
+            return;
+        }
+        previewEl.innerHTML =
+            `Gross: <strong>${hours.grossHours.toFixed(2)} hrs</strong> &middot; ` +
+            `Lunch Break: <strong>${hours.breakHours.toFixed(2)} hrs</strong> &middot; ` +
+            `Net Rendered: <strong>${hours.netHours.toFixed(2)} hrs</strong>` +
+            (hours.overtimeHours > 0 ? ` (${hours.overtimeHours.toFixed(2)} hrs OT)` : '');
+    };
+
+    window.saveUserCalendarEntry = async () => {
+        if (blockAdminTimesheetAccess()) return;
+        const user = auth.currentUser;
+        if (!user) return;
+
+        const dateStr = window.userCalendarState.selectedDate;
+        if (!dateStr) {
+            showNotification({ type: 'warning', title: 'No Date Selected', message: 'Click a date on your calendar first.' });
+            return;
+        }
+
+        const entryType = document.querySelector('input[name="userCalEntryType"]:checked')?.value || 'work';
+        const timeIn = (document.getElementById('userCalTimeIn')?.value || '').trim();
+        const timeOut = (document.getElementById('userCalTimeOut')?.value || '').trim();
+        const leaveType = document.getElementById('userCalLeaveType')?.value || 'Sick Leave';
+        const note = sanitizePlainText(document.getElementById('userCalRemarks')?.value || '', 250);
+        const timeRegex = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+        if (entryType === 'work') {
+            if (!timeIn || !timeRegex.test(timeIn)) {
+                showNotification({
+                    type: 'warning',
+                    title: 'Time In Required',
+                    message: 'Enter a valid Time In (HH:MM), or choose On Leave / Absent.'
+                });
+                document.getElementById('userCalTimeIn')?.focus();
+                return;
+            }
+            if (timeOut) {
+                if (!timeRegex.test(timeOut)) {
+                    showNotification({ type: 'warning', title: 'Invalid Time Out', message: 'Time Out must be in HH:MM format.' });
+                    return;
+                }
+                const hrs = computeWorkedHoursWithStandards(timeIn, timeOut);
+                if (hrs.grossHours <= 0) {
+                    showNotification({ type: 'warning', title: 'Invalid Shift', message: 'Time Out must be later than Time In.' });
+                    document.getElementById('userCalTimeOut')?.focus();
+                    return;
+                }
+            }
+        }
+
+        const btn = document.getElementById('saveUserCalEntryBtn');
+        if (btn) btn.disabled = true;
+
+        try {
+            const existing = window.userCalendarState.userEntriesByDate[dateStr];
+            let targetDocId = existing?.docId || null;
+
+            if (!targetDocId) {
+                const existingSnap = await getDocs(
+                    query(collection(db, 'daily_logs'), where('uid', '==', user.uid), where('date', '==', dateStr))
+                ).catch(() => null);
+                if (existingSnap && !existingSnap.empty) {
+                    targetDocId = existingSnap.docs[0].id;
+                }
+            }
+
+            const now = new Date();
+            const payload = {
+                uid: user.uid,
+                userId: user.uid,
+                date: dateStr,
+                entryType,
+                timeIn: entryType === 'work' ? timeIn : null,
+                timeOut: entryType === 'work' ? (timeOut || null) : null,
+                leaveType: entryType === 'leave' ? leaveType : null,
+                note,
+                updatedAt: now
+            };
+
+            if (targetDocId) {
+                await setDoc(doc(db, 'daily_logs', targetDocId), payload, { merge: true });
+            } else {
+                const newDocId = `${user.uid}_${dateStr}`;
+                await setDoc(doc(db, 'daily_logs', newDocId), { ...payload, createdAt: now });
+            }
+
+            await Promise.all([
+                window.loadUserCalendarMonth(),
+                syncMonthlyRecordsForUser(user.uid)
+            ]);
+
+            const summaryMsg = entryType === 'work'
+                ? `${dateStr}: Saved shift ${timeIn}${timeOut ? ` – ${timeOut}` : ''}.`
+                : entryType === 'leave'
+                    ? `${dateStr}: Saved ${leaveType}.`
+                    : `${dateStr}: Marked as Absent.`;
+            announceScreenReader(summaryMsg);
+            showNotification({
+                type: 'success',
+                title: 'Calendar Entry Saved',
+                message: summaryMsg,
+                autoCloseMs: 2400
+            });
+        } catch (error) {
+            console.error('Error saving user calendar entry:', error);
+            showNotification({
+                type: 'error',
+                title: 'Save Failed',
+                message: error.message || 'Could not save entry. Ensure updated firestore.rules are published.'
+            });
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    };
+
+    window.clearUserCalendarEntry = async () => {
+        if (blockAdminTimesheetAccess()) return;
+        const user = auth.currentUser;
+        if (!user) return;
+
+        const dateStr = window.userCalendarState.selectedDate;
+        const existing = window.userCalendarState.userEntriesByDate[dateStr];
+        if (!dateStr || !existing || !existing.docId) return;
+
+        try {
+            await setDoc(doc(db, 'daily_logs', existing.docId), {
+                uid: user.uid,
+                userId: user.uid,
+                date: dateStr,
+                entryType: 'none',
+                timeIn: null,
+                timeOut: null,
+                leaveType: null,
+                note: '',
+                updatedAt: new Date()
+            }, { merge: true });
+
+            await Promise.all([
+                window.loadUserCalendarMonth(),
+                syncMonthlyRecordsForUser(user.uid)
+            ]);
+            announceScreenReader(`Cleared entry for ${dateStr}. It will not count in your timesheet.`);
+            showNotification({
+                type: 'info',
+                title: 'Date Entry Cleared',
+                message: `${dateStr} cleared — no user input will not count in your timesheet.`,
+                autoCloseMs: 2400
+            });
+        } catch (error) {
+            console.error('Error clearing calendar entry:', error);
+            showNotification({
+                type: 'error',
+                title: 'Clear Failed',
+                message: error.message || 'Could not clear entry.'
+            });
+        }
+    };
+
+    // Employee Dashboard: Upcoming Admin Payroll Calendar Banner
+    window.loadUpcomingFirmCalendarBanner = async () => {
+        const banner = document.getElementById('employeeCalendarBanner');
+        const chipsEl = document.getElementById('employeeCalendarChips');
+        if (!banner || !chipsEl) return;
+
+        const todayPh = window.payrollEngine?.getPhilippineDateString
+            ? window.payrollEngine.getPhilippineDateString(new Date())
+            : moment().format('YYYY-MM-DD');
+        const endWindow = moment(todayPh, 'YYYY-MM-DD').add(45, 'days').format('YYYY-MM-DD');
+        const map = await fetchPayrollCalendarMap(todayPh, endWindow);
+        const dates = Object.keys(map).sort().slice(0, 6);
+
+        chipsEl.replaceChildren();
+        if (dates.length === 0) {
+            banner.style.display = 'none';
+            return;
+        }
+
+        const dayTypes = window.payrollEngine?.PHILIPPINE_CALENDAR_DAY_TYPES || {};
+        dates.forEach((dKey) => {
+            const rule = map[dKey];
+            const preset = dayTypes[rule.dayType] || dayTypes.other || { badgeTheme: 'gold' };
+            const chip = document.createElement('span');
+            chip.className = `cal-legend-pill cal-theme-${preset.badgeTheme || 'gold'}`;
+            const formatted = moment(dKey, 'YYYY-MM-DD').format('MMM DD');
+            chip.textContent = `${formatted}: ${rule.label} (${Number(rule.workedMultiplier).toFixed(2)}×)`;
+            chipsEl.appendChild(chip);
+        });
+        banner.style.display = 'block';
+    };
+
+    // Admin Password Reset Link Modal Controller
+    window.passwordResetTarget = null;
+
+    window.openPasswordResetModal = (uid, name, email) => {
+        if (window.currentUserRole !== 'admin') {
+            showNotification({ type: 'error', title: 'Permission Denied', message: 'Only Admins can generate password reset links.' });
+            return;
+        }
+        window.passwordResetTarget = { uid, name: name || 'Staff Member', email: email || '' };
+        const nameEl = document.getElementById('resetTargetName');
+        const emailEl = document.getElementById('resetTargetEmail');
+        const linkBox = document.getElementById('generatedResetLinkBox');
+        const linkInput = document.getElementById('generatedResetLinkInput');
+        const statusNote = document.getElementById('resetLinkStatusNote');
+        const copyBtn = document.getElementById('copyResetLinkBtn');
+
+        if (nameEl) nameEl.textContent = window.passwordResetTarget.name;
+        if (emailEl) emailEl.textContent = window.passwordResetTarget.email || 'No email on file';
+        if (linkBox) linkBox.style.display = 'none';
+        if (linkInput) linkInput.value = '';
+        if (statusNote) {
+            statusNote.style.display = 'none';
+            statusNote.textContent = '';
+        }
+        if (copyBtn) copyBtn.innerHTML = '<i class="fas fa-copy me-1"></i> Copy Link';
+
+        const modal = document.getElementById('passwordResetModal');
+        if (modal) modal.style.display = 'block';
+    };
+
+    window.closePasswordResetModal = () => {
+        const modal = document.getElementById('passwordResetModal');
+        if (modal) modal.style.display = 'none';
+        const linkInput = document.getElementById('generatedResetLinkInput');
+        if (linkInput) linkInput.value = '';
+        window.passwordResetTarget = null;
+    };
+
+    window.generateAdminPasswordResetLink = async () => {
+        const target = window.passwordResetTarget;
+        if (!target || window.currentUserRole !== 'admin') return;
+        if (!target.email) {
+            showNotification({ type: 'warning', title: 'Missing Email', message: 'This user account has no email address configured.' });
+            return;
+        }
+
+        const btn = document.getElementById('generateResetLinkBtn');
+        const linkBox = document.getElementById('generatedResetLinkBox');
+        const linkInput = document.getElementById('generatedResetLinkInput');
+        const statusNote = document.getElementById('resetLinkStatusNote');
+
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Generating...';
+        }
+        if (statusNote) statusNote.style.display = 'none';
+
+        try {
+            if (typeof window.callGenerateUserPasswordResetLink !== 'function') {
+                throw new Error('Cloud Function generateUserPasswordResetLink is not configured.');
+            }
+            const response = await window.callGenerateUserPasswordResetLink({
+                targetUid: target.uid,
+                targetEmail: target.email
+            });
+            const resetLink = response?.data?.resetLink || '';
+            if (!resetLink) {
+                throw new Error('No reset link returned from server.');
+            }
+            if (linkInput) linkInput.value = resetLink;
+            if (linkBox) linkBox.style.display = 'block';
+            if (statusNote) {
+                statusNote.textContent = `Password reset link generated for ${target.name} (${target.email}). Copy and send it privately to the user.`;
+                statusNote.style.display = 'block';
+            }
+        } catch (error) {
+            console.warn('generateUserPasswordResetLink unavailable (likely Spark plan / undeployed function):', error);
+            if (linkBox) linkBox.style.display = 'none';
+            if (statusNote) {
+                statusNote.innerHTML =
+                    `<strong><i class="fas fa-info-circle me-1"></i>Cloud Function Not Deployed:</strong> ` +
+                    `Direct copyable reset links require deploying the <code>generateUserPasswordResetLink</code> Cloud Function (Firebase Blaze plan). ` +
+                    `You can still reset <strong>${sanitizePlainText(target.name, 80)}</strong>'s password immediately on your free Spark plan by clicking <strong>Send Reset Email</strong> above.`;
+                statusNote.style.display = 'block';
+            }
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-link me-1"></i> Generate Copyable Reset Link';
+            }
+        }
+    };
+
+    window.sendAdminPasswordResetEmail = async () => {
+        const target = window.passwordResetTarget;
+        const adminUser = auth.currentUser;
+        if (!target || !adminUser || window.currentUserRole !== 'admin') return;
+        if (!target.email) {
+            showNotification({ type: 'warning', title: 'Missing Email', message: 'This user account has no email address configured.' });
+            return;
+        }
+
+        const btn = document.getElementById('sendResetEmailBtn');
+        const statusNote = document.getElementById('resetLinkStatusNote');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Sending...';
+        }
+        try {
+            if (typeof window.sendPasswordResetEmail !== 'function') {
+                throw new Error('Password reset email service is unavailable.');
+            }
+            await window.sendPasswordResetEmail(auth, target.email);
+            await addDoc(collection(db, 'password_reset_audit'), {
+                targetUid: target.uid,
+                targetEmail: target.email,
+                targetName: sanitizePlainText(target.name, 150),
+                deliveryMethod: 'reset_email',
+                actorUid: adminUser.uid,
+                createdAt: new Date()
+            }).catch((auditErr) => console.warn('Reset audit log skipped:', auditErr));
+
+            if (statusNote) {
+                statusNote.textContent = `Official Firebase password reset email sent to ${target.email}. Ask ${target.name} to check their inbox (and spam folder).`;
+                statusNote.style.display = 'block';
+            }
+            showNotification({
+                type: 'success',
+                title: 'Reset Email Sent',
+                message: `Official password reset email sent to ${target.email}.`
+            });
+        } catch (error) {
+            console.error('Error sending password reset email:', error);
+            showNotification({
+                type: 'error',
+                title: 'Reset Email Failed',
+                message: error.message || 'Could not send password reset email.'
+            });
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-envelope me-1"></i> Send Reset Email';
+            }
+        }
+    };
+
+    window.copyGeneratedResetLink = async () => {
+        const input = document.getElementById('generatedResetLinkInput');
+        const copyBtn = document.getElementById('copyResetLinkBtn');
+        if (!input || !input.value) return;
+        try {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                await navigator.clipboard.writeText(input.value);
+            } else {
+                input.select();
+                document.execCommand('copy');
+            }
+            if (copyBtn) {
+                copyBtn.innerHTML = '<i class="fas fa-check me-1"></i> Copied!';
+                setTimeout(() => {
+                    copyBtn.innerHTML = '<i class="fas fa-copy me-1"></i> Copy Link';
+                }, 2200);
+            }
+        } catch (err) {
+            input.select();
+            showNotification({
+                type: 'info',
+                title: 'Copy Manually',
+                message: 'Press Ctrl+C to copy the highlighted reset link.'
+            });
+        }
+    };
+
     // Employee Records Modal Close on Outside Click
     document.addEventListener('click', function(event) {
         const modal = document.getElementById('employeeRecordsModal');
@@ -5187,15 +7076,15 @@
 </script>
 
     <!-- Employee Records Modal -->
-    <div id="employeeRecordsModal" class="employee-records-modal">
+    <div id="employeeRecordsModal" class="employee-records-modal" role="dialog" aria-modal="true" aria-labelledby="employeeRecordsHeading">
         <div class="employee-records-content">
             <div class="employee-records-header">
                 <div>
-                    <h2><i class="fas fa-briefcase"></i> Employee Records</h2>
+                    <h2 id="employeeRecordsHeading"><i class="fas fa-briefcase" aria-hidden="true"></i> Employee Records</h2>
                     <p style="margin: 0.5rem 0 0 0; font-size: 0.9rem; color: #b8aaa0;">Employee: <span id="recordsEmployeeName">-</span></p>
                 </div>
-                <button class="close-records-btn" onclick="closeEmployeeRecordsModal()">
-                    <i class="fas fa-times"></i> Close
+                <button type="button" class="close-records-btn" aria-label="Close employee records" onclick="closeEmployeeRecordsModal()">
+                    <i class="fas fa-times" aria-hidden="true"></i> Close
                 </button>
             </div>
             <div class="employee-records-body" id="employeeRecordsBody">
@@ -5205,11 +7094,11 @@
     </div>
 
     <!-- Monthly Records Modal -->
-    <div id="monthlyRecordsModal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow-y: auto;">
+    <div id="monthlyRecordsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="monthlyRecordsTitle" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow-y: auto;">
         <div class="modal-content" style="margin: 5% auto; padding: 0; max-width: 900px; width: calc(100% - 24px);">
             <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; padding: 18px 24px;">
-                <h2 style="font-family: 'Playfair Display', serif; font-size: 1.65rem; margin: 0;"><i class="fas fa-chart-bar me-2"></i>Monthly Records</h2>
-                <button onclick="closeMonthlyRecordsModal()" style="background: none; border: none; font-size: 1.6rem; cursor: pointer; color: var(--glass-gold);">&times;</button>
+                <h2 id="monthlyRecordsTitle" style="font-family: 'Playfair Display', serif; font-size: 1.65rem; margin: 0;"><i class="fas fa-chart-bar me-2" aria-hidden="true"></i>Monthly Records</h2>
+                <button type="button" class="modal-close-icon-btn" aria-label="Close monthly records" onclick="closeMonthlyRecordsModal()">&times;</button>
             </div>
             
             <div class="modal-body" style="padding: 20px 24px; max-height: 500px; overflow-y: auto;">
@@ -5217,12 +7106,12 @@
                 <table class="table table-hover" style="margin-bottom: 0; border-collapse: collapse;">
                     <thead style="position: sticky; top: 0; z-index: 2;">
                         <tr>
-                            <th>Month</th>
-                            <th>Total Hours</th>
-                            <th>Days Worked</th>
-                            <th>Total Salary</th>
-                            <th>Last Updated</th>
-                            <th>Action</th>
+                            <th scope="col">Month</th>
+                            <th scope="col">Total Hours</th>
+                            <th scope="col">Days Worked</th>
+                            <th scope="col">Total Salary</th>
+                            <th scope="col">Last Updated</th>
+                            <th scope="col">Action</th>
                         </tr>
                     </thead>
                     <tbody id="monthlyRecordsTableBody">
@@ -5233,17 +7122,17 @@
             </div>
 
             <div class="modal-footer" style="padding: 16px 24px; text-align: right;">
-                <button onclick="closeMonthlyRecordsModal()" class="btn btn-secondary fw-bold">Close</button>
+                <button type="button" onclick="closeMonthlyRecordsModal()" class="btn btn-secondary fw-bold">Close</button>
             </div>
         </div>
     </div>
 
     <!-- Email Modal -->
-    <div id="emailModal" style="display: none; position: fixed; z-index: 2001; left: 0; top: 0; width: 100%; height: 100%; overflow-y: auto;">
+    <div id="emailModal" role="dialog" aria-modal="true" aria-labelledby="emailModalTitle" style="display: none; position: fixed; z-index: 2001; left: 0; top: 0; width: 100%; height: 100%; overflow-y: auto;">
         <div class="glass-modal-card" style="margin: 8% auto; padding: 0; max-width: 470px; width: calc(100% - 24px);">
             <div class="glass-modal-header" style="padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
-                <h2 style="margin: 0; font-family: 'Playfair Display', serif; font-size: 1.45rem;"><i class="fas fa-envelope me-2"></i>Send Timesheet</h2>
-                <button onclick="closeEmailModal()" style="background: none; border: none; font-size: 1.6rem; cursor: pointer; color: var(--glass-gold);">&times;</button>
+                <h2 id="emailModalTitle" style="margin: 0; font-family: 'Playfair Display', serif; font-size: 1.45rem;"><i class="fas fa-envelope me-2" aria-hidden="true"></i>Send Timesheet</h2>
+                <button type="button" class="modal-close-icon-btn" aria-label="Close send timesheet modal" onclick="closeEmailModal()">&times;</button>
             </div>
             <div style="padding: 24px;">
                 <div class="mb-3">
@@ -5404,13 +7293,61 @@
             </form>
         </div>
     </div>
+
+    <!-- Admin Password Reset Link Modal -->
+    <div id="passwordResetModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="passwordResetTitle" style="display: none; position: fixed; z-index: 1260; inset: 0; overflow-y: auto;">
+        <div class="modal-content" style="margin: 7vh auto; padding: 0; max-width: 560px; width: calc(100% - 24px);">
+            <div class="modal-header d-flex justify-content-between align-items-center p-3 px-4">
+                <h2 class="h5 mb-0" id="passwordResetTitle"><i class="fas fa-key me-2"></i>Generate Password Reset Link</h2>
+                <button type="button" class="btn-close btn-close-white" aria-label="Close" onclick="closePasswordResetModal()"></button>
+            </div>
+            <div class="p-4">
+                <div class="reset-user-summary mb-3">
+                    <div class="small text-muted text-uppercase fw-bold">Selected Staff Account</div>
+                    <div id="resetTargetName" class="fw-bold fs-6 mt-1">-</div>
+                    <div id="resetTargetEmail" class="small text-muted">-</div>
+                </div>
+
+                <p class="small text-muted mb-3">
+                    Generate a one-time Firebase password reset link to share privately with the user who requested it, or send the official password reset email directly to their inbox.
+                </p>
+
+                <div class="d-flex gap-2 flex-wrap mb-3">
+                    <button type="button" id="generateResetLinkBtn" class="btn btn-primary flex-grow-1" onclick="generateAdminPasswordResetLink()">
+                        <i class="fas fa-link me-1"></i> Generate Copyable Reset Link
+                    </button>
+                    <button type="button" id="sendResetEmailBtn" class="btn btn-outline-primary" onclick="sendAdminPasswordResetEmail()">
+                        <i class="fas fa-envelope me-1"></i> Send Reset Email
+                    </button>
+                </div>
+
+                <div id="generatedResetLinkBox" class="reset-link-result" style="display: none;">
+                    <label for="generatedResetLinkInput" class="form-label mb-1">One-Time Password Reset Link</label>
+                    <div class="input-group mb-2">
+                        <input type="text" id="generatedResetLinkInput" class="form-control form-control-sm" readonly>
+                        <button type="button" id="copyResetLinkBtn" class="btn btn-sm btn-primary" onclick="copyGeneratedResetLink()">
+                            <i class="fas fa-copy me-1"></i> Copy Link
+                        </button>
+                    </div>
+                    <small class="text-muted d-block">
+                        <i class="fas fa-lock me-1"></i> Share privately with the requesting user. This link is single-use and expires automatically.
+                    </small>
+                </div>
+
+                <div id="resetLinkStatusNote" class="glass-callout mt-3 mb-0" style="display: none;"></div>
+            </div>
+            <div class="modal-footer d-flex justify-content-end p-3">
+                <button type="button" class="btn btn-secondary" onclick="closePasswordResetModal()">Close</button>
+            </div>
+        </div>
+    </div>
 </div> <!-- End mainApp -->
 
 <script src="sessionTimeout.js"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-analytics.js";
-  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
+  import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
   import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, deleteDoc, addDoc, writeBatch } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
   import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-functions.js";
   import firebaseConfig from "./firebaseConfig.js";
@@ -5431,6 +7368,7 @@
   window.auth = auth;
   window.db = db;
   window.signInWithEmailAndPassword = signInWithEmailAndPassword;
+  window.sendPasswordResetEmail = sendPasswordResetEmail;
   window.signOut = signOut;
   window.onAuthStateChanged = onAuthStateChanged;
   window.doc = doc;
@@ -5445,6 +7383,7 @@
   window.writeBatch = writeBatch;
   window.callCreateEmployeeAccount = httpsCallable(functions, 'createEmployeeAccount');
   window.callDeleteEmployeeAccount = httpsCallable(functions, 'deleteEmployeeAccount');
+  window.callGenerateUserPasswordResetLink = httpsCallable(functions, 'generateUserPasswordResetLink');
 
   window.userLoggedInThisSession = false;
 
@@ -5458,6 +7397,7 @@
             snap.forEach((docSnap) => {
                 const data = docSnap.data();
                 if (typeof data.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) return;
+                if ((data.entryType || 'work') !== 'work') return;
                 if (!data.timeIn || !data.timeOut) return;
 
                 const hoursResult = computeWorkedHours(data.timeIn, data.timeOut);
@@ -5565,106 +7505,81 @@
     window.currentUserRole = userRole;
 
     const createBtn = document.getElementById('openCreateAccountBtn');
+    const privacyNotice = document.getElementById('adminPrivacyNotice');
+    const adminTabs = document.getElementById('adminConsoleTabs');
+    const adminCalendarPanel = document.getElementById('adminCalendarPanel');
+    const adminAccountsPanel = document.getElementById('adminAccountsPanel');
+    const consoleTitle = document.getElementById('consoleHeaderTitle');
+    const consoleSubtitle = document.getElementById('consoleHeaderSubtitle');
+    const consoleIcon = document.getElementById('consoleHeaderIcon');
+
     if (createBtn) {
       createBtn.style.display = userRole === 'admin' ? 'inline-flex' : 'none';
     }
 
-    if (userRole === 'manager' || userRole === 'admin') {
+    if (userRole === 'admin') {
       document.getElementById('managerDashboard').style.display = 'block';
-      document.getElementById('employeeSection').style.display = 'block';
+      document.getElementById('employeeSection').style.display = 'none';
       document.getElementById('employeeTimesheetSection').style.display = 'none';
       document.getElementById('employeeInfoNote').style.display = 'none';
       document.getElementById('employeeActionBar').style.setProperty('display', 'none', 'important');
-      await loadTeamMembers();
-    } else {
-      document.getElementById('managerDashboard').style.display = 'none';
-      document.getElementById('employeeSection').style.display = 'block';
-      document.getElementById('employeeTimesheetSection').style.display = 'block';
-      document.getElementById('employeeInfoNote').style.display = 'block';
-      document.getElementById('employeeActionBar').style.display = 'flex';
-      if (Number.isFinite(Number(empData.dailyRate)) && Number(empData.dailyRate) > 0) {
-        const rateInput = document.getElementById('dailyRate');
-        if (rateInput) rateInput.value = String(empData.dailyRate);
+
+      if (consoleIcon) consoleIcon.className = 'fas fa-shield-halved';
+      if (consoleTitle) consoleTitle.textContent = 'System Administration Console';
+      if (consoleSubtitle) {
+        consoleSubtitle.textContent = 'Configure the Philippine payroll calendar, manage staff accounts, and issue password reset links.';
       }
-      await syncMonthlyRecordsForUser(uid);
+      if (privacyNotice) privacyNotice.style.display = 'flex';
+      if (adminTabs) adminTabs.style.display = 'flex';
+      window.switchAdminConsoleTab('calendar');
+
+      await Promise.all([loadTeamMembers(), window.loadPayrollCalendarMonth()]);
+      // Admin accounts are strictly isolated from employee daily_logs, monthly_records, and timesheets
+      return;
     }
 
-    await loadDailyLogs();
+    if (userRole === 'manager') {
+      document.getElementById('managerDashboard').style.display = 'block';
+      document.getElementById('employeeSection').style.display = 'none';
+      document.getElementById('employeeTimesheetSection').style.display = 'none';
+      document.getElementById('employeeInfoNote').style.display = 'none';
+      document.getElementById('employeeActionBar').style.setProperty('display', 'none', 'important');
+
+      if (consoleIcon) consoleIcon.className = 'fas fa-users-cog';
+      if (consoleTitle) consoleTitle.textContent = 'Team Manager Console';
+      if (consoleSubtitle) {
+        consoleSubtitle.textContent = 'Inspect team attendance, review submitted timesheets, and approve payroll records.';
+      }
+      if (privacyNotice) privacyNotice.style.display = 'none';
+      if (adminTabs) adminTabs.style.display = 'none';
+      if (adminCalendarPanel) adminCalendarPanel.style.display = 'none';
+      if (adminAccountsPanel) adminAccountsPanel.style.display = 'block';
+
+      await loadTeamMembers();
+      return;
+    }
+
+    document.getElementById('managerDashboard').style.display = 'none';
+    document.getElementById('employeeSection').style.display = 'block';
+    document.getElementById('employeeTimesheetSection').style.display = 'block';
+    document.getElementById('employeeInfoNote').style.display = 'block';
+    document.getElementById('employeeActionBar').style.display = 'flex';
+    if (Number.isFinite(Number(empData.dailyRate)) && Number(empData.dailyRate) > 0) {
+      const rateInput = document.getElementById('dailyRate');
+      if (rateInput) rateInput.value = String(empData.dailyRate);
+    }
+    await Promise.all([
+      syncMonthlyRecordsForUser(uid),
+      window.loadUserCalendarMonth(),
+      window.loadUpcomingFirmCalendarBanner()
+    ]);
   };
 
-  // Load current month's daily logs using filtered uid query, unified lunch overlap, and XSS-safe DOM nodes
+  // Keep window.loadDailyLogs synced with the interactive Employee Calendar
   window.loadDailyLogs = async () => {
-    const user = auth.currentUser;
-    if (!user) return;
-    
-    try {
-      const currentMonthKey = getPhilippineMonthKey(new Date());
-      const logsRef = collection(db, 'daily_logs');
-      const snap = await getDocs(query(logsRef, where('uid', '==', user.uid)));
-      
-      const records = [];
-      snap.forEach(docSnap => {
-        const data = docSnap.data();
-        if (typeof data.date === 'string' && data.date.startsWith(currentMonthKey)) {
-          records.push(data);
-        }
-      });
-      
-      records.sort((a, b) => a.date.localeCompare(b.date));
-      
-      const tbody = document.getElementById('timesheet-data-body');
-      tbody.replaceChildren();
-      
-      if (records.length === 0) {
-        const emptyRow = tbody.insertRow();
-        const cell = emptyRow.insertCell();
-        cell.colSpan = 7;
-        cell.className = 'text-center text-muted';
-        cell.textContent = 'No daily logs found';
-        return;
-      }
-
-      records.forEach(record => {
-        const row = tbody.insertRow();
-        const dateObj = new Date(record.date + 'T00:00:00');
-        const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
-
-        const displayTimeIn = normalizeTimeToHourMinute(record.timeIn || '');
-        const displayTimeOut = normalizeTimeToHourMinute(record.timeOut || '');
-        const hours = computeWorkedHours(displayTimeIn, displayTimeOut);
-
-        row.insertCell().textContent = dateStr;
-        row.insertCell().textContent = displayTimeIn || '-';
-        row.insertCell().textContent = displayTimeOut || '-';
-
-        const grossCell = row.insertCell();
-        const grossStrong = document.createElement('strong');
-        grossStrong.textContent = hours.grossHours.toFixed(2);
-        grossCell.appendChild(grossStrong);
-
-        const breakCell = row.insertCell();
-        breakCell.className = 'glass-cell-break';
-        const breakStrong = document.createElement('strong');
-        breakStrong.textContent = hours.breakHours.toFixed(2);
-        breakCell.appendChild(breakStrong);
-
-        const netCell = row.insertCell();
-        netCell.className = 'glass-cell-rendered';
-        const netStrong = document.createElement('strong');
-        netStrong.textContent = hours.netHours.toFixed(2);
-        netCell.appendChild(netStrong);
-
-        row.insertCell().textContent = record.note || '-';
-      });
-    } catch (error) {
-      console.error('Error loading daily logs:', error);
-      const tbody = document.getElementById('timesheet-data-body');
-      tbody.replaceChildren();
-      const errRow = tbody.insertRow();
-      const cell = errRow.insertCell();
-      cell.colSpan = 7;
-      cell.className = 'text-center text-danger';
-      cell.textContent = 'Error loading logs';
+    if (window.currentUserRole === 'admin') return;
+    if (typeof window.loadUserCalendarMonth === 'function') {
+      await window.loadUserCalendarMonth();
     }
   };
 </script>

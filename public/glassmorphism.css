@@ -8,24 +8,24 @@
   --glass-bg-mid: #f2f6fc;
   --glass-bg-accent: #dfe9f8;
 
-  --glass-surface: rgba(255, 255, 255, 0.68);
-  --glass-surface-strong: rgba(255, 255, 255, 0.88);
-  --glass-surface-soft: rgba(255, 255, 255, 0.54);
-  --glass-surface-hover: rgba(255, 255, 255, 0.86);
-  --glass-surface-input: rgba(255, 255, 255, 0.84);
+  --glass-surface: rgba(255, 255, 255, 0.78);
+  --glass-surface-strong: rgba(255, 255, 255, 0.94);
+  --glass-surface-soft: rgba(255, 255, 255, 0.62);
+  --glass-surface-hover: rgba(255, 255, 255, 0.92);
+  --glass-surface-input: rgba(255, 255, 255, 0.92);
 
-  --glass-border: rgba(26, 43, 77, 0.11);
-  --glass-border-highlight: rgba(255, 255, 255, 0.85);
-  --glass-border-strong: rgba(26, 43, 77, 0.20);
-  --glass-gold: #b5871e;
-  --glass-gold-bright: #8a620e;
-  --glass-gold-deep: #74500a;
-  --glass-gold-border: rgba(181, 135, 30, 0.36);
-  --glass-gold-soft: rgba(212, 175, 55, 0.14);
+  --glass-border: rgba(26, 43, 77, 0.14);
+  --glass-border-highlight: rgba(255, 255, 255, 0.88);
+  --glass-border-strong: rgba(26, 43, 77, 0.24);
+  --glass-gold: #a67a16;
+  --glass-gold-bright: #7d5709;
+  --glass-gold-deep: #6b4906;
+  --glass-gold-border: rgba(166, 122, 22, 0.40);
+  --glass-gold-soft: rgba(212, 175, 55, 0.16);
 
-  --glass-text: #132342;
-  --glass-text-secondary: #344a6b;
-  --glass-text-muted: #5c708f;
+  --glass-text: #10203d;
+  --glass-text-secondary: #2b405f;
+  --glass-text-muted: #465b78;
 
   --glass-emerald: #059669;
   --glass-emerald-soft: rgba(16, 185, 129, 0.13);
@@ -526,6 +526,15 @@ textarea::placeholder,
 .password-toggle-icon,
 .profile-password-toggle {
   color: var(--glass-text-muted) !important;
+  background: transparent;
+  border: 0;
+  padding: 0.35rem;
+  min-width: 36px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
 }
 
 .password-toggle-btn:hover,
@@ -1526,10 +1535,748 @@ details pre {
   color: #b91c1c !important;
 }
 
-/* ---------- Accessibility, Reduced Motion & Fallbacks ---------- */
-:focus-visible {
-  outline: 2px solid var(--glass-gold) !important;
+/* ---------- Admin Separation-of-Duties, PH Payroll Calendar & Reset Modal ---------- */
+.admin-privacy-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 1.1rem;
+  margin-bottom: 1.1rem;
+  border-radius: var(--radius-md);
+  background: rgba(14, 165, 233, 0.10);
+  border: 1px solid rgba(14, 165, 233, 0.30);
+  box-shadow: inset 3px 0 0 #0284c7;
+  color: var(--glass-text-secondary);
+  font-size: 0.87rem;
+  line-height: 1.45;
+}
+
+.admin-privacy-banner i {
+  color: #0284c7;
+  font-size: 1.1rem;
+  margin-top: 0.12rem;
+  flex-shrink: 0;
+}
+
+.admin-privacy-banner strong {
+  color: #0369a1;
+}
+
+.admin-console-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+  padding: 0.45rem;
+  border-radius: var(--radius-lg);
+  background: rgba(235, 241, 251, 0.78);
+  border: 1px solid var(--glass-border);
+}
+
+.admin-tab-btn {
+  flex: 1 1 230px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.72rem 1.1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--glass-text-secondary);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-tab-btn:hover {
+  background: rgba(255, 255, 255, 0.70);
+  color: var(--glass-text);
+}
+
+.admin-tab-btn.active {
+  background: linear-gradient(135deg, #f3d77f 0%, #d4a63a 100%);
+  color: #122344;
+  border-color: rgba(181, 135, 30, 0.45);
+  box-shadow: 0 6px 18px rgba(197, 155, 50, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.admin-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: rgba(19, 35, 66, 0.12);
+  color: var(--glass-text);
+}
+
+.admin-tab-btn.active .admin-tab-badge {
+  background: rgba(18, 35, 68, 0.16);
+  color: #0b1730;
+}
+
+.reset-link-action-btn {
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(2, 132, 199, 0.40) !important;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+.reset-link-action-btn:hover {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 22px rgba(2, 132, 199, 0.32) !important;
+}
+
+.reset-user-summary {
+  padding: 0.9rem 1.05rem;
+  border-radius: var(--radius-md);
+  background: rgba(241, 246, 253, 0.84);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 3px 0 0 var(--glass-gold);
+}
+
+.reset-link-result {
+  padding: 0.95rem 1.05rem;
+  border-radius: var(--radius-md);
+  background: rgba(236, 253, 245, 0.85);
+  border: 1px solid rgba(5, 150, 105, 0.30);
+}
+
+/* Philippine Payroll Calendar Layout */
+.ph-calendar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.9rem;
+}
+
+.ph-calendar-nav,
+.ph-calendar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ph-calendar-month-title {
+  margin: 0 0.35rem;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--glass-text);
+  min-width: 185px;
+  text-align: center;
+}
+
+.ph-calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.cal-legend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.cal-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.cal-theme-crimson {
+  background: rgba(239, 68, 68, 0.13);
+  color: #b91c1c;
+  border-color: rgba(220, 38, 38, 0.30);
+}
+
+.cal-theme-amber {
+  background: rgba(245, 158, 11, 0.16);
+  color: #92400e;
+  border-color: rgba(217, 119, 6, 0.34);
+}
+
+.cal-theme-purple {
+  background: rgba(139, 92, 246, 0.15);
+  color: #6d28d9;
+  border-color: rgba(124, 58, 237, 0.32);
+}
+
+.cal-theme-emerald {
+  background: rgba(16, 185, 129, 0.15);
+  color: #065f46;
+  border-color: rgba(5, 150, 105, 0.32);
+}
+
+.cal-theme-sky {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0369a1;
+  border-color: rgba(2, 132, 199, 0.30);
+}
+
+.cal-theme-gold {
+  background: rgba(212, 175, 55, 0.18);
+  color: #74500a;
+  border-color: rgba(181, 135, 30, 0.38);
+}
+
+.cal-theme-slate {
+  background: rgba(100, 116, 139, 0.14);
+  color: #334155;
+  border-color: rgba(100, 116, 139, 0.30);
+}
+
+.cal-theme-sunday {
+  background: rgba(244, 63, 94, 0.08);
+  color: #9f1239;
+  border-color: rgba(244, 63, 94, 0.24);
+}
+
+.ph-calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.ph-calendar-grid-card,
+.ph-calendar-editor-card,
+.ph-calendar-summary-card {
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid var(--glass-border-highlight);
+  box-shadow: 0 0 0 1px var(--glass-border), var(--glass-shadow-sm), var(--glass-inset-shine);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.ph-calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-bottom: 0.45rem;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--glass-text-muted);
+}
+
+.ph-calendar-weekdays .is-sunday {
+  color: #be123c;
+}
+
+.ph-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.ph-cal-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  text-align: left;
+  min-height: 78px;
+  padding: 0.45rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(26, 43, 77, 0.10);
+  background: rgba(255, 255, 255, 0.80);
+  color: var(--glass-text);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.ph-cal-cell:hover:not(.is-empty) {
+  transform: translateY(-2px);
+  border-color: var(--glass-gold);
+  box-shadow: 0 8px 18px rgba(26, 43, 77, 0.10);
+  background: #ffffff;
+}
+
+.ph-cal-cell.is-empty {
+  background: rgba(235, 241, 251, 0.35);
+  border-color: transparent;
+  cursor: default;
+  pointer-events: none;
+}
+
+.ph-cal-cell.is-sunday:not(.has-rule) {
+  background: rgba(255, 241, 242, 0.62);
+  border-color: rgba(244, 63, 94, 0.16);
+}
+
+.ph-cal-cell.is-today {
+  box-shadow: inset 0 0 0 2px rgba(181, 135, 30, 0.55);
+}
+
+.ph-cal-cell.is-selected {
+  border-color: var(--glass-gold) !important;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.28), 0 8px 20px rgba(26, 43, 77, 0.12) !important;
+  background: #ffffff;
+}
+
+.ph-cal-cell.cal-cell-crimson { background: rgba(254, 242, 242, 0.90); border-color: rgba(220, 38, 38, 0.28); }
+.ph-cal-cell.cal-cell-amber { background: rgba(255, 251, 235, 0.92); border-color: rgba(217, 119, 6, 0.30); }
+.ph-cal-cell.cal-cell-purple { background: rgba(245, 243, 255, 0.92); border-color: rgba(124, 58, 237, 0.30); }
+.ph-cal-cell.cal-cell-emerald { background: rgba(236, 253, 245, 0.92); border-color: rgba(5, 150, 105, 0.30); }
+.ph-cal-cell.cal-cell-sky { background: rgba(240, 249, 255, 0.92); border-color: rgba(2, 132, 199, 0.28); }
+.ph-cal-cell.cal-cell-gold { background: rgba(254, 249, 232, 0.92); border-color: rgba(181, 135, 30, 0.34); }
+.ph-cal-cell.cal-cell-slate { background: rgba(241, 245, 249, 0.92); border-color: rgba(100, 116, 139, 0.28); }
+
+.ph-cal-cell-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.ph-cal-day-num {
+  font-weight: 700;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-cal-cell.is-sunday .ph-cal-day-num {
+  color: #be123c;
+}
+
+.ph-cal-mult {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.1rem 0.34rem;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.ph-cal-label {
+  font-size: 0.69rem;
+  font-weight: 600;
+  line-height: 1.22;
+  color: var(--glass-text);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  margin-top: 0.2rem;
+}
+
+.ph-cal-rest-hint {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: #9f1239;
+  opacity: 0.85;
+}
+
+.cal-editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding-bottom: 0.8rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--glass-gold-border);
+}
+
+.cal-editor-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--glass-gold-bright);
+}
+
+.cal-editor-date-title {
+  margin: 0.15rem 0 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--glass-text);
+}
+
+.cal-date-chip {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.16);
+  border: 1px solid var(--glass-gold-border);
+  color: var(--glass-gold-deep);
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cal-sunday-hint {
+  padding: 0.55rem 0.75rem;
+  margin-bottom: 0.85rem;
+  border-radius: var(--radius-sm);
+  background: rgba(244, 63, 94, 0.08);
+  border: 1px solid rgba(244, 63, 94, 0.22);
+  color: #9f1239;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.cal-pay-preview {
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.85rem;
+  border-radius: var(--radius-sm);
+  background: rgba(254, 249, 232, 0.85);
+  border: 1px solid rgba(181, 135, 30, 0.30);
+  color: var(--glass-text);
+  font-size: 0.8rem;
+}
+
+.cal-rules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cal-rule-summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: rgba(244, 248, 254, 0.82);
+  border: 1px solid var(--glass-border);
+}
+
+.employee-calendar-banner {
+  padding: 0.85rem 1.1rem;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--glass-border-highlight);
+  box-shadow: 0 0 0 1px var(--glass-border), var(--glass-shadow-sm);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.timesheet-cal-badge {
+  display: inline-block;
+  margin-top: 0.25rem;
+  padding: 0.16rem 0.48rem;
+  border-radius: 6px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  line-height: 1.25;
+  border: 1px solid transparent;
+}
+
+@media (max-width: 992px) {
+  .ph-calendar-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ph-cal-cell {
+    min-height: 64px;
+  }
+}
+
+/* ---------- Accessibility: Skip Link, Modal Controls & Employee Calendar ---------- */
+.skip-link {
+  position: fixed;
+  top: -120px;
+  left: 1rem;
+  z-index: 100000;
+  padding: 0.7rem 1.15rem;
+  border-radius: var(--radius-md);
+  background: #10203d;
+  color: #ffffff !important;
+  border: 2px solid #f3d77f;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  box-shadow: 0 12px 28px rgba(16, 32, 61, 0.35);
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.modal-close-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--glass-text);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.modal-close-icon-btn:hover {
+  background: var(--glass-gold-soft);
+  border-color: var(--glass-gold-border);
+  color: var(--glass-gold-deep);
+}
+
+.user-cal-month-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.calendar-payroll-bar {
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-lg);
+  background: rgba(244, 248, 255, 0.84);
+  border: 1px solid var(--glass-border-highlight);
+  box-shadow: 0 0 0 1px var(--glass-border), inset 0 2px 0 rgba(166, 122, 22, 0.35), var(--glass-shadow-sm);
+}
+
+.calendar-payroll-bar .cal-go-btn {
+  min-height: 36px;
+  font-size: 0.88rem;
+  letter-spacing: 0.4px;
+}
+
+.calendar-period-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--glass-border);
+}
+
+.period-preset-btn.is-period-active {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%) !important;
+  color: #ffffff !important;
+  border-color: #1e40af !important;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+
+.cal-range-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(37, 99, 235, 0.34);
+  color: #1e40af;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-theme-range {
+  background: rgba(37, 99, 235, 0.14);
+  color: #1d4ed8;
+  border-color: rgba(37, 99, 235, 0.42);
+}
+
+.ph-cal-cell.is-in-range {
+  background: linear-gradient(180deg, rgba(219, 234, 254, 0.90) 0%, rgba(239, 246, 255, 0.88) 100%) !important;
+  border-color: rgba(37, 99, 235, 0.48) !important;
+  box-shadow: inset 0 3px 0 #2563eb;
+}
+
+.ph-cal-cell.is-in-range.has-rule {
+  box-shadow: inset 0 3px 0 #2563eb, inset 0 -2px 0 rgba(220, 38, 38, 0.40);
+}
+
+.ph-cal-cell.is-in-range.is-range-start,
+.ph-cal-cell.is-in-range.is-range-end {
+  border-color: #1d4ed8 !important;
+  box-shadow: inset 0 4px 0 #1d4ed8, 0 4px 12px rgba(37, 99, 235, 0.20);
+}
+
+.ph-cal-cell.is-in-range.is-selected {
+  border-color: var(--glass-gold) !important;
+  box-shadow: inset 0 3px 0 #2563eb, 0 0 0 3px rgba(212, 175, 55, 0.34), 0 8px 20px rgba(26, 43, 77, 0.14) !important;
+}
+
+.user-cal-cell {
+  min-height: 86px;
+}
+
+.user-cal-cell.user-cell-work {
+  background: rgba(236, 253, 245, 0.86);
+  border-color: rgba(5, 150, 105, 0.28);
+}
+
+.user-cal-cell.user-cell-leave {
+  background: rgba(240, 249, 255, 0.88);
+  border-color: rgba(2, 132, 199, 0.28);
+}
+
+.user-cal-cell.user-cell-absent {
+  background: rgba(241, 245, 249, 0.90);
+  border-color: rgba(100, 116, 139, 0.30);
+}
+
+.user-cal-admin-tag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #7d1a1a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 0.15rem;
+}
+
+.user-cal-entry-pill {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.14rem 0.38rem;
+  border-radius: 6px;
+  margin-top: 0.2rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-cal-entry-pill.is-work {
+  background: rgba(16, 185, 129, 0.18);
+  color: #065f46;
+}
+
+.user-cal-entry-pill.is-leave {
+  background: rgba(14, 165, 233, 0.18);
+  color: #0369a1;
+}
+
+.user-cal-entry-pill.is-absent {
+  background: rgba(100, 116, 139, 0.20);
+  color: #334155;
+}
+
+.user-cal-admin-override {
+  padding: 0.78rem 0.95rem;
+  margin-bottom: 0.9rem;
+  border-radius: var(--radius-md);
+  background: rgba(254, 242, 242, 0.92);
+  border: 1px solid rgba(220, 38, 38, 0.34);
+  box-shadow: inset 3px 0 0 #dc2626;
+  color: #7f1d1d;
+  font-size: 0.84rem;
+}
+
+.user-entry-mode-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.user-mode-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin: 0;
+}
+
+.user-mode-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.user-mode-option span {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 42px;
+  padding: 0.48rem 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border-strong);
+  background: rgba(255, 255, 255, 0.84);
+  color: var(--glass-text-secondary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  transition: all 0.18s ease;
+}
+
+.user-mode-option:hover span {
+  background: #ffffff;
+  border-color: var(--glass-gold);
+}
+
+.user-mode-option input[type="radio"]:checked + span {
+  background: linear-gradient(135deg, #f3d77f 0%, #d4a63a 100%);
+  color: #10203d;
+  border-color: rgba(166, 122, 22, 0.55);
+  box-shadow: 0 4px 12px rgba(181, 135, 30, 0.24);
+}
+
+.user-mode-option input[type="radio"]:focus-visible + span {
+  outline: 3px solid #10203d;
   outline-offset: 2px;
+}
+
+.clickable-log-row {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.clickable-log-row:focus-visible {
+  outline: 3px solid #10203d !important;
+  outline-offset: -2px;
+}
+
+/* ---------- Accessibility, High-Contrast, Reduced Motion & Fallbacks ---------- */
+:focus-visible {
+  outline: 3px solid #10203d !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px #10203d;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --glass-surface: #ffffff;
+    --glass-surface-strong: #ffffff;
+    --glass-border: rgba(16, 32, 61, 0.45);
+    --glass-border-strong: rgba(16, 32, 61, 0.70);
+    --glass-text: #000000;
+    --glass-text-secondary: #10203d;
+    --glass-text-muted: #1e3357;
+  }
+
+  .card,
+  .manager-section,
+  .modal-content,
+  .ph-cal-cell {
+    border-color: #10203d !important;
+  }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

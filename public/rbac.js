@@ -1,6 +1,10 @@
 /**
  * Role-Based Access Control (RBAC) Utilities
- * Handles user roles and permissions
+ * Enforces separation of duties:
+ * - Admin: manages accounts, roles, Philippine payroll calendar, and password reset links
+ *   (strictly NO access to user timesheets, daily logs, monthly records, or timesheet history).
+ * - Manager: inspects team records and reviews/approves team timesheets.
+ * - Employee: manages own daily logs and own timesheets.
  */
 
 // Available roles
@@ -12,9 +16,20 @@ export const ROLES = {
 
 // Role permissions mapping
 export const ROLE_PERMISSIONS = {
-  admin: ['view_all', 'edit_all', 'manage_users', 'manage_roles', 'view_reports'],
-  manager: ['view_team', 'edit_team', 'view_reports'],
-  employee: ['view_own', 'edit_own']
+  admin: [
+    'manage_users',
+    'manage_roles',
+    'manage_calendar',
+    'generate_password_reset'
+  ],
+  manager: [
+    'view_team',
+    'edit_team',
+    'view_timesheets',
+    'review_timesheets',
+    'view_reports'
+  ],
+  employee: ['view_own', 'edit_own', 'view_own_timesheets']
 };
 
 /**
@@ -29,7 +44,7 @@ export function hasPermission(userRole, permission) {
 }
 
 /**
- * Check if user can access another user's data
+ * Check if user can access another user's directory/account profile data
  * @param {string} currentUserRole - Current user's role
  * @param {string} targetUserId - ID of user to access
  * @param {string} currentUserId - Current user's ID
@@ -44,17 +59,54 @@ export function canAccessUserData(
   targetUserTeamId,
   currentUserTeamId
 ) {
-  // Admins can access anyone
+  // Admins can access account directory profiles (not timesheets)
   if (currentUserRole === ROLES.ADMIN) {
     return true;
   }
 
-  // Users can always access their own data
+  // Users can always access their own profile
   if (currentUserId === targetUserId) {
     return true;
   }
 
   // Managers can access their team members
+  if (
+    currentUserRole === ROLES.MANAGER &&
+    currentUserTeamId &&
+    currentUserTeamId === targetUserTeamId
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * Check if user can access timesheet records, daily logs, or history.
+ * Admins are strictly prohibited from reading any user's timesheet data.
+ *
+ * @param {string} currentUserRole
+ * @param {string} targetUserId
+ * @param {string} currentUserId
+ * @param {string} targetUserTeamId
+ * @param {string} currentUserTeamId
+ * @returns {boolean}
+ */
+export function canAccessTimesheetData(
+  currentUserRole,
+  targetUserId,
+  currentUserId,
+  targetUserTeamId,
+  currentUserTeamId
+) {
+  if (currentUserRole === ROLES.ADMIN) {
+    return false;
+  }
+
+  if (currentUserId === targetUserId) {
+    return true;
+  }
+
   if (
     currentUserRole === ROLES.MANAGER &&
     currentUserTeamId &&

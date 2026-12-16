@@ -1,12 +1,13 @@
 /**
- * RBAC module tests
+ * RBAC module tests (Separation of Duties: Admin cannot view timesheet data)
  */
 
 import {
   ROLES,
   ROLE_PERMISSIONS,
   hasPermission,
-  canAccessUserData
+  canAccessUserData,
+  canAccessTimesheetData
 } from '../rbac.js';
 
 describe('RBAC Module', () => {
@@ -25,35 +26,51 @@ describe('RBAC Module', () => {
       expect(ROLE_PERMISSIONS.employee).toBeDefined();
     });
 
-    test('admin should have all permissions', () => {
+    test('admin should manage accounts, calendar, and password resets without timesheets', () => {
       const adminPerms = ROLE_PERMISSIONS.admin;
-      expect(adminPerms).toContain('view_all');
-      expect(adminPerms).toContain('edit_all');
       expect(adminPerms).toContain('manage_users');
+      expect(adminPerms).toContain('manage_roles');
+      expect(adminPerms).toContain('manage_calendar');
+      expect(adminPerms).toContain('generate_password_reset');
+      expect(adminPerms).not.toContain('view_timesheets');
+      expect(adminPerms).not.toContain('view_all');
     });
 
-    test('employee should have limited permissions', () => {
+    test('manager should review and view team timesheets', () => {
+      const mgrPerms = ROLE_PERMISSIONS.manager;
+      expect(mgrPerms).toContain('view_team');
+      expect(mgrPerms).toContain('view_timesheets');
+      expect(mgrPerms).toContain('review_timesheets');
+      expect(mgrPerms).not.toContain('manage_calendar');
+      expect(mgrPerms).not.toContain('generate_password_reset');
+    });
+
+    test('employee should have limited own-record permissions', () => {
       const empPerms = ROLE_PERMISSIONS.employee;
       expect(empPerms).toContain('view_own');
       expect(empPerms).toContain('edit_own');
+      expect(empPerms).toContain('view_own_timesheets');
       expect(empPerms).not.toContain('manage_users');
     });
   });
 
   describe('hasPermission', () => {
-    test('admin should have all permissions', () => {
+    test('admin should have account, calendar, and password reset permissions only', () => {
       expect(hasPermission('admin', 'manage_users')).toBe(true);
-      expect(hasPermission('admin', 'view_all')).toBe(true);
+      expect(hasPermission('admin', 'manage_calendar')).toBe(true);
+      expect(hasPermission('admin', 'generate_password_reset')).toBe(true);
+      expect(hasPermission('admin', 'view_timesheets')).toBe(false);
     });
 
     test('employee should not have admin permissions', () => {
       expect(hasPermission('employee', 'manage_users')).toBe(false);
-      expect(hasPermission('employee', 'view_all')).toBe(false);
+      expect(hasPermission('employee', 'manage_calendar')).toBe(false);
     });
 
     test('manager should have team permissions', () => {
       expect(hasPermission('manager', 'view_team')).toBe(true);
       expect(hasPermission('manager', 'edit_team')).toBe(true);
+      expect(hasPermission('manager', 'view_timesheets')).toBe(true);
     });
 
     test('unknown role should have no permissions', () => {
@@ -61,8 +78,8 @@ describe('RBAC Module', () => {
     });
   });
 
-  describe('canAccessUserData', () => {
-    test('admin should access any user data', () => {
+  describe('canAccessUserData (directory profiles)', () => {
+    test('admin should access directory profile data', () => {
       const result = canAccessUserData('admin', 'user-2', 'user-1', 'team-a', 'team-b');
       expect(result).toBe(true);
     });
@@ -90,6 +107,25 @@ describe('RBAC Module', () => {
     test('manager should not access data without team assignment', () => {
       const result = canAccessUserData('manager', 'user-2', 'user-1', null, null);
       expect(result).toBe(false);
+    });
+  });
+
+  describe('canAccessTimesheetData (strict Admin privacy)', () => {
+    test('admin is strictly blocked from reading any user timesheet data', () => {
+      expect(canAccessTimesheetData('admin', 'user-2', 'admin-1', 'team-a', 'hq')).toBe(false);
+      expect(canAccessTimesheetData('admin', 'admin-1', 'admin-1', 'hq', 'hq')).toBe(false);
+    });
+
+    test('employee can access own timesheets but not others', () => {
+      expect(canAccessTimesheetData('employee', 'user-1', 'user-1', 'team-a', 'team-a')).toBe(true);
+      expect(canAccessTimesheetData('employee', 'user-2', 'user-1', 'team-a', 'team-a')).toBe(
+        false
+      );
+    });
+
+    test('manager can access team member timesheets only', () => {
+      expect(canAccessTimesheetData('manager', 'user-2', 'mgr-1', 'team-a', 'team-a')).toBe(true);
+      expect(canAccessTimesheetData('manager', 'user-2', 'mgr-1', 'team-b', 'team-a')).toBe(false);
     });
   });
 });

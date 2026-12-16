@@ -545,6 +545,155 @@ runIfEmulator('Firestore Security Rules', () => {
     const mgrDb = testEnv.authenticatedContext('manager-a').firestore();
     await assertFails(getDoc(doc(mgrDb, 'daily_logs', 'log-b')));
   });
+
+  test('admin cannot read user timesheets, daily logs, monthly records, or audit history',
+    async () => {
+      await seedUser('admin-1', 'admin', 'hq');
+      await seedUser('emp-1', 'employee', 'team-a');
+
+      const empDb = testEnv.authenticatedContext('emp-1').firestore();
+      const sheetId = '2026-06-01_2026-06-15';
+      await createDraft(empDb, sheetId, validTimesheet('emp-1'));
+
+      await testEnv.withSecurityRulesDisabled(async (context) => {
+        const db = context.firestore();
+        await setDoc(doc(db, 'daily_logs', 'log-emp-1'), {
+          uid: 'emp-1',
+          userId: 'emp-1',
+          date: '2026-06-02',
+          timeIn: '08:00',
+          timeOut: '17:00',
+          note: ''
+        });
+        await setDoc(doc(db, 'monthly_records', 'emp-1_2026-06'), {
+          uid: 'emp-1',
+          userId: 'emp-1',
+          month: '06',
+          year: 2026,
+          monthKey: '2026-06',
+          totalHours: 80,
+          daysWorked: 10
+        });
+      });
+
+      const adminDb = testEnv.authenticatedContext('admin-1').firestore();
+      await assertFails(getDoc(doc(adminDb, 'employees', 'emp-1', 'timesheets', sheetId)));
+      await assertFails(getDoc(doc(adminDb, 'timesheet_audit', `${sheetId}_1`)));
+      await assertFails(getDoc(doc(adminDb, 'daily_logs', 'log-emp-1')));
+      await assertFails(getDoc(doc(adminDb, 'monthly_records', 'emp-1_2026-06')));
+    }
+  );
+
+  test('admin can manage payroll_calendar while employees can only read it', async () => {
+    await seedUser('admin-1', 'admin', 'hq');
+    await seedUser('emp-1', 'employee', 'team-a');
+
+    const adminDb = testEnv.authenticatedContext('admin-1').firestore();
+    const empDb = testEnv.authenticatedContext('emp-1').firestore();
+    const payload = {
+      date: '2026-06-12',
+      dayType: 'regular_holiday',
+      label: 'Independence Day',
+      workedMultiplier: 2.0,
+      unworkedMultiplier: 1.0,
+      otMultiplier: 1.3,
+      requiresPreHolidayAttendance: true,
+      notes: 'Proclamation',
+      updatedBy: 'admin-1',
+      updatedAt: new Date()
+    };
+
+    await assertSucceeds(setDoc(doc(adminDb, 'payroll_calendar', '2026-06-12'), payload));
+    await assertSucceeds(getDoc(doc(empDb, 'payroll_calendar', '2026-06-12')));
+    await assertFails(setDoc(doc(empDb, 'payroll_calendar', '2026-06-13'), {
+      ...payload,
+      date: '2026-06-13',
+      updatedBy: 'emp-1'
+    }));
+    await assertSucceeds(deleteDoc(doc(adminDb, 'payroll_calendar', '2026-06-12')));
+  });
+
+  test('password_reset_audit allows admin metadata writes and forbids secret links', async () => {
+    await seedUser('admin-1', 'admin', 'hq');
+    await seedUser('emp-1', 'employee', 'team-a');
+
+    const adminDb = testEnv.authenticatedContext('admin-1').firestore();
+    const empDb = testEnv.authenticatedContext('emp-1').firestore();
+
+    await assertSucceeds(setDoc(doc(adminDb, 'password_reset_audit', 'evt-1'), {
+      targetUid: 'emp-1',
+      targetEmail: 'emp@example.com',
+      targetName: 'Employee One',
+      deliveryMethod: 'reset_email',
+      actorUid: 'admin-1',
+      createdAt: new Date()
+    }));
+
+    // Must reject storing raw secret resetLink field
+    await assertFails(setDoc(doc(adminDb, 'password_reset_audit', 'evt-bad'), {
+      targetUid: 'emp-1',
+      targetEmail: 'emp@example.com',
+      deliveryMethod: 'generated_link',
+      resetLink: 'https://secret.example/oob',
+      actorUid: 'admin-1',
+      createdAt: new Date()
+    }));
+
+    // Non-admin cannot read or write reset audits
+    await assertFails(getDoc(doc(empDb, 'password_reset_audit', 'evt-1')));
+  });
+
+  test('employee can save typed leave, absent, and cleared calendar entries in daily_logs',
+    async () => {
+      await seedUser('emp-1', 'employee', 'team-a');
+      const empDb = testEnv.authenticatedContext('emp-1').firestore();
+
+      await assertSucceeds(setDoc(doc(empDb, 'daily_logs', 'emp-1_2026-06-03'), {
+        uid: 'emp-1',
+        userId: 'emp-1',
+        date: '2026-06-03',
+        entryType: 'leave',
+        leaveType: 'Sick Leave',
+        timeIn: null,
+        timeOut: null,
+        note: 'Medical checkup'
+      }));
+
+      await assertSucceeds(setDoc(doc(empDb, 'daily_logs', 'emp-1_2026-06-04'), {
+        uid: 'emp-1',
+        userId: 'emp-1',
+        date: '2026-06-04',
+        entryType: 'absent',
+        leaveType: null,
+        timeIn: null,
+        timeOut: null,
+        note: 'Personal errand'
+      }));
+
+      // Invalid leaveType must be rejected
+      await assertFails(setDoc(doc(empDb, 'daily_logs', 'emp-1_2026-06-05'), {
+        uid: 'emp-1',
+        userId: 'emp-1',
+        date: '2026-06-05',
+        entryType: 'leave',
+        leaveType: 'Fake Unlimited Leave',
+        timeIn: null,
+        timeOut: null
+      }));
+
+      // Clearing entry via entryType: 'none' succeeds without deleting history doc
+      await assertSucceeds(setDoc(doc(empDb, 'daily_logs', 'emp-1_2026-06-04'), {
+        uid: 'emp-1',
+        userId: 'emp-1',
+        date: '2026-06-04',
+        entryType: 'none',
+        leaveType: null,
+        timeIn: null,
+        timeOut: null,
+        note: ''
+      }));
+    }
+  );
 });
 
 describe('Firestore Security Rules (local Jest)', () => {

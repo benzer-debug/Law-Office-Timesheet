@@ -265,6 +265,71 @@ exports.deleteEmployeeAccount = functions.https.onCall(async (data, context) => 
 });
 
 /**
+ * Admin-only Password Reset Link Generator
+ * Generates a one-time Firebase Auth password reset link so the Admin can hand it
+ * directly to the requesting user. Writes non-sensitive audit metadata only (never
+ * persists the secret reset URL or oobCode).
+ */
+exports.generateUserPasswordResetLink = functions.https.onCall(async (data, context) => {
+  const adminUid = await requireAdmin(context);
+  const targetUid = String(data?.targetUid || '').trim();
+  const targetEmailInput = String(data?.targetEmail || '').trim().toLowerCase();
+
+  if (!targetUid && !targetEmailInput) {
+    throw new functions.https.HttpsError(
+      'invalid-argument',
+      'targetUid or targetEmail is required.'
+    );
+  }
+
+  let userRecord;
+  try {
+    if (targetUid) {
+      userRecord = await admin.auth().getUser(targetUid);
+    } else {
+      if (!isValidEmail(targetEmailInput)) {
+        throw new functions.https.HttpsError('invalid-argument', 'Invalid email address.');
+      }
+      userRecord = await admin.auth().getUserByEmail(targetEmailInput);
+    }
+  } catch (error) {
+    if (error instanceof functions.https.HttpsError) {
+      throw error;
+    }
+    throw new functions.https.HttpsError(
+      'not-found',
+      'No Firebase Auth user found for the selected account.'
+    );
+  }
+
+  if (!userRecord.email) {
+    throw new functions.https.HttpsError(
+      'failed-precondition',
+      'Selected user account does not have an email address configured.'
+    );
+  }
+
+  const resetLink = await admin.auth().generatePasswordResetLink(userRecord.email);
+
+  await admin.firestore().collection('password_reset_audit').add({
+    targetUid: userRecord.uid,
+    targetEmail: userRecord.email,
+    targetName: String(userRecord.displayName || '').slice(0, 150),
+    deliveryMethod: 'generated_link',
+    actorUid: adminUid,
+    createdAt: admin.firestore.FieldValue.serverTimestamp()
+  });
+
+  return {
+    success: true,
+    uid: userRecord.uid,
+    email: userRecord.email,
+    displayName: userRecord.displayName || '',
+    resetLink
+  };
+});
+
+/**
  * Send timesheet PDF via email
  * Authenticated endpoint with PDF validation and optional recipient allowlist
  */

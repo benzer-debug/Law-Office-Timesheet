@@ -569,62 +569,65 @@
   <link href="glassmorphism.css" rel="stylesheet">
 </head>
 <body>
-  <nav class="navbar navbar-dark">
+  <a href="#mainContentLandmark" class="skip-link">Skip to main content</a>
+  <header role="banner">
+  <nav class="navbar navbar-dark" aria-label="Time tracking navigation">
     <div class="container-fluid px-3 px-md-4">
       <span class="navbar-brand">
         <img src="assets/logo.jpg" alt="Repol Law Office Logo" class="firm-logo-image" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
-        <i class="fas fa-gavel firm-logo-fallback-icon" style="display:none;"></i>
+        <i class="fas fa-gavel firm-logo-fallback-icon" aria-hidden="true" style="display:none;"></i>
         <span>Time Tracking</span>
       </span>
-      <span class="navbar-meta"><i class="fas fa-clock me-1" style="color: var(--glass-gold);"></i>Philippine Standard Time</span>
+      <span class="navbar-meta"><i class="fas fa-clock me-1" aria-hidden="true" style="color: var(--glass-gold);"></i>Philippine Standard Time</span>
     </div>
   </nav>
+  </header>
 
-  <div class="container main-container">
+  <main id="mainContentLandmark" class="container main-container" tabindex="-1">
     <div class="row">
       <div class="col-lg-8 mx-auto">
         <div class="card">
           <div class="card-body">
-            <h5 class="card-title"><i class="fas fa-clipboard-check me-2"></i>Record Your Time</h5>
+            <h1 class="card-title"><i class="fas fa-clipboard-check me-2" aria-hidden="true"></i>Record Your Time</h1>
 
-            <div class="time-display">
-              <p class="current-time" id="currentTime">--:--</p>
+            <div class="time-display" aria-label="Current Philippine Standard Time">
+              <p class="current-time" id="currentTime" aria-live="off">--:--</p>
               <p class="current-date" id="currentDate"></p>
             </div>
 
             <div class="button-group">
-              <button id="timeInButton" class="time-btn">
-                <i class="fas fa-circle-check"></i> Time In
+              <button type="button" id="timeInButton" class="time-btn">
+                <i class="fas fa-circle-check" aria-hidden="true"></i> Time In
               </button>
-              <button id="timeOutButton" class="time-btn">
-                <i class="fas fa-right-from-bracket"></i> Time Out
+              <button type="button" id="timeOutButton" class="time-btn">
+                <i class="fas fa-right-from-bracket" aria-hidden="true"></i> Time Out
               </button>
             </div>
 
-            <div class="priority-note">
-              <i class="fas fa-exclamation-circle"></i>
-              <span class="priority-note-text">Complete both time in and time out today</span>
+            <div class="priority-note" role="note">
+              <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+              <span class="priority-note-text">Complete both time in and time out today — entries automatically sync to your Calendar.</span>
             </div>
 
             <div class="note-section">
-              <label for="note"><i class="fas fa-sticky-note"></i> Add Note (Optional):</label>
-              <input type="text" id="note" class="form-control" maxlength="250" placeholder="e.g., Late start, Early leave, etc...">
+              <label for="note"><i class="fas fa-sticky-note" aria-hidden="true"></i> Add Note / Remarks (Optional):</label>
+              <input type="text" id="note" class="form-control" maxlength="250" placeholder="e.g., Late start, Early leave, tasks completed...">
             </div>
 
-            <div class="records-section">
-              <h6 class="records-title"><i class="fas fa-history me-1"></i>Today's Record</h6>
-              <div id="timeRecordsList"></div>
-            </div>
+            <section class="records-section" aria-labelledby="todayRecordHeading">
+              <h2 id="todayRecordHeading" class="records-title"><i class="fas fa-history me-1" aria-hidden="true"></i>Today's Record</h2>
+              <div id="timeRecordsList" aria-live="polite"></div>
+            </section>
 
             <div class="button-footer">
-              <button id="backButton" class="btn-footer"><i class="fas fa-arrow-left me-1"></i>Back to Timesheet</button>
-              <button id="logoutButton" class="btn-footer"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
+              <button type="button" id="backButton" class="btn-footer"><i class="fas fa-arrow-left me-1" aria-hidden="true"></i>Back to Calendar</button>
+              <button type="button" id="logoutButton" class="btn-footer"><i class="fas fa-sign-out-alt me-1" aria-hidden="true"></i>Logout</button>
             </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
+  </main>
 
   <div id="toastContainer" class="toast-container-custom" aria-live="polite" aria-atomic="true"></div>
 
@@ -848,7 +851,7 @@ async function saveMonthlyRecord() {
 
     snapshot.forEach(docSnap => {
       const data = docSnap.data();
-      if (typeof data.date !== 'string' || !data.timeIn || !data.timeOut) return;
+      if (typeof data.date !== 'string' || (data.entryType || 'work') !== 'work' || !data.timeIn || !data.timeOut) return;
 
       const hoursResult = computeWorkedHours(data.timeIn, data.timeOut);
       if (hoursResult.netHours <= 0) {
@@ -936,8 +939,10 @@ document.getElementById('timeInButton').addEventListener('click', async () => {
       uid: user.uid,
       userId: user.uid,
       date: dateStr,
+      entryType: 'work',
       timeIn: timeStr,
       timeOut: null,
+      leaveType: null,
       note: note || '',
       createdAt: new Date()
     });

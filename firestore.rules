@@ -28,7 +28,7 @@ service cloud.firestore {
     }
 
     function isEmployee() {
-      return isAuthenticated();
+      return isAuthenticated() && !isAdmin();
     }
 
     function isOwner(userId) {
@@ -46,8 +46,14 @@ service cloud.firestore {
              get(/databases/$(database)/documents/users/$(userId)).data.get('teamId', null) == currentTeam;
     }
 
-    function canManageUser(userId) {
+    // Account directory management (users/employees profiles)
+    function canManageDirectoryProfile(userId) {
       return isOwner(userId) || isAdmin() || (isManager() && isTeamMember(userId));
+    }
+
+    // Separation of duties: Admins CANNOT access timesheets, daily logs, monthly records, or timesheet history
+    function canAccessTimesheetRecords(userId) {
+      return !isAdmin() && (isOwner(userId) || (isManager() && isTeamMember(userId)));
     }
 
     function isOwnerFromField(data) {
@@ -63,13 +69,41 @@ service cloud.firestore {
       return value is string && value.matches('^([01]\\d|2[0-3]):([0-5]\\d)(:[0-5]\\d)?$');
     }
 
+    function validLeaveType(value) {
+      return value in [
+        'Sick Leave',
+        'Vacation Leave',
+        'Emergency Leave',
+        'Maternity Leave',
+        'Paternity Leave',
+        'Bereavement Leave',
+        'Solo Parent Leave',
+        'Unpaid Leave'
+      ];
+    }
+
     function validDailyLogPayload(data, targetUid) {
-      return data.keys().hasAll(['uid', 'date', 'timeIn']) &&
+      let entryType = data.get('entryType', 'work');
+      return data.keys().hasAll(['uid', 'date']) &&
              data.uid is string &&
              data.uid == targetUid &&
              validDate(data.date) &&
-             validTime(data.timeIn) &&
-             (!('timeOut' in data) || data.timeOut == null || validTime(data.timeOut)) &&
+             entryType in ['work', 'leave', 'absent', 'none'] &&
+             (
+               (entryType == 'work' &&
+                ('timeIn' in data) &&
+                validTime(data.timeIn) &&
+                (!('timeOut' in data) || data.timeOut == null || data.timeOut == '' || validTime(data.timeOut))) ||
+               (entryType == 'leave' &&
+                ('leaveType' in data) &&
+                validLeaveType(data.leaveType) &&
+                (!('timeIn' in data) || data.timeIn == null || data.timeIn == '') &&
+                (!('timeOut' in data) || data.timeOut == null || data.timeOut == '')) ||
+               (entryType in ['absent', 'none'] &&
+                (!('timeIn' in data) || data.timeIn == null || data.timeIn == '') &&
+                (!('timeOut' in data) || data.timeOut == null || data.timeOut == ''))
+             ) &&
+             (!('leaveType' in data) || data.leaveType == null || data.leaveType == '' || validLeaveType(data.leaveType)) &&
              (!('note' in data) || (data.note is string && data.note.size() <= 250)) &&
              (!('userId' in data) || data.userId == targetUid);
     }
@@ -84,6 +118,78 @@ service cloud.firestore {
              data.totalHours is number && data.totalHours >= 0 &&
              data.daysWorked is int && data.daysWorked >= 0 && data.daysWorked <= 31 &&
              (!('userId' in data) || data.userId == targetUid);
+    }
+
+    function validPayrollCalendarPayload(data, dateId) {
+      return validDate(dateId) &&
+             data.keys().hasAll([
+               'date',
+               'dayType',
+               'label',
+               'workedMultiplier',
+               'unworkedMultiplier',
+               'otMultiplier',
+               'requiresPreHolidayAttendance',
+               'updatedBy',
+               'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'date',
+               'dayType',
+               'label',
+               'workedMultiplier',
+               'unworkedMultiplier',
+               'otMultiplier',
+               'requiresPreHolidayAttendance',
+               'notes',
+               'updatedBy',
+               'updatedAt',
+               'createdAt'
+             ]) &&
+             data.date == dateId &&
+             data.dayType in [
+               'regular_holiday',
+               'special_holiday',
+               'special_working',
+               'double_holiday',
+               'free_day',
+               'rest_day',
+               'unpaid_suspension',
+               'other'
+             ] &&
+             data.label is string && data.label.size() > 0 && data.label.size() <= 120 &&
+             data.workedMultiplier is number && data.workedMultiplier >= 0 && data.workedMultiplier <= 10 &&
+             data.unworkedMultiplier is number && data.unworkedMultiplier >= 0 && data.unworkedMultiplier <= 10 &&
+             data.otMultiplier is number && data.otMultiplier >= 1 && data.otMultiplier <= 10 &&
+             data.requiresPreHolidayAttendance is bool &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+             data.updatedBy == request.auth.uid &&
+             data.updatedAt is timestamp &&
+             (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function validPasswordResetAuditPayload(data) {
+      return data.keys().hasAll([
+               'targetUid',
+               'targetEmail',
+               'deliveryMethod',
+               'actorUid',
+               'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'targetUid',
+               'targetEmail',
+               'targetName',
+               'deliveryMethod',
+               'actorUid',
+               'createdAt'
+             ]) &&
+             data.targetUid is string && data.targetUid.size() > 0 && data.targetUid.size() <= 128 &&
+             data.targetEmail is string && data.targetEmail.size() > 0 && data.targetEmail.size() <= 254 &&
+             (!('targetName' in data) || (data.targetName is string && data.targetName.size() <= 150)) &&
+             data.deliveryMethod in ['generated_link', 'reset_email'] &&
+             data.actorUid == request.auth.uid &&
+             data.createdAt is timestamp;
     }
 
     function validTimesheetPayload(data, userId) {
@@ -161,7 +267,8 @@ service cloud.firestore {
     }
 
     function employeeCanEditTimesheet(oldData, newData, userId, sheetId) {
-      return isOwner(userId) &&
+      return !isAdmin() &&
+             isOwner(userId) &&
              oldData.get('approvalStatus', 'draft') in ['draft', 'rejected'] &&
              newData.get('approvalStatus', 'draft') == oldData.get('approvalStatus', 'draft') &&
              newData.revisionNumber == oldData.get('revisionNumber', 0) + 1 &&
@@ -179,7 +286,8 @@ service cloud.firestore {
     }
 
     function employeeCanSubmitTimesheet(oldData, newData, userId, sheetId) {
-      return isOwner(userId) &&
+      return !isAdmin() &&
+             isOwner(userId) &&
              oldData.get('approvalStatus', 'draft') in ['draft', 'rejected'] &&
              newData.get('approvalStatus', '') == 'submitted' &&
              newData.revisionNumber == oldData.get('revisionNumber', 0) + 1 &&
@@ -194,8 +302,10 @@ service cloud.firestore {
     }
 
     function reviewerCanDecideTimesheet(oldData, newData, userId, sheetId) {
-      return !isOwner(userId) &&
-             canManageUser(userId) &&
+      return !isAdmin() &&
+             !isOwner(userId) &&
+             isManager() &&
+             isTeamMember(userId) &&
              oldData.get('approvalStatus', 'draft') == 'submitted' &&
              newData.get('approvalStatus', '') in ['approved', 'rejected'] &&
              newData.revisionNumber == oldData.get('revisionNumber', 0) + 1 &&
@@ -236,10 +346,11 @@ service cloud.firestore {
     }
 
     function validTimesheetAuditActor(data) {
-      return (isOwner(data.employeeUid) && data.action in ['created', 'updated', 'submitted', 'deleted']) ||
-             (isAdmin() && data.action == 'deleted') ||
-             (!isOwner(data.employeeUid) && canManageUser(data.employeeUid) &&
-              data.action in ['approved', 'rejected']);
+      return !isAdmin() && (
+        (isOwner(data.employeeUid) && data.action in ['created', 'updated', 'submitted', 'deleted']) ||
+        (!isOwner(data.employeeUid) && isManager() && isTeamMember(data.employeeUid) &&
+         data.action in ['approved', 'rejected'])
+      );
     }
 
     function timesheetAuditMatchesTransition(data) {
@@ -279,16 +390,17 @@ service cloud.firestore {
               !existsAfter(sheetPath) &&
               data.previousRecord == get(sheetPath).data &&
               data.revision == get(sheetPath).data.get('revisionNumber', 0) + 1 &&
-              ((isOwner(data.employeeUid) && get(sheetPath).data.get('approvalStatus', 'draft') == 'draft') ||
-               (isAdmin() && get(sheetPath).data.get('approvalStatus', 'draft') in ['draft', 'rejected'])));
+              !isAdmin() &&
+              isOwner(data.employeeUid) &&
+              get(sheetPath).data.get('approvalStatus', 'draft') == 'draft');
     }
 
     function timesheetCanBeDeletedWithAudit(userId, sheetId, oldData) {
       let revision = oldData.get('revisionNumber', 0) + 1;
       let status = oldData.get('approvalStatus', 'draft');
-      let actorCanDeleteStatus = (isOwner(userId) && status == 'draft') ||
-                                 (isAdmin() && status in ['draft', 'rejected']);
-      return actorCanDeleteStatus &&
+      return !isAdmin() &&
+             isOwner(userId) &&
+             status == 'draft' &&
              hasTimesheetAuditAfter(userId, sheetId, revision, 'deleted') &&
              getAfter(timesheetAuditPath(sheetId, revision)).data.previousRecord == oldData;
     }
@@ -338,40 +450,45 @@ service cloud.firestore {
 
     // Users collection — canonical RBAC source (admin-provisioned onboarding)
     match /users/{userId} {
-      allow read: if isOwner(userId) || isAdmin() || (isManager() && isTeamMember(userId));
+      allow read: if canManageDirectoryProfile(userId);
       allow create: if isAdmin();
       allow update: if isOwner(userId) && nonAdminUserProfileUpdateAllowed(resource.data, request.resource.data);
       allow update: if isAdmin() && managerRoleAssignmentAllowed(resource.data, request.resource.data, userId);
       allow delete: if isAdmin();
     }
 
-    // Employees collection (admin-provisioned onboarding)
+    // Employees directory collection (profile metadata only; timesheets are strictly isolated from Admin)
     match /employees/{userId} {
-      allow read: if canManageUser(userId);
+      allow read: if canManageDirectoryProfile(userId);
       allow create: if isAdmin();
       allow update: if isAdmin() && managerRoleAssignmentAllowed(resource.data, request.resource.data, userId);
-      allow update: if canManageUser(userId) && nonAdminEmployeeUpdateAllowed(resource.data, request.resource.data);
+      allow update: if !isAdmin() &&
+                       canManageDirectoryProfile(userId) &&
+                       nonAdminEmployeeUpdateAllowed(resource.data, request.resource.data);
       allow delete: if isAdmin();
 
-      // Timesheets subcollection
+      // Timesheets subcollection — strictly restricted to employee owner & team manager (Admin DENIED)
       match /timesheets/{sheetId} {
-        allow read: if canManageUser(userId);
-        allow create: if isOwner(userId) &&
+        allow read: if canAccessTimesheetRecords(userId);
+        allow create: if !isAdmin() &&
+                         isOwner(userId) &&
                          validTimesheetPayload(request.resource.data, userId) &&
                          request.resource.data.get('approvalStatus', 'draft') == 'draft' &&
                          request.resource.data.revisionNumber == 1 &&
                          hasTimesheetAuditAfter(userId, sheetId, 1, 'created');
-        allow update: if validTimesheetPayload(request.resource.data, userId) &&
+        allow update: if !isAdmin() &&
+                         validTimesheetPayload(request.resource.data, userId) &&
                          (employeeCanEditTimesheet(resource.data, request.resource.data, userId, sheetId) ||
                           employeeCanSubmitTimesheet(resource.data, request.resource.data, userId, sheetId) ||
                           reviewerCanDecideTimesheet(resource.data, request.resource.data, userId, sheetId));
-        allow delete: if (isAdmin() || isOwner(userId)) &&
+        allow delete: if !isAdmin() &&
+                         isOwner(userId) &&
                          timesheetCanBeDeletedWithAudit(userId, sheetId, resource.data);
       }
 
-      // Legacy time-ins subcollection (read-only archive; active app uses daily_logs)
+      // Legacy time-ins subcollection (read-only archive; Admin DENIED)
       match /timeins/{timeInId} {
-        allow read: if canManageUser(userId);
+        allow read: if canAccessTimesheetRecords(userId);
         allow write: if false;
       }
     }
@@ -383,42 +500,63 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Legacy root timesheets collection (locked read-only archive for admin)
+    // Legacy root timesheets collection (locked completely; Admin DENIED)
     match /timesheets/{timesheetId} {
-      allow read: if isAdmin();
+      allow read: if false;
       allow write: if false;
     }
 
-    // Daily logs collection — manager reads scoped to team; employees cannot delete history
+    // Daily logs collection — employee owner & team manager only (Admin DENIED)
     match /daily_logs/{logId} {
-      allow read: if isAdmin() ||
-                      isOwnerFromField(resource.data) ||
-                      (isManager() && isTeamMember(resource.data.uid));
-      allow create: if isEmployee() && validDailyLogPayload(request.resource.data, request.auth.uid);
-      allow update: if (isOwnerFromField(resource.data) && validDailyLogPayload(request.resource.data, request.auth.uid)) ||
-                       (isAdmin() && validDailyLogPayload(request.resource.data, resource.data.uid));
-      allow delete: if isAdmin();
+      allow read: if !isAdmin() &&
+                      (isOwnerFromField(resource.data) ||
+                       (isManager() && isTeamMember(resource.data.uid)));
+      allow create: if !isAdmin() &&
+                       isEmployee() &&
+                       validDailyLogPayload(request.resource.data, request.auth.uid);
+      allow update: if !isAdmin() &&
+                       isOwnerFromField(resource.data) &&
+                       validDailyLogPayload(request.resource.data, request.auth.uid);
+      allow delete: if false;
     }
 
-    // Monthly records collection — manager reads scoped to team; admin can update target employee record
+    // Monthly records collection — employee owner & team manager only (Admin DENIED)
     match /monthly_records/{recordId} {
-      allow read: if isAdmin() ||
-                      isOwnerFromField(resource.data) ||
-                      (isManager() && isTeamMember(resource.data.uid));
-      allow create: if isEmployee() && validMonthlyRecordPayload(request.resource.data, request.auth.uid);
-      allow update: if (isOwnerFromField(resource.data) && validMonthlyRecordPayload(request.resource.data, request.auth.uid)) ||
-                       (isAdmin() && validMonthlyRecordPayload(request.resource.data, resource.data.uid));
-      allow delete: if isAdmin();
+      allow read: if !isAdmin() &&
+                      (isOwnerFromField(resource.data) ||
+                       (isManager() && isTeamMember(resource.data.uid)));
+      allow create: if !isAdmin() &&
+                       isEmployee() &&
+                       validMonthlyRecordPayload(request.resource.data, request.auth.uid);
+      allow update: if !isAdmin() &&
+                       isOwnerFromField(resource.data) &&
+                       validMonthlyRecordPayload(request.resource.data, request.auth.uid);
+      allow delete: if false;
     }
 
-    // Immutable timesheet audit ledger
+    // Immutable timesheet audit ledger — employee owner & team manager only (Admin DENIED)
     match /timesheet_audit/{eventId} {
-      allow read: if canManageUser(resource.data.employeeUid);
-      allow create: if isAuthenticated() &&
+      allow read: if canAccessTimesheetRecords(resource.data.employeeUid);
+      allow create: if !isAdmin() &&
+                       isAuthenticated() &&
                        validTimesheetAudit(request.resource.data) &&
                        validTimesheetAuditActor(request.resource.data) &&
                        timesheetAuditMatchesTransition(request.resource.data) &&
                        eventId == request.resource.data.sheetId + '_' + string(request.resource.data.revision);
+      allow update, delete: if false;
+    }
+
+    // Admin-managed Philippine Payroll Calendar (holidays, multipliers, free days, custom days)
+    match /payroll_calendar/{dateId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin() && validPayrollCalendarPayload(request.resource.data, dateId);
+      allow delete: if isAdmin();
+    }
+
+    // Immutable Password Reset Audit Log (records event metadata only — never stores reset links/tokens)
+    match /password_reset_audit/{eventId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && validPasswordResetAuditPayload(request.resource.data);
       allow update, delete: if false;
     }
   }
