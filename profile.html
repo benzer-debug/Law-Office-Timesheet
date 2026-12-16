@@ -526,7 +526,7 @@
                     <label for="currentPassword" class="form-label">Current Password</label>
                     <div class="password-input-group">
                         <input type="password" class="form-control" id="currentPassword" required>
-                        <i class="fas fa-eye password-toggle-icon" onclick="togglePasswordVisibility('currentPassword')"></i>
+                        <i class="fas fa-eye password-toggle-icon" onclick="togglePasswordVisibility('currentPassword', this)"></i>
                     </div>
                 </div>
             </div>
@@ -536,7 +536,7 @@
                     <label for="newPassword" class="form-label">New Password</label>
                     <div class="password-input-group">
                         <input type="password" class="form-control" id="newPassword" required oninput="validateNewPassword()">
-                        <i class="fas fa-eye password-toggle-icon" onclick="togglePasswordVisibility('newPassword')"></i>
+                        <i class="fas fa-eye password-toggle-icon" onclick="togglePasswordVisibility('newPassword', this)"></i>
                     </div>
                     <div class="password-strength-bar" id="passwordStrengthBar"></div>
                     <div class="password-feedback" id="passwordFeedback"></div>
@@ -545,7 +545,7 @@
                     <label for="confirmPassword" class="form-label">Confirm New Password</label>
                     <div class="password-input-group">
                         <input type="password" class="form-control" id="confirmPassword" required oninput="validateConfirmPassword()">
-                        <i class="fas fa-eye password-toggle-icon" onclick="togglePasswordVisibility('confirmPassword')"></i>
+                        <i class="fas fa-eye password-toggle-icon" onclick="togglePasswordVisibility('confirmPassword', this)"></i>
                     </div>
                     <div class="password-feedback" id="confirmFeedback"></div>
                 </div>
@@ -568,36 +568,31 @@
     <br>Checking authentication...
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
-
+<script src="sessionTimeout.js"></script>
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
-    import { getAuth, onAuthStateChanged, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, collection, query, limit, getDocs } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
-
-    const firebaseConfig = {
-        apiKey: "AIzaSyAmBi8tP4r4zpr3_6y-4Ncek0yk1oLokOs",
-        authDomain: "law-office-apps.firebaseapp.com",
-        projectId: "law-office-apps",
-        storageBucket: "law-office-apps.firebasestorage.app",
-        messagingSenderId: "2997240910",
-        appId: "1:2997240910:web:d32c1c04f947fe34436f1f",
-        measurementId: "G-R3P17HDL3G"
-    };
+    import { getAuth, onAuthStateChanged, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+    import firebaseConfig from "./firebaseConfig.js";
+    import { validatePassword, isValidPhoneNumber, getErrorMessage } from "./validation.js";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // Make global
-    window.auth = auth;
-    window.db = db;
-    window.updatePassword = updatePassword;
-    window.reauthenticateWithCredential = reauthenticateWithCredential;
-    window.EmailAuthProvider = EmailAuthProvider;
-
     let currentUser = null;
     let currentUserRole = 'employee';
+    let sessionManager = null;
+
+    function formatDisplayDate(dateObj) {
+        if (!dateObj || Number.isNaN(dateObj.getTime())) return 'N/A';
+        return new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Manila',
+            month: 'long',
+            day: '2-digit',
+            year: 'numeric'
+        }).format(dateObj);
+    }
 
     function normalizePositionByRole(position, role) {
         const rawPosition = String(position || '').trim();
@@ -607,8 +602,8 @@
             return rawPosition;
         }
 
-        if (/\bmanager\b/i.test(rawPosition)) {
-            return rawPosition.replace(/\bmanager\b/ig, 'Employee').trim();
+        if (/(^|\s)(manager|admin)(\s|$)/i.test(rawPosition)) {
+            return rawPosition.replace(/(^|\s)(manager|admin)(?=\s|$)/ig, '$1Employee').trim();
         }
 
         return rawPosition;
@@ -620,8 +615,20 @@
         if (user) {
             currentUser = user;
             document.getElementById('mainContent').style.display = 'block';
+            if (typeof window.SessionTimeoutManager === 'function') {
+                if (sessionManager) sessionManager.destroy();
+                sessionManager = new window.SessionTimeoutManager(15);
+                sessionManager.init(async () => {
+                    await signOut(auth);
+                    window.location.href = 'index.html';
+                });
+            }
             await loadUserProfile();
         } else {
+            if (sessionManager) {
+                sessionManager.destroy();
+                sessionManager = null;
+            }
             window.location.href = 'index.html';
         }
     });
@@ -630,7 +637,6 @@
         try {
             const userId = currentUser.uid;
             
-            // Default user data structure
             let userData = {
                 firstName: '',
                 middleName: '',
@@ -643,7 +649,6 @@
                 role: 'employee'
             };
             
-            // FIRST: Try to load from employees collection (primary source during signup)
             try {
                 const employeeDocRef = doc(db, 'employees', userId);
                 const employeeDocSnap = await getDoc(employeeDocRef);
@@ -662,56 +667,32 @@
                         role: empData.role || 'employee',
                         createdAt: empData.createdAt
                     };
-                    console.log('✅ Loaded user data from employees collection:', userData);
-                } else {
-                    console.log('⚠️ Employee document does not exist');
                 }
             } catch (empError) {
                 console.error('Error reading from employees collection:', empError);
             }
             
-            // SECOND: Merge/override with any data from users collection if it exists
             try {
                 const userDocRef = doc(db, 'users', userId);
                 const userDocSnap = await getDoc(userDocRef);
                 
                 if (userDocSnap.exists()) {
                     const userData2 = userDocSnap.data();
-                    // Only override if the field has a value in users collection
                     if (userData2.position) userData.position = userData2.position;
                     if (userData2.department) userData.department = userData2.department;
                     if (userData2.role) userData.role = userData2.role;
-                    console.log('✅ Merged data from users collection');
                 }
             } catch (userError) {
                 console.error('Error reading from users collection:', userError);
             }
 
-            const timesheetRef = collection(db, 'employees', userId, 'timesheets');
-            const timesheetSnap = await getDocs(query(timesheetRef, limit(1)));
-            const hasTimesheetRecords = !timesheetSnap.empty;
-
-            if (hasTimesheetRecords && String(userData.role || '').toLowerCase() === 'manager') {
-                userData.role = 'employee';
-                currentUserRole = 'employee';
-                await setDoc(doc(db, 'users', userId), { role: 'employee', updatedAt: new Date() }, { merge: true });
-                await setDoc(doc(db, 'employees', userId), { role: 'employee', updatedAt: new Date() }, { merge: true });
-                showAlert('Role corrected to Employee because this account has timesheet records.', 'warning');
-            }
-
             currentUserRole = String(userData.role || 'employee').toLowerCase();
             userData.position = normalizePositionByRole(userData.position, currentUserRole);
-            
-            // Ensure email is always from currentUser
             userData.email = currentUser.email;
             
-            console.log('📋 Final userData:', userData);
-            
-            // Display email and username
             document.getElementById('emailDisplay').textContent = userData.email;
             document.getElementById('usernameDisplay').textContent = userData.username || 'N/A';
 
-            // Populate form fields
             document.getElementById('firstName').value = userData.firstName || '';
             document.getElementById('middleName').value = userData.middleName || '';
             document.getElementById('lastName').value = userData.lastName || '';
@@ -719,28 +700,22 @@
             document.getElementById('position').value = userData.position || '';
             document.getElementById('department').value = userData.department || '';
 
-            // Set date joined (read-only)
             if (userData.createdAt) {
                 let dateObj;
                 if (userData.createdAt.seconds) {
                     dateObj = new Date(userData.createdAt.seconds * 1000);
-                } else if (typeof userData.createdAt === 'string') {
-                    dateObj = new Date(userData.createdAt);
                 } else {
                     dateObj = new Date(userData.createdAt);
                 }
-                document.getElementById('dateJoined').value = moment(dateObj).format('MMMM DD, YYYY');
+                document.getElementById('dateJoined').value = formatDisplayDate(dateObj);
             } else {
-                document.getElementById('dateJoined').value = moment(currentUser.metadata.creationTime).format('MMMM DD, YYYY');
+                document.getElementById('dateJoined').value = formatDisplayDate(new Date(currentUser.metadata.creationTime));
             }
 
-            // Set current date
-            document.getElementById('currentDate').textContent = moment().format('MMMM DD, YYYY');
-            
-            console.log('✅ Profile page loaded successfully');
+            document.getElementById('currentDate').textContent = formatDisplayDate(new Date());
         } catch (error) {
-            console.error('❌ Critical error in loadUserProfile:', error);
-            showAlert('Error loading profile: ' + error.message, 'danger');
+            console.error('Error in loadUserProfile:', error);
+            showAlert('Error loading profile: ' + getErrorMessage(error), 'danger');
         }
     }
 
@@ -758,12 +733,19 @@
                 return;
             }
 
+            if (!isValidPhoneNumber(phoneNumber)) {
+                showAlert('Please enter a valid phone number (10–15 digits).', 'danger');
+                return;
+            }
+
             const position = normalizePositionByRole(positionInput, currentUserRole);
             if (position !== positionInput) {
                 document.getElementById('position').value = position;
-                showAlert('Manager title is reserved for manager/admin accounts. Saved as Employee title.', 'warning');
+                showAlert('Manager/Admin titles are reserved for privileged accounts. Saved as Employee title.', 'warning');
             }
 
+            const fullName = [firstName, middleName, lastName].filter(Boolean).join(' ');
+            const now = new Date();
             const profileData = {
                 firstName,
                 middleName,
@@ -771,47 +753,39 @@
                 phoneNumber,
                 position,
                 department,
-                updatedAt: new Date()
+                updatedAt: now
             };
 
-            // Update in users collection
-            const userDocRef = doc(db, 'users', currentUser.uid);
-            await setDoc(userDocRef, profileData, { merge: true });
-            console.log('✅ Profile saved to users collection');
-
-            // Also update in employees collection to keep them in sync
-            const employeeDocRef = doc(db, 'employees', currentUser.uid);
-            await setDoc(employeeDocRef, {
-                firstName,
-                middleName,
-                lastName,
-                fullName: `${firstName} ${middleName} ${lastName}`.trim(),
-                phoneNumber,
-                position,
-                department,
-                updatedAt: new Date()
+            await setDoc(doc(db, 'users', currentUser.uid), profileData, { merge: true });
+            await setDoc(doc(db, 'employees', currentUser.uid), {
+                ...profileData,
+                fullName
             }, { merge: true });
-            console.log('✅ Profile saved to employees collection');
 
-            showAlert('✅ Profile updated successfully!', 'success');
+            showAlert('Profile updated successfully!', 'success');
         } catch (error) {
             console.error('Error updating profile:', error);
-            showAlert('Error updating profile: ' + error.message, 'danger');
+            showAlert('Error updating profile: ' + getErrorMessage(error), 'danger');
         }
     };
 
-    window.togglePasswordVisibility = function(fieldId) {
+    window.togglePasswordVisibility = function(fieldId, triggerEl) {
         const field = document.getElementById(fieldId);
-        const icon = event.target;
+        const icon = triggerEl || null;
+        if (!field) return;
         
         if (field.type === 'password') {
             field.type = 'text';
-            icon.classList.remove('fa-eye');
-            icon.classList.add('fa-eye-slash');
+            if (icon) {
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            }
         } else {
             field.type = 'password';
-            icon.classList.remove('fa-eye-slash');
-            icon.classList.add('fa-eye');
+            if (icon) {
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
         }
     };
 
@@ -835,44 +809,34 @@
         const confirmPassword = document.getElementById('confirmPassword').value;
         const errors = [];
 
-        // Validation 1: Check if all fields are filled
-        if (!currentPassword.trim()) {
+        if (!currentPassword) {
             errors.push('Current password is required.');
         }
-        if (!newPassword.trim()) {
+        if (!newPassword) {
             errors.push('New password is required.');
         }
-        if (!confirmPassword.trim()) {
+        if (!confirmPassword) {
             errors.push('Confirm password is required.');
         }
 
         if (errors.length > 0) {
-            showAlert('❌ ' + errors.join(' '), 'danger');
+            showAlert(errors.join(' '), 'danger');
             return false;
         }
 
-        // Validation 2: Check password length
-        if (newPassword.length < 6) {
-            showAlert('❌ New password must be at least 6 characters long.', 'danger');
+        const policyCheck = validatePassword(newPassword);
+        if (!policyCheck.isValid) {
+            showAlert(policyCheck.errors.join(' '), 'danger');
             return false;
         }
 
-        // Validation 3: Check if new passwords match
         if (newPassword !== confirmPassword) {
-            showAlert('❌ New password and confirm password do not match.', 'danger');
+            showAlert('New password and confirm password do not match.', 'danger');
             return false;
         }
 
-        // Validation 4: Check if new password is different from current password
         if (currentPassword === newPassword) {
-            showAlert('❌ New password must be different from your current password.', 'danger');
-            return false;
-        }
-
-        // Validation 5: Check password strength
-        const passwordStrength = checkPasswordStrength(newPassword);
-        if (!passwordStrength.isStrong) {
-            showAlert('❌ Password is too weak. ' + passwordStrength.message, 'danger');
+            showAlert('New password must be different from your current password.', 'danger');
             return false;
         }
 
@@ -880,34 +844,23 @@
     };
 
     window.checkPasswordStrength = function(password) {
-        let strength = 0;
-        const feedback = [];
-
-        if (password.length >= 8) strength++;
-        else feedback.push('Use at least 8 characters.');
-
-        if (/[a-z]/.test(password)) strength++;
-        else feedback.push('Add lowercase letters.');
-
-        if (/[A-Z]/.test(password)) strength++;
-        else feedback.push('Add uppercase letters.');
-
-        if (/[0-9]/.test(password)) strength++;
-        else feedback.push('Add numbers.');
-
-        if (/[^a-zA-Z0-9]/.test(password)) strength++;
-        else feedback.push('Add special characters.');
+        const policy = validatePassword(password);
+        let level = 0;
+        if (password.length >= 8) level++;
+        if (/[a-z]/.test(password)) level++;
+        if (/[A-Z]/.test(password)) level++;
+        if (/[0-9]/.test(password)) level++;
+        if (/[^a-zA-Z0-9]/.test(password)) level++;
 
         return {
-            isStrong: strength >= 3,
-            message: feedback.join(' '),
-            level: strength
+            isStrong: policy.isValid,
+            message: policy.errors.join(' '),
+            level
         };
     };
 
     window.changePassword = async function() {
         try {
-            // First validate the form
             if (!window.validatePasswordForm()) {
                 return;
             }
@@ -915,41 +868,34 @@
             const currentPassword = document.getElementById('currentPassword').value;
             const newPassword = document.getElementById('newPassword').value;
 
-            // Validate current password by reauthenticating
             const credential = EmailAuthProvider.credential(currentUser.email, currentPassword);
             await reauthenticateWithCredential(currentUser, credential);
-
-            // Update password
             await updatePassword(currentUser, newPassword);
 
-            showAlert('✅ Password changed successfully!', 'success');
+            showAlert('Password changed successfully!', 'success');
             resetPasswordForm();
         } catch (error) {
             console.error('Error changing password:', error);
-            if (error.code === 'auth/wrong-password') {
-                showAlert('❌ Current password is incorrect. Please try again.', 'danger');
-            } else if (error.code === 'auth/too-many-requests') {
-                showAlert('❌ Too many failed attempts. Please try again later.', 'danger');
-            } else if (error.code === 'auth/weak-password') {
-                showAlert('❌ Password is too weak. Please use a stronger password.', 'danger');
+            if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+                showAlert('Current password is incorrect. Please try again.', 'danger');
             } else if (error.code === 'auth/requires-recent-login') {
-                showAlert('❌ Please log out and log in again for security reasons, then try changing your password.', 'danger');
+                showAlert('Please log out and log in again for security reasons, then try changing your password.', 'danger');
             } else {
-                showAlert('❌ Error changing password: ' + error.message, 'danger');
+                showAlert('Error changing password: ' + getErrorMessage(error), 'danger');
             }
         }
     };
 
     window.resetForm = async function() {
         await loadUserProfile();
-        showAlert('Form reset.', 'danger');
+        showAlert('Form reset to saved profile values.', 'warning');
     };
 
     window.resetPasswordForm = function() {
         document.getElementById('passwordForm').reset();
-        document.getElementById('passwordFeedback').innerHTML = '';
+        document.getElementById('passwordFeedback').textContent = '';
         document.getElementById('passwordFeedback').classList.remove('show', 'strong', 'medium', 'weak');
-        document.getElementById('confirmFeedback').innerHTML = '';
+        document.getElementById('confirmFeedback').textContent = '';
         document.getElementById('confirmFeedback').classList.remove('show');
         document.getElementById('passwordStrengthBar').classList.remove('show', 'strong', 'medium');
     };
@@ -960,7 +906,7 @@
         const strengthBar = document.getElementById('passwordStrengthBar');
 
         if (newPassword.length === 0) {
-            feedbackDiv.innerHTML = '';
+            feedbackDiv.textContent = '';
             feedbackDiv.classList.remove('show', 'strong', 'medium', 'weak');
             strengthBar.classList.remove('show', 'strong', 'medium');
             return;
@@ -972,19 +918,19 @@
         strengthBar.classList.add('show');
 
         if (strength.isStrong) {
-            feedbackDiv.innerHTML = '✅ Strong password';
+            feedbackDiv.textContent = 'Strong password';
             feedbackDiv.classList.remove('weak', 'medium');
             feedbackDiv.classList.add('strong');
             strengthBar.classList.remove('weak', 'medium');
             strengthBar.classList.add('strong');
         } else if (strength.level >= 2) {
-            feedbackDiv.innerHTML = '⚠️ Medium password. ' + strength.message;
+            feedbackDiv.textContent = 'Medium password. ' + strength.message;
             feedbackDiv.classList.remove('weak', 'strong');
             feedbackDiv.classList.add('medium');
             strengthBar.classList.remove('weak', 'strong');
             strengthBar.classList.add('medium');
         } else {
-            feedbackDiv.innerHTML = '❌ Weak password. ' + strength.message;
+            feedbackDiv.textContent = 'Weak password. ' + strength.message;
             feedbackDiv.classList.remove('medium', 'strong');
             feedbackDiv.classList.add('weak');
         }
@@ -996,7 +942,7 @@
         const feedbackDiv = document.getElementById('confirmFeedback');
 
         if (confirmPassword.length === 0) {
-            feedbackDiv.innerHTML = '';
+            feedbackDiv.textContent = '';
             feedbackDiv.classList.remove('show');
             return;
         }
@@ -1004,11 +950,11 @@
         feedbackDiv.classList.add('show');
 
         if (newPassword === confirmPassword) {
-            feedbackDiv.innerHTML = '✅ Passwords match';
+            feedbackDiv.textContent = 'Passwords match';
             feedbackDiv.classList.remove('weak');
             feedbackDiv.classList.add('strong');
         } else {
-            feedbackDiv.innerHTML = '❌ Passwords do not match';
+            feedbackDiv.textContent = 'Passwords do not match';
             feedbackDiv.classList.remove('strong');
             feedbackDiv.classList.add('weak');
         }
@@ -1019,11 +965,15 @@
         const alertClass = type === 'success'
             ? 'alert-success-custom'
             : (type === 'warning' ? 'alert-warning-custom' : 'alert-danger-custom');
-        const alertHTML = `<div class="alert-custom ${alertClass}" role="alert">${message}</div>`;
-        alertContainer.innerHTML = alertHTML;
+        alertContainer.replaceChildren();
+        const alertEl = document.createElement('div');
+        alertEl.className = `alert-custom ${alertClass}`;
+        alertEl.setAttribute('role', 'alert');
+        alertEl.textContent = String(message || '');
+        alertContainer.appendChild(alertEl);
         
         setTimeout(() => {
-            alertContainer.innerHTML = '';
+            alertContainer.replaceChildren();
         }, 5000);
     }
 </script>

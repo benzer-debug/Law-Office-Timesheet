@@ -619,7 +619,6 @@
             <div class="button-footer">
               <button id="backButton" class="btn-footer"><i class="fas fa-arrow-left me-1"></i>Back to Timesheet</button>
               <button id="logoutButton" class="btn-footer"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
-              <button id="clearRecordsButton" class="btn-footer"><i class="fas fa-trash-alt me-1"></i>Clear Records</button>
             </div>
           </div>
         </div>
@@ -629,20 +628,21 @@
 
   <div id="toastContainer" class="toast-container-custom" aria-live="polite" aria-atomic="true"></div>
 
+  <script src="sessionTimeout.js"></script>
   <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
-import { getFirestore, collection, query, where, getDocs, addDoc, updateDoc, doc, deleteDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+import { getFirestore, collection, query, where, getDocs, addDoc, updateDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+import firebaseConfig from "./firebaseConfig.js";
+import {
+  getPhilippineDateString,
+  getPhilippineTimeString,
+  getPhilippineDisplayDate,
+  normalizeTimeToHourMinute,
+  parseTimeToMinutes,
+  computeWorkedHours
+} from "./payrollEngine.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyAmBi8tP4r4zpr3_6y-4Ncek0yk1oLokOs",
-  authDomain: "law-office-apps.firebaseapp.com",
-  projectId: "law-office-apps",
-  storageBucket: "law-office-apps.firebasestorage.app",
-  messagingSenderId: "2997240910",
-  appId: "1:2997240910:web:d32c1c04f947fe34436f1f",
-  measurementId: "G-R3P17HDL3G"
-};
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -653,26 +653,37 @@ const mainContent = document.querySelector('.main-container');
 if (mainContent) mainContent.style.display = 'none';
 const loadingDiv = document.createElement('div');
 loadingDiv.id = 'auth-loading';
-loadingDiv.style = 'text-align:center;padding:3rem;color:#d4af37;font-size:1.2rem;';
+loadingDiv.style = 'text-align:center;padding:3rem;color:#e6c667;font-size:1.2rem;';
 loadingDiv.innerHTML = '<div class="spinner-border text-warning" role="status"></div><br>Checking authentication...';
 document.body.appendChild(loadingDiv);
+
+let sessionManager = null;
 
 onAuthStateChanged(auth, (user) => {
   if (user) {
     if (mainContent) mainContent.style.display = '';
     const loading = document.getElementById('auth-loading');
     if (loading) loading.remove();
+    if (typeof window.SessionTimeoutManager === 'function') {
+      if (sessionManager) sessionManager.destroy();
+      sessionManager = new window.SessionTimeoutManager(15);
+      sessionManager.init(async () => {
+        await signOut(auth);
+        window.location.href = 'index.html';
+      });
+    }
     loadTodayLogs();
   } else {
+    if (sessionManager) {
+      sessionManager.destroy();
+      sessionManager = null;
+    }
     window.location.href = 'index.html';
   }
 });
 
 function getPHDate() {
-  const now = new Date();
-  const utcTime = now.getTime() + now.getTimezoneOffset() * 60000;
-  const phTime = new Date(utcTime + 8 * 60 * 60 * 1000);
-  return phTime.toISOString().split('T')[0];
+  return getPhilippineDateString(new Date());
 }
 
 function escapeHtml(value) {
@@ -715,26 +726,8 @@ function showToast(message, type = 'info', duration = 2600) {
   }, duration);
 }
 
-function parseTimeToMinutes(timeValue) {
-  if (typeof timeValue !== 'string' || !/^([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$/.test(timeValue)) {
-    return null;
-  }
-
-  const [hours, minutes] = timeValue.split(':').map(Number);
-  return hours * 60 + minutes;
-}
-
 function formatToHourMinute(timeValue) {
-  if (typeof timeValue !== 'string') {
-    return '';
-  }
-
-  const match = timeValue.match(/^([01]\d|2[0-3]):([0-5]\d)/);
-  if (!match) {
-    return timeValue;
-  }
-
-  return `${match[1]}:${match[2]}`;
+  return normalizeTimeToHourMinute(timeValue) || String(timeValue || '');
 }
 
 function setButtonBusy(button, isBusy, busyLabel = 'Processing...') {
@@ -767,17 +760,8 @@ function flashLatestRecord() {
 
 function updateClock() {
   const now = new Date();
-  const utcTime = now.getTime() + now.getTimezoneOffset() * 60000;
-  const phTime = new Date(utcTime + 8 * 60 * 60 * 1000);
-  
-  const timeStr = phTime.toLocaleTimeString('en-US', {
-    hour: '2-digit', minute: '2-digit', hour12: false
-  });
-  const dateStr = phTime.toLocaleDateString('en-US', {
-    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-  });
-  document.getElementById('currentTime').textContent = timeStr;
-  document.getElementById('currentDate').textContent = dateStr;
+  document.getElementById('currentTime').textContent = getPhilippineTimeString(now);
+  document.getElementById('currentDate').textContent = getPhilippineDisplayDate(now);
 }
 
 updateClock();
@@ -866,17 +850,15 @@ async function saveMonthlyRecord() {
       const data = docSnap.data();
       if (typeof data.date !== 'string' || !data.timeIn || !data.timeOut) return;
 
-      const inMinutes = parseTimeToMinutes(data.timeIn);
-      const outMinutes = parseTimeToMinutes(data.timeOut);
-      if (inMinutes === null || outMinutes === null || outMinutes <= inMinutes) {
+      const hoursResult = computeWorkedHours(data.timeIn, data.timeOut);
+      if (hoursResult.netHours <= 0) {
         return;
       }
 
       const year = Number(data.date.slice(0, 4));
       const month = data.date.slice(5, 7);
       const monthKey = `${year}-${month}`;
-      const durationHours = (outMinutes - inMinutes) / 60;
-      const netHours = Math.max(0, durationHours > 5 ? durationHours - 1 : durationHours);
+      const netHours = hoursResult.netHours;
 
       if (!monthlyBuckets.has(monthKey)) {
         monthlyBuckets.set(monthKey, {
@@ -901,7 +883,6 @@ async function saveMonthlyRecord() {
         year: bucket.year,
         monthKey,
         totalHours: parseFloat(bucket.totalHours.toFixed(2)),
-        totalSalary: 0,
         daysWorked: bucket.daysWorked,
         updatedAt: new Date(),
         lastAutoSave: new Date()
@@ -914,131 +895,20 @@ async function saveMonthlyRecord() {
   }
 }
 
-function getDateRangeWeekdays(startDate, endDate) {
-  const dates = [];
-  const cursor = new Date(`${startDate}T00:00:00Z`);
-  const lastDate = new Date(`${endDate}T00:00:00Z`);
-
-  while (cursor <= lastDate) {
-    const weekday = cursor.getUTCDay();
-    if (weekday >= 1 && weekday <= 5) {
-      dates.push(cursor.toISOString().split('T')[0]);
-    }
-    cursor.setUTCDate(cursor.getUTCDate() + 1);
-  }
-
-  return dates;
-}
-
-async function backfillWeekdayLogs(options = {}) {
-  const user = auth.currentUser;
-  if (!user) {
-    showToast('User not authenticated', 'error');
-    return { created: 0, skipped: 0, totalWeekdays: 0 };
-  }
-
-  const currentYear = String(new Date().getFullYear());
-  const startDate = options.startDate || `${currentYear}-01-01`;
-  const endDate = options.endDate || `${currentYear}-03-15`;
-  const timeIn = options.timeIn || '08:00';
-  const timeOut = options.timeOut || '17:00';
-  const note = sanitizeNote(options.note || '');
-
-  if (parseTimeToMinutes(timeIn) === null || parseTimeToMinutes(timeOut) === null) {
-    throw new Error('Invalid time format. Use HH:MM (24-hour), e.g. 08:00 and 17:00.');
-  }
-
-  const logsRef = collection(db, 'daily_logs');
-  let snapshot;
-
-  try {
-    const rangeQuery = query(
-      logsRef,
-      where('uid', '==', user.uid),
-      where('date', '>=', startDate),
-      where('date', '<=', endDate)
-    );
-    snapshot = await getDocs(rangeQuery);
-  } catch (queryError) {
-    const fallbackQuery = query(logsRef, where('uid', '==', user.uid));
-    snapshot = await getDocs(fallbackQuery);
-  }
-
-  const existingDates = new Set();
-  snapshot.forEach((docSnap) => {
-    const data = docSnap.data();
-    if (data.uid === user.uid && data.date >= startDate && data.date <= endDate) {
-      existingDates.add(data.date);
-    }
-  });
-
-  const targetDates = getDateRangeWeekdays(startDate, endDate);
-  let created = 0;
-  let skipped = 0;
-
-  for (const dateStr of targetDates) {
-    if (existingDates.has(dateStr)) {
-      skipped++;
-      continue;
-    }
-
-    await addDoc(logsRef, {
-      uid: user.uid,
-      userId: user.uid,
-      date: dateStr,
-      timeIn,
-      timeOut,
-      note,
-      createdAt: new Date(),
-      updatedAt: new Date()
-    });
-    created++;
-  }
-
-  await loadTodayLogs();
-  showToast(`Backfill complete: ${created} created, ${skipped} skipped.`, 'success', 4200);
-  return { created, skipped, totalWeekdays: targetDates.length };
-}
-
-window.backfillWeekdayLogs = backfillWeekdayLogs;
-
 document.getElementById('backButton').addEventListener('click', () => {
   window.location.href = 'index.html';
 });
 
 document.getElementById('logoutButton').addEventListener('click', async () => {
   try {
+    if (sessionManager) {
+      sessionManager.destroy();
+      sessionManager = null;
+    }
     await signOut(auth);
     window.location.href = 'index.html';
   } catch (e) {
     showToast('Error logging out: ' + e.message, 'error', 3200);
-  }
-});
-
-document.getElementById('clearRecordsButton').addEventListener('click', async () => {
-  if (!confirm('Are you sure you want to delete ALL daily logs? This cannot be undone.')) {
-    return;
-  }
-  try {
-    const user = auth.currentUser;
-    if (!user) {
-      showToast('User not authenticated', 'error');
-      return;
-    }
-    const logsRef = collection(db, 'daily_logs');
-    const q = query(logsRef, where('uid', '==', user.uid));
-    const snap = await getDocs(q);
-    
-    let deletedCount = 0;
-    for (const docSnap of snap.docs) {
-      await deleteDoc(doc(db, 'daily_logs', docSnap.id));
-      deletedCount++;
-    }
-    
-    showToast(`Deleted ${deletedCount} record(s)`, 'success');
-    await loadTodayLogs();
-  } catch (e) {
-    showToast('Error deleting records: ' + e.message, 'error', 3200);
   }
 });
 
@@ -1054,14 +924,8 @@ document.getElementById('timeInButton').addEventListener('click', async () => {
       return;
     }
     const now = new Date();
-    const utcTime = now.getTime() + now.getTimezoneOffset() * 60000;
-    const phTime = new Date(utcTime + 8 * 60 * 60 * 1000);
-    const timeStr = phTime.toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false
-    });
-    const dateStr = getPHDate();
+    const timeStr = getPhilippineTimeString(now);
+    const dateStr = getPhilippineDateString(now);
     const note = sanitizeNote(document.getElementById('note').value);
 
     if (parseTimeToMinutes(timeStr) === null) {
@@ -1101,14 +965,8 @@ document.getElementById('timeOutButton').addEventListener('click', async () => {
       return;
     }
     const now = new Date();
-    const utcTime = now.getTime() + now.getTimezoneOffset() * 60000;
-    const phTime = new Date(utcTime + 8 * 60 * 60 * 1000);
-    const timeStr = phTime.toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false
-    });
-    const dateStr = getPHDate();
+    const timeStr = getPhilippineTimeString(now);
+    const dateStr = getPhilippineDateString(now);
     const logsRef = collection(db, 'daily_logs');
     const q = query(logsRef, where('uid', '==', user.uid), where('date', '==', dateStr));
     const snap = await getDocs(q);

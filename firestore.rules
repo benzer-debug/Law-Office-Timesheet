@@ -2,42 +2,57 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Helper functions for role-based access
+    // Helper functions for role-based access (Custom Claims fast-path + /users/{uid} source of truth)
     function isAuthenticated() {
       return request.auth != null && request.auth.uid != null;
     }
 
+    function userDocExists(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function userRoleOf(uid) {
+      return userDocExists(uid)
+        ? get(/databases/$(database)/documents/users/$(uid)).data.get('role', 'employee')
+        : 'employee';
+    }
+
     function isAdmin() {
       return isAuthenticated() &&
-             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+             (request.auth.token.get('role', '') == 'admin' || userRoleOf(request.auth.uid) == 'admin');
     }
-    
+
     function isManager() {
       return isAuthenticated() &&
-             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'manager';
+             (request.auth.token.get('role', '') == 'manager' || userRoleOf(request.auth.uid) == 'manager');
     }
-    
+
     function isEmployee() {
       return isAuthenticated();
     }
-    
+
     function isOwner(userId) {
-      return request.auth.uid == userId;
+      return isAuthenticated() && request.auth.uid == userId;
     }
-    
+
+    function isTeamMember(userId) {
+      let currentTeam = request.auth.token.get('teamId', null) != null
+        ? request.auth.token.get('teamId', null)
+        : (userDocExists(request.auth.uid)
+            ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('teamId', null)
+            : null);
+      return currentTeam != null &&
+             userDocExists(userId) &&
+             get(/databases/$(database)/documents/users/$(userId)).data.get('teamId', null) == currentTeam;
+    }
+
     function canManageUser(userId) {
       return isOwner(userId) || isAdmin() || (isManager() && isTeamMember(userId));
-    }
-    
-    function isTeamMember(userId) {
-      let userDoc = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
-      return userDoc.teamId != null && 
-             get(/databases/$(database)/documents/users/$(userId)).data.teamId == userDoc.teamId;
     }
 
     function isOwnerFromField(data) {
       return isAuthenticated() &&
-             (data.userId == request.auth.uid || data.uid == request.auth.uid);
+             (data.get('userId', '') == request.auth.uid || data.get('uid', '') == request.auth.uid);
     }
 
     function validDate(value) {
@@ -48,27 +63,27 @@ service cloud.firestore {
       return value is string && value.matches('^([01]\\d|2[0-3]):([0-5]\\d)(:[0-5]\\d)?$');
     }
 
-    function validDailyLogPayload(data) {
+    function validDailyLogPayload(data, targetUid) {
       return data.keys().hasAll(['uid', 'date', 'timeIn']) &&
              data.uid is string &&
-             data.uid == request.auth.uid &&
+             data.uid == targetUid &&
              validDate(data.date) &&
              validTime(data.timeIn) &&
              (!('timeOut' in data) || data.timeOut == null || validTime(data.timeOut)) &&
              (!('note' in data) || (data.note is string && data.note.size() <= 250)) &&
-             (!('userId' in data) || data.userId == request.auth.uid);
+             (!('userId' in data) || data.userId == targetUid);
     }
 
-    function validMonthlyRecordPayload(data) {
+    function validMonthlyRecordPayload(data, targetUid) {
       return data.keys().hasAll(['uid', 'month', 'year', 'monthKey', 'totalHours', 'daysWorked']) &&
              data.uid is string &&
-             data.uid == request.auth.uid &&
+             data.uid == targetUid &&
              data.month is string && data.month.matches('^(0[1-9]|1[0-2])$') &&
              data.year is int && data.year >= 2000 && data.year <= 2100 &&
              data.monthKey is string && data.monthKey.matches('^\\d{4}-(0[1-9]|1[0-2])$') &&
              data.totalHours is number && data.totalHours >= 0 &&
              data.daysWorked is int && data.daysWorked >= 0 && data.daysWorked <= 31 &&
-             (!('userId' in data) || data.userId == request.auth.uid);
+             (!('userId' in data) || data.userId == targetUid);
     }
 
     function validTimesheetPayload(data, userId) {
@@ -263,23 +278,42 @@ service cloud.firestore {
               exists(sheetPath) &&
               !existsAfter(sheetPath) &&
               data.previousRecord == get(sheetPath).data &&
-              data.revision == get(sheetPath).data.get('revisionNumber', 0) + 1);
+              data.revision == get(sheetPath).data.get('revisionNumber', 0) + 1 &&
+              ((isOwner(data.employeeUid) && get(sheetPath).data.get('approvalStatus', 'draft') == 'draft') ||
+               (isAdmin() && get(sheetPath).data.get('approvalStatus', 'draft') in ['draft', 'rejected'])));
     }
 
     function timesheetCanBeDeletedWithAudit(userId, sheetId, oldData) {
       let revision = oldData.get('revisionNumber', 0) + 1;
-      return hasTimesheetAuditAfter(userId, sheetId, revision, 'deleted') &&
+      let status = oldData.get('approvalStatus', 'draft');
+      let actorCanDeleteStatus = (isOwner(userId) && status == 'draft') ||
+                                 (isAdmin() && status in ['draft', 'rejected']);
+      return actorCanDeleteStatus &&
+             hasTimesheetAuditAfter(userId, sheetId, revision, 'deleted') &&
              getAfter(timesheetAuditPath(sheetId, revision)).data.previousRecord == oldData;
     }
 
+    // Blocks explicit privileged role titles ("Manager", "Admin") while allowing titles like "Administrative Assistant"
     function hasPrivilegedTitle(data) {
       return ('position' in data) &&
              data.position is string &&
-             data.position.matches('.*([Mm]anager|[Aa]dmin).*');
+             data.position.matches('.*(^|\\s)([Mm]anager|[Aa]dmin)(\\s|$).*');
+    }
+
+    // Explicit allowlist of profile fields non-admin users may update (blocks role, teamId, dailyRate, otMultiplier, etc.)
+    function nonAdminUserProfileUpdateAllowed(oldData, newData) {
+      return newData.diff(oldData).affectedKeys().hasOnly([
+               'firstName', 'middleName', 'lastName', 'phoneNumber',
+               'department', 'position', 'updatedAt'
+             ]) &&
+             !hasPrivilegedTitle(newData);
     }
 
     function nonAdminEmployeeUpdateAllowed(oldData, newData) {
-      return !newData.diff(oldData).affectedKeys().hasAny(['role', 'teamId']) &&
+      return newData.diff(oldData).affectedKeys().hasOnly([
+               'firstName', 'middleName', 'lastName', 'fullName', 'phoneNumber',
+               'department', 'position', 'hasTimesheets', 'updatedAt'
+             ]) &&
              (!newData.diff(oldData).affectedKeys().hasAny(['hasTimesheets']) ||
                (('hasTimesheets' in newData) &&
                 newData.hasTimesheets is bool &&
@@ -290,7 +324,7 @@ service cloud.firestore {
 
     function hasTimesheetsFlag(userId) {
       return exists(/databases/$(database)/documents/employees/$(userId)) &&
-             get(/databases/$(database)/documents/employees/$(userId)).data.hasTimesheets == true;
+             get(/databases/$(database)/documents/employees/$(userId)).data.get('hasTimesheets', false) == true;
     }
 
     function managerRoleAssignmentAllowed(oldData, newData, userId) {
@@ -302,23 +336,23 @@ service cloud.firestore {
       );
     }
 
-    // Users collection - roles defined here
+    // Users collection — canonical RBAC source (admin-provisioned onboarding)
     match /users/{userId} {
-      allow read: if isOwner(userId) || isAdmin() || isManager();
+      allow read: if isOwner(userId) || isAdmin() || (isManager() && isTeamMember(userId));
       allow create: if isAdmin();
-      allow update: if isOwner(userId) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'teamId']);
+      allow update: if isOwner(userId) && nonAdminUserProfileUpdateAllowed(resource.data, request.resource.data);
       allow update: if isAdmin() && managerRoleAssignmentAllowed(resource.data, request.resource.data, userId);
       allow delete: if isAdmin();
     }
 
-    // Employees collection
+    // Employees collection (admin-provisioned onboarding)
     match /employees/{userId} {
       allow read: if canManageUser(userId);
       allow create: if isAdmin();
       allow update: if isAdmin() && managerRoleAssignmentAllowed(resource.data, request.resource.data, userId);
       allow update: if canManageUser(userId) && nonAdminEmployeeUpdateAllowed(resource.data, request.resource.data);
       allow delete: if isAdmin();
-      
+
       // Timesheets subcollection
       match /timesheets/{sheetId} {
         allow read: if canManageUser(userId);
@@ -334,49 +368,50 @@ service cloud.firestore {
         allow delete: if (isAdmin() || isOwner(userId)) &&
                          timesheetCanBeDeletedWithAudit(userId, sheetId, resource.data);
       }
-      
-      // Time-ins subcollection
+
+      // Legacy time-ins subcollection (read-only archive; active app uses daily_logs)
       match /timeins/{timeInId} {
         allow read: if canManageUser(userId);
-        allow create: if canManageUser(userId);
-        allow update: if canManageUser(userId);
-        allow delete: if isAdmin();
+        allow write: if false;
       }
     }
 
-    // Usernames collection - for username availability checks
+    // Usernames collection — login lookup (admin-managed writes only)
     match /usernames/{username} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if isAdmin();
       allow write: if isAdmin();
     }
 
-    // Timesheets collection (root level)
+    // Legacy root timesheets collection (locked read-only archive for admin)
     match /timesheets/{timesheetId} {
-      allow read, write: if isAdmin() || 
-                          (isEmployee() && resource.data.userId == request.auth.uid);
-      allow create: if isEmployee() && request.resource.data.userId == request.auth.uid;
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
-    // Daily logs collection
+    // Daily logs collection — manager reads scoped to team; employees cannot delete history
     match /daily_logs/{logId} {
-      allow read: if isAdmin() || isManager() ||
-                      (isEmployee() && isOwnerFromField(resource.data));
-      allow create: if isEmployee() && validDailyLogPayload(request.resource.data);
-      allow update: if (isAdmin() || isOwnerFromField(resource.data)) &&
-                       validDailyLogPayload(request.resource.data);
-      allow delete: if isAdmin() || isOwnerFromField(resource.data);
+      allow read: if isAdmin() ||
+                      isOwnerFromField(resource.data) ||
+                      (isManager() && isTeamMember(resource.data.uid));
+      allow create: if isEmployee() && validDailyLogPayload(request.resource.data, request.auth.uid);
+      allow update: if (isOwnerFromField(resource.data) && validDailyLogPayload(request.resource.data, request.auth.uid)) ||
+                       (isAdmin() && validDailyLogPayload(request.resource.data, resource.data.uid));
+      allow delete: if isAdmin();
     }
 
-    // Monthly records collection
+    // Monthly records collection — manager reads scoped to team; admin can update target employee record
     match /monthly_records/{recordId} {
-      allow read: if isAdmin() || isManager() ||
-                      (isEmployee() && isOwnerFromField(resource.data));
-      allow create: if isEmployee() && validMonthlyRecordPayload(request.resource.data);
-      allow update: if (isAdmin() || isOwnerFromField(resource.data)) &&
-                       validMonthlyRecordPayload(request.resource.data);
-      allow delete: if isAdmin() || isOwnerFromField(resource.data);
+      allow read: if isAdmin() ||
+                      isOwnerFromField(resource.data) ||
+                      (isManager() && isTeamMember(resource.data.uid));
+      allow create: if isEmployee() && validMonthlyRecordPayload(request.resource.data, request.auth.uid);
+      allow update: if (isOwnerFromField(resource.data) && validMonthlyRecordPayload(request.resource.data, request.auth.uid)) ||
+                       (isAdmin() && validMonthlyRecordPayload(request.resource.data, resource.data.uid));
+      allow delete: if isAdmin();
     }
 
+    // Immutable timesheet audit ledger
     match /timesheet_audit/{eventId} {
       allow read: if canManageUser(resource.data.employeeUid);
       allow create: if isAuthenticated() &&

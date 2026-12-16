@@ -1267,62 +1267,22 @@
                 <h3 class="text-center mb-4">Employee Login</h3>
                 <div id="loginForm">
                     <div class="mb-3">
-                        <label for="loginUsername" class="form-label">Username</label>
-                        <input type="text" class="form-control" id="loginUsername" required>
+                        <label for="loginUsername" class="form-label">Username or Email</label>
+                        <input type="text" class="form-control" id="loginUsername" autocomplete="username" placeholder="username or email@domain.com" required>
                     </div>
                     <div class="mb-3">
                         <label for="loginPassword" class="form-label">Password</label>
                         <div class="password-input-wrapper">
-                            <input type="password" class="form-control" id="loginPassword" required>
-                            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('loginPassword')" title="Show/Hide Password">
+                            <input type="password" class="form-control" id="loginPassword" autocomplete="current-password" required>
+                            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('loginPassword', this)" title="Show/Hide Password">
                                 <i class="fas fa-eye"></i>
                             </button>
                         </div>
                     </div>
                     <button class="btn btn-primary w-100" onclick="login()">Login</button>
-                    <p class="text-center mt-3">
-                        Don't have an account? <a href="#" onclick="showSignup()">Sign Up</a>
-                    </p>
-                </div>
-                <div id="signupForm" style="display: none;">
-                    <div class="row">
-                        <div class="col-md-4 mb-3">
-                            <label for="firstName" class="form-label">First Name</label>
-                            <input type="text" class="form-control" id="firstName" required>
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label for="middleName" class="form-label">Middle Name</label>
-                            <input type="text" class="form-control" id="middleName">
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label for="lastName" class="form-label">Last Name</label>
-                            <input type="text" class="form-control" id="lastName" required>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label for="phoneNumber" class="form-label">Phone Number</label>
-                        <input type="tel" class="form-control" id="phoneNumber" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="signupEmail" class="form-label">Email</label>
-                        <input type="email" class="form-control" id="signupEmail" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="username" class="form-label">Username</label>
-                        <input type="text" class="form-control" id="username" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="signupPassword" class="form-label">Password</label>
-                        <div class="password-input-wrapper">
-                            <input type="password" class="form-control" id="signupPassword" required>
-                            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('signupPassword')" title="Show/Hide Password">
-                                <i class="fas fa-eye"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <button class="btn btn-success w-100" onclick="signup()">Sign Up</button>
-                    <p class="text-center mt-3">
-                        Already have an account? <a href="#" onclick="showLogin()">Login</a>
+                    <p class="text-center mt-3 mb-0 small text-muted">
+                        <i class="fas fa-shield-halved me-1" style="color: var(--glass-gold);"></i>
+                        Internal Staff Portal · New accounts are provisioned by your Firm Administrator.
                     </p>
                 </div>
                 <div id="authMessage" class="mt-3 text-center text-danger"></div>
@@ -1414,7 +1374,10 @@
                 <button class="pdf-button" onclick="loadTeamMembers()">
                     <i class="fas fa-sync-alt"></i> Refresh Team Members
                 </button>
-                <input type="text" id="teamSearchInput" class="form-control manager-search" placeholder="Search by name or email..." oninput="loadTeamMembers()">
+                <button id="openCreateAccountBtn" class="btn btn-success fw-bold" onclick="openCreateAccountModal()" style="display: none;">
+                    <i class="fas fa-user-plus me-1"></i> Create Employee Account
+                </button>
+                <input type="text" id="teamSearchInput" class="form-control manager-search" placeholder="Search by name or email..." oninput="filterTeamMembers()">
             </div>
 
             <div class="manager-kpis">
@@ -1529,7 +1492,7 @@
             <h6 class="fw-bold mb-1">Break Time Calculation Rule:</h6>
             <p class="mb-0" style="font-size: 0.9rem;">
                 <i class="fas fa-info-circle me-2"></i>
-                If <strong>Total Hours &gt; 5 hours</strong>, <strong>Break Time = 1 hour</strong> automatically deducted from rendered hours. Otherwise, Break Time = 0 hours.
+                Unified <strong>12:00–13:00 proportional lunch overlap</strong>: any shift time overlapping the 12:00 PM–1:00 PM meal window is deducted proportionally (up to 1.00 hr), consistently across Daily Logs, Monthly Records, and Timesheets.
             </p>
         </div>
 
@@ -1627,7 +1590,7 @@
                         </div>
                     </div>
                     <div class="glass-rules-alert">
-                        <strong>Status Rules:</strong> Regular Holiday = 100% if not worked and attendance-qualified, 200% if worked (first 8 hrs). Special Holiday = unpaid if not worked, 130% if worked (first 8 hrs). If the employee did not report on the previous workday, Regular and Special Holiday premium benefits are not paid. Sick/Vacation Leave = 100% paid. Emergency Leave = unpaid. Weekend work = 130% (first 8 hrs).
+                        <strong>Status Rules:</strong> Mon–Sat = Regular Workday (100%). Sunday = Designated Rest Day (130% first 8 hrs, 169% OT). If present on the previous workday: Regular Holiday = 200% if worked (260% OT) or 100% if not worked (clear Time In/Out); Special Holiday = 130% if worked (169% OT) or unpaid if not worked (clear Time In/Out). If absent on the previous workday: normal pay only (100% if worked, unpaid if not worked — no holiday premium benefits). Sick/Vacation Leave = 100% paid. Emergency Leave = unpaid.
                     </div>
                     <div class="payroll-adjustments-card">
                         <div class="payroll-adjustments-title">Payroll Adjustments</div>
@@ -1669,7 +1632,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.5.28/dist/jspdf.plugin.autotable.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
 
 <script>
@@ -1744,7 +1706,7 @@
         icon.className = `fas ${icons[type]} notification-icon`;
 
         title.textContent = options.title || 'Notification';
-        body.innerHTML = options.message || 'No message provided.';
+        body.textContent = options.message || 'No message provided.';
 
         if (options.showAction) {
             actionBtn.style.display = 'block';
@@ -1910,33 +1872,116 @@
         closeNotification();
     }
 
-    function togglePasswordVisibility(fieldId) {
+    function togglePasswordVisibility(fieldId, triggerEl) {
         const field = document.getElementById(fieldId);
-        const button = event.target.closest('.password-toggle-btn');
-        const icon = button.querySelector('i');
+        const button = triggerEl ? triggerEl.closest('.password-toggle-btn') : null;
+        const icon = button ? button.querySelector('i') : null;
+        if (!field) return;
 
         if (field.type === 'password') {
             field.type = 'text';
-            icon.classList.remove('fa-eye');
-            icon.classList.add('fa-eye-slash');
+            if (icon) {
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            }
         } else {
             field.type = 'password';
-            icon.classList.remove('fa-eye-slash');
-            icon.classList.add('fa-eye');
+            if (icon) {
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
         }
     }
 
-    function showSignup() {
-        document.getElementById('loginForm').style.display = 'none';
-        document.getElementById('signupForm').style.display = 'block';
-        document.getElementById('authMessage').innerText = '';
-    }
+    window.openCreateAccountModal = function() {
+        const modal = document.getElementById('createAccountModal');
+        if (modal) modal.style.display = 'block';
+    };
 
-    function showLogin() {
-        document.getElementById('signupForm').style.display = 'none';
-        document.getElementById('loginForm').style.display = 'block';
-        document.getElementById('authMessage').innerText = '';
-    }
+    window.closeCreateAccountModal = function() {
+        const modal = document.getElementById('createAccountModal');
+        if (modal) modal.style.display = 'none';
+    };
+
+    window.submitCreateEmployeeAccount = async function() {
+        const firstName = document.getElementById('adminNewFirstName')?.value.trim() || '';
+        const middleName = document.getElementById('adminNewMiddleName')?.value.trim() || '';
+        const lastName = document.getElementById('adminNewLastName')?.value.trim() || '';
+        const phoneNumber = document.getElementById('adminNewPhone')?.value.trim() || '';
+        const email = document.getElementById('adminNewEmail')?.value.trim() || '';
+        const username = document.getElementById('adminNewUsername')?.value.trim() || '';
+        const password = document.getElementById('adminNewPassword')?.value || '';
+        const role = document.getElementById('adminNewRole')?.value || 'employee';
+        const dailyRate = Number(document.getElementById('adminNewDailyRate')?.value || 800);
+        const position = document.getElementById('adminNewPosition')?.value.trim() || '';
+        const department = document.getElementById('adminNewDepartment')?.value.trim() || '';
+        const teamId = document.getElementById('adminNewTeamId')?.value.trim() || null;
+
+        if (!firstName || !lastName || !phoneNumber || !email || !username || !password) {
+            showNotification({
+                type: 'warning',
+                title: 'Missing Fields',
+                message: 'Please fill in all required employee account fields.'
+            });
+            return;
+        }
+
+        if (password.length < 8 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+            showNotification({
+                type: 'warning',
+                title: 'Weak Password',
+                message: 'Temporary password must be at least 8 characters with uppercase, lowercase, and a number.'
+            });
+            return;
+        }
+
+        if (typeof window.callCreateEmployeeAccount !== 'function') {
+            showNotification({
+                type: 'error',
+                title: 'Cloud Function Unavailable',
+                message: 'Deploy the createEmployeeAccount Firebase Cloud Function to provision accounts from the console.'
+            });
+            return;
+        }
+
+        const btn = document.getElementById('submitCreateAccountBtn');
+        if (btn) btn.disabled = true;
+
+        try {
+            await window.callCreateEmployeeAccount({
+                firstName,
+                middleName,
+                lastName,
+                phoneNumber,
+                email,
+                username,
+                password,
+                role,
+                dailyRate,
+                position,
+                department,
+                teamId
+            });
+
+            document.getElementById('createAccountForm')?.reset();
+            closeCreateAccountModal();
+            showNotification({
+                type: 'success',
+                title: 'Account Provisioned',
+                message: `Employee account for ${[firstName, middleName, lastName].filter(Boolean).join(' ')} (@${username}) has been created.`
+            });
+            await loadTeamMembers();
+        } catch (error) {
+            console.error('Provision account error:', error);
+            showNotification({
+                type: 'error',
+                title: 'Provisioning Failed',
+                message: error.message || 'Could not create employee account. Ensure Cloud Functions are deployed.'
+            });
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    };
 
     // Profile Dropdown Toggle
     function toggleProfileDropdown() {
@@ -1977,25 +2022,22 @@
         }
 
         try {
-            console.log('Attempting login for username:', username);
-            // Query Firestore for the username to get email
-            const usernameDoc = await getDoc(doc(db, 'usernames', username));
-            console.log('Username doc exists:', usernameDoc.exists());
-            if (!usernameDoc.exists()) {
-                showNotification({
-                    type: 'error',
-                    title: 'Login Failed',
-                    message: 'The username you entered was not found. Please check your username and try again.'
-                });
-                return;
+            let email = username;
+            if (!username.includes('@')) {
+                const usernameDoc = await getDoc(doc(db, 'usernames', username));
+                if (!usernameDoc.exists()) {
+                    showNotification({
+                        type: 'error',
+                        title: 'Login Failed',
+                        message: 'Invalid username or password. Please verify your credentials and try again.'
+                    });
+                    return;
+                }
+                email = usernameDoc.data().email;
             }
 
-            const email = usernameDoc.data().email;
-            console.log('Found email:', email);
-
             // Now login with email and password
-            const userCredential = await signInWithEmailAndPassword(auth, email, password);
-            console.log('Login successful for user:', userCredential.user.uid);
+            await signInWithEmailAndPassword(auth, email, password);
             window.userLoggedInThisSession = true;
             showNotification({
                 type: 'success',
@@ -2023,12 +2065,12 @@
         } catch (error) {
             console.error('Login error:', error);
             let errorMessage = 'Login failed.';
-            if (error.code === 'auth/invalid-credential') {
+            if (
+                error.code === 'auth/invalid-credential' ||
+                error.code === 'auth/wrong-password' ||
+                error.code === 'auth/user-not-found'
+            ) {
                 errorMessage = 'Invalid username or password. Please verify your credentials and try again.';
-            } else if (error.code === 'auth/wrong-password') {
-                errorMessage = 'Incorrect password. Please try again or reset your password.';
-            } else if (error.code === 'auth/user-not-found') {
-                errorMessage = 'User not found. Please check your credentials.';
             } else if (error.code === 'auth/too-many-requests') {
                 errorMessage = 'Too many failed login attempts. Please try again later.';
             } else if (error.code === 'auth/network-request-failed') {
@@ -2038,161 +2080,9 @@
             } else {
                 errorMessage = `Error: ${error.message}`;
             }
-            console.error('Login error details:', error);
             showNotification({
                 type: 'error',
                 title: 'Login Error',
-                message: errorMessage
-            });
-        }
-    }
-
-    async function signup() {
-        const firstName = document.getElementById('firstName').value.trim();
-        const middleName = document.getElementById('middleName').value.trim();
-        const lastName = document.getElementById('lastName').value.trim();
-        const phoneNumber = document.getElementById('phoneNumber').value.trim();
-        const email = document.getElementById('signupEmail').value.trim();
-        const username = document.getElementById('username').value.trim();
-        const password = document.getElementById('signupPassword').value;
-
-        if (!firstName || !lastName || !phoneNumber || !email || !username || !password) {
-            showNotification({
-                type: 'warning',
-                title: 'Missing Information',
-                message: 'Please fill in all required fields to create your account.'
-            });
-            return;
-        }
-
-        // Basic email validation
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
-            showNotification({
-                type: 'warning',
-                title: 'Invalid Email',
-                message: 'Please enter a valid email address (e.g., name@example.com).'
-            });
-            return;
-        }
-
-        // Enhanced password strength check
-        if (password.length < 8) {
-            showNotification({
-                type: 'warning',
-                title: 'Weak Password',
-                message: 'Password must be at least 8 characters long.'
-            });
-            return;
-        }
-        if (!/[A-Z]/.test(password)) {
-            showNotification({
-                type: 'warning',
-                title: 'Weak Password',
-                message: 'Password must contain at least one uppercase letter (A-Z).'
-            });
-            return;
-        }
-        if (!/[a-z]/.test(password)) {
-            showNotification({
-                type: 'warning',
-                title: 'Weak Password',
-                message: 'Password must contain at least one lowercase letter (a-z).'
-            });
-            return;
-        }
-        if (!/[0-9]/.test(password)) {
-            showNotification({
-                type: 'warning',
-                title: 'Weak Password',
-                message: 'Password must contain at least one number (0-9).'
-            });
-            return;
-        }
-
-        try {
-            showNotification({
-                type: 'info',
-                title: 'Creating Account',
-                message: 'Please wait while we process your account creation...'
-            });
-            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-            console.log('User created:', userCredential.user.uid);
-            // Save employee data
-            await setDoc(doc(db, 'employees', userCredential.user.uid), {
-                firstName: firstName,
-                middleName: middleName,
-                lastName: lastName,
-                fullName: `${firstName} ${middleName} ${lastName}`.trim(),
-                phoneNumber: phoneNumber,
-                email: email,
-                username: username,
-                role: 'employee',  // Default role for new signups
-                hasTimesheets: false,
-                createdAt: new Date()
-            });
-            console.log('Employee data saved');
-            
-            // Save user profile data
-            await setDoc(doc(db, 'users', userCredential.user.uid), {
-                firstName: firstName,
-                middleName: middleName,
-                lastName: lastName,
-                phoneNumber: phoneNumber,
-                email: email,
-                username: username,
-                role: 'employee',  // Default role for new signups
-                createdAt: new Date()
-            });
-            console.log('User profile data saved');
-            
-            // Also save username to email mapping
-            await setDoc(doc(db, 'usernames', username), {
-                email: email,
-                uid: userCredential.user.uid
-            });
-            console.log('Username mapping saved');
-            window.userLoggedInThisSession = true;
-            showNotification({
-                type: 'success',
-                title: 'Account Created',
-                message: 'Your account has been successfully created. Redirecting to your timesheet...'
-            });
-            setTimeout(() => {
-                sessionStorage.removeItem(INACTIVITY_DRAFT_KEY);
-                document.getElementById('authContainer').style.display = 'none';
-            document.getElementById('mainApp').style.display = 'block';
-            // Clear any previous timesheet DOM data before showing new user's view
-            const sheet2 = document.getElementById('timesheetModal');
-            const tbody2 = document.getElementById('timesheetBody');
-            if (tbody2) tbody2.innerHTML = '';
-            if (sheet2) sheet2.style.display = 'none';
-            document.getElementById('grandTotalDisplay').innerText = '₱ 0.00';
-            document.getElementById('daysCount').innerText = '0/0';
-            document.getElementById('totalHoursDisplay').innerText = '0.00';
-            document.getElementById('otRateDisplay').innerText = '₱0.00';
-            loadEmployeeData(userCredential.user.uid);
-            }, 1200);
-        } catch (error) {
-            console.error('Signup error:', error);
-            let errorMessage = 'An error occurred during account creation. Please try again.';
-            if (error.code === 'auth/invalid-credential') {
-                errorMessage = 'The credentials provided are invalid. Please check your email and password and try again.';
-            } else if (error.code === 'auth/email-already-in-use') {
-                errorMessage = 'This email address is already registered. Please log in or use a different email.';
-            } else if (error.code === 'auth/invalid-email') {
-                errorMessage = 'The email address you entered is invalid. Please check and try again.';
-            } else if (error.code === 'auth/weak-password') {
-                errorMessage = 'The password you chose is too weak. Use at least 8 characters with uppercase, lowercase, and numbers.';
-            } else if (error.code === 'auth/operation-not-allowed') {
-                errorMessage = 'Account creation is currently disabled. Please contact support for assistance.';
-            } else if (error.code === 'auth/network-request-failed') {
-                errorMessage = 'Network error occurred. Please check your internet connection and try again.';
-            }
-            console.error('Signup error details:', error);
-            showNotification({
-                type: 'error',
-                title: 'Account Creation Failed',
                 message: errorMessage
             });
         }
@@ -2271,6 +2161,11 @@
                         rows[index].querySelector('.t-task').value = entry.task;
                         rows[index].querySelector('.t-status').value = entry.status;
                         rows[index].dataset.manualTimeEdited = 'true';
+                        if (typeof entry.overtimeApproved === 'boolean') {
+                            rows[index].dataset.overtimeApproved = entry.overtimeApproved ? 'true' : 'false';
+                            rows[index].dataset.overtimePrompted = 'true';
+                            rows[index].dataset.overtimeSignature = `${entry.timeIn || ''}-${entry.timeOut || ''}`;
+                        }
                     }
                 });
 
@@ -2411,12 +2306,14 @@
                 activityButton.addEventListener('click', () => window.openTimesheetAudit(record.uid, record.id));
                 actionCell.appendChild(activityButton);
 
-                const deleteButton = document.createElement('button');
-                deleteButton.type = 'button';
-                deleteButton.className = 'btn btn-sm btn-outline-danger ms-1';
-                deleteButton.innerHTML = '<i class="fas fa-trash"></i> Delete';
-                deleteButton.addEventListener('click', () => window.deleteSavedTimesheet(record));
-                actionCell.appendChild(deleteButton);
+                if (record.approvalStatus === 'draft') {
+                    const deleteButton = document.createElement('button');
+                    deleteButton.type = 'button';
+                    deleteButton.className = 'btn btn-sm btn-outline-danger ms-1';
+                    deleteButton.innerHTML = '<i class="fas fa-trash"></i> Delete';
+                    deleteButton.addEventListener('click', () => window.deleteSavedTimesheet(record));
+                    actionCell.appendChild(deleteButton);
+                }
             });
 
             const deletedRecords = [];
@@ -2632,6 +2529,7 @@
             timeOut: row.querySelector('.t-out').value,
             task: sanitizePlainText(row.querySelector('.t-task').value, 250),
             status: row.querySelector('.t-status').value,
+            overtimeApproved: row.dataset.overtimeApproved === 'true',
             amount: parseFloat(row.dataset.amount) || 0
         }));
         const adjustments = getPayrollAdjustments();
@@ -2863,80 +2761,139 @@
     }
 
     function computeWorkedHoursWithStandards(timeIn, timeOut) {
-        const STANDARD_TIME_IN = '08:00';
-        const LUNCH_BREAK_HOURS = 1;
-        const STANDARD_WORK_HOURS = 8;
-        const LUNCH_START = '12:00';
-        const LUNCH_END = '13:00';
+        if (window.payrollEngine && typeof window.payrollEngine.computeWorkedHours === 'function') {
+            return window.payrollEngine.computeWorkedHours(timeIn, timeOut);
+        }
 
         if (!timeIn || !timeOut) {
             return {
+                grossHours: 0,
+                breakHours: 0,
+                netHours: 0,
                 totalComputedHours: 0,
-                requiresOvertimeApproval: false,
+                regularHours: 0,
                 overtimeHours: 0,
+                requiresOvertimeApproval: false,
+                deductedLunchHours: 0,
                 adjustedTimeIn: '',
                 adjustedTimeOut: ''
             };
         }
 
-        const actualStart = moment(timeIn, 'HH:mm', true);
-        const actualEnd = moment(timeOut, 'HH:mm', true);
-        const standardStart = moment(STANDARD_TIME_IN, 'HH:mm', true);
-        const lunchStart = moment(LUNCH_START, 'HH:mm', true);
-        const lunchEnd = moment(LUNCH_END, 'HH:mm', true);
-
-        if (!actualStart.isValid() || !actualEnd.isValid() || !actualEnd.isAfter(actualStart)) {
+        const startMatch = String(timeIn).match(/^([01]\d|2[0-3]):([0-5]\d)/);
+        const endMatch = String(timeOut).match(/^([01]\d|2[0-3]):([0-5]\d)/);
+        if (!startMatch || !endMatch) {
             return {
+                grossHours: 0,
+                breakHours: 0,
+                netHours: 0,
                 totalComputedHours: 0,
-                requiresOvertimeApproval: false,
+                regularHours: 0,
                 overtimeHours: 0,
+                requiresOvertimeApproval: false,
+                deductedLunchHours: 0,
                 adjustedTimeIn: '',
                 adjustedTimeOut: ''
             };
         }
 
-        const adjustedStart = actualStart.isBefore(standardStart) ? standardStart : actualStart;
-        const grossHours = moment.duration(actualEnd.diff(adjustedStart)).asHours();
-        const shouldDeductLunch =
-            (adjustedStart.isBefore(lunchStart) || adjustedStart.isSame(lunchStart)) &&
-            (actualEnd.isAfter(lunchEnd) || actualEnd.isSame(lunchEnd));
-        const lunchDeductionHours = shouldDeductLunch ? LUNCH_BREAK_HOURS : 0;
-        const netHours = Math.max(0, grossHours - lunchDeductionHours);
-        const overtimeHours = Math.max(0, netHours - STANDARD_WORK_HOURS);
+        const startMin = Number(startMatch[1]) * 60 + Number(startMatch[2]);
+        const endMin = Number(endMatch[1]) * 60 + Number(endMatch[2]);
+        if (endMin <= startMin) {
+            return {
+                grossHours: 0,
+                breakHours: 0,
+                netHours: 0,
+                totalComputedHours: 0,
+                regularHours: 0,
+                overtimeHours: 0,
+                requiresOvertimeApproval: false,
+                deductedLunchHours: 0,
+                adjustedTimeIn: '',
+                adjustedTimeOut: ''
+            };
+        }
+
+        const lunchOverlapMin = Math.max(0, Math.min(endMin, 13 * 60) - Math.max(startMin, 12 * 60));
+        const grossHours = Math.round(((endMin - startMin) / 60) * 100) / 100;
+        const breakHours = Math.round((lunchOverlapMin / 60) * 100) / 100;
+        const netHours = Math.round((Math.max(0, endMin - startMin - lunchOverlapMin) / 60) * 100) / 100;
+        const regularHours = Math.round(Math.min(netHours, 8) * 100) / 100;
+        const overtimeHours = Math.round(Math.max(0, netHours - 8) * 100) / 100;
 
         return {
-            totalComputedHours: parseFloat(netHours.toFixed(2)),
+            grossHours,
+            breakHours,
+            netHours,
+            totalComputedHours: netHours,
+            regularHours,
+            overtimeHours,
             requiresOvertimeApproval: overtimeHours > 0,
-            overtimeHours: parseFloat(overtimeHours.toFixed(2)),
-            deductedLunchHours: lunchDeductionHours,
-            adjustedTimeIn: adjustedStart.format('HH:mm'),
-            adjustedTimeOut: actualEnd.format('HH:mm')
+            deductedLunchHours: breakHours,
+            adjustedTimeIn: `${startMatch[1]}:${startMatch[2]}`,
+            adjustedTimeOut: `${endMatch[1]}:${endMatch[2]}`
         };
     }
 
     let preHolidayAttendanceMap = {};
 
+    function lookupAttendanceDay(dateStr) {
+        const row = document.querySelector(`#timesheetBody tr[data-date="${dateStr}"]`);
+        if (row) {
+            return {
+                status: row.querySelector('.t-status')?.value || '',
+                timeIn: row.querySelector('.t-in')?.value || '',
+                timeOut: row.querySelector('.t-out')?.value || ''
+            };
+        }
+        const log = preHolidayAttendanceMap[dateStr];
+        if (log) {
+            return {
+                status: 'Present',
+                timeIn: log.timeIn || '',
+                timeOut: log.timeOut || ''
+            };
+        }
+        return null;
+    }
+
     function isPreHolidayAttendanceEligible(holidayDateStr) {
+        if (window.payrollEngine && typeof window.payrollEngine.checkPreHolidayEligibility === 'function') {
+            return window.payrollEngine.checkPreHolidayEligibility(holidayDateStr, lookupAttendanceDay);
+        }
+
         let previousWorkDate = moment(holidayDateStr, 'YYYY-MM-DD', true);
         if (!previousWorkDate.isValid()) return false;
 
-        previousWorkDate.subtract(1, 'days');
-        while (previousWorkDate.day() === 0 || previousWorkDate.day() === 6) {
+        for (let steps = 0; steps < 14; steps++) {
             previousWorkDate.subtract(1, 'days');
-        }
+            const dayOfWeek = previousWorkDate.day();
+            const previousDateStr = previousWorkDate.format('YYYY-MM-DD');
+            const entry = lookupAttendanceDay(previousDateStr);
 
-        const previousDateStr = previousWorkDate.format('YYYY-MM-DD');
-        const previousRow = document.querySelector(`#timesheetBody tr[data-date="${previousDateStr}"]`);
-        if (previousRow) {
-            const previousStatus = previousRow.querySelector('.t-status')?.value || '';
-            const previousTimeIn = previousRow.querySelector('.t-in')?.value || '';
-            const previousTimeOut = previousRow.querySelector('.t-out')?.value || '';
-            return (previousStatus === 'Present' || previousStatus === 'Weekend') &&
-                Boolean(previousTimeIn) && Boolean(previousTimeOut);
+            if (dayOfWeek === 0) {
+                if (entry && entry.timeIn && entry.timeOut && entry.status !== 'Absent') return true;
+                continue;
+            }
+            if (!entry) {
+                if (dayOfWeek === 6) continue;
+                return false;
+            }
+            const hasWorked = Boolean(entry.timeIn && entry.timeOut);
+            if (entry.status === 'Present') return hasWorked;
+            if (entry.status === 'Weekend') {
+                if (hasWorked) return true;
+                if (dayOfWeek === 6) continue;
+                return false;
+            }
+            if (entry.status === 'Sick Leave' || entry.status === 'Vacation Leave') return true;
+            if (entry.status === 'Regular Holiday' || entry.status === 'Special Holiday') {
+                if (hasWorked) return true;
+                continue;
+            }
+            return false;
         }
-
-        const previousLog = preHolidayAttendanceMap[previousDateStr];
-        return Boolean(previousLog && previousLog.timeIn && previousLog.timeOut);
+        return false;
     }
 
     window.isPreHolidayAttendanceEligible = isPreHolidayAttendanceEligible;
@@ -3317,13 +3274,13 @@
                 return `${match[1]}:${match[2]}`;
             };
 
-            // Detect if it's a weekend and set default status
-            const dayOfWeek = curr.day(); // 0 = Sunday, 6 = Saturday
+            // Detect Sunday rest day vs Mon–Sat regular workday
+            const dayOfWeek = curr.day(); // 0 = Sunday (Rest Day 130%), 6 = Saturday (Regular 100%)
             const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
             const timeInVal = normalizeTimeToHourMinute(timesForDay.timeIn || (isWeekend ? '' : '08:00'));
             const timeOutVal = normalizeTimeToHourMinute(timesForDay.timeOut || (isWeekend ? '' : '17:00'));
-            const defaultStatus = isWeekend ? 'Weekend' : (hasLogEntry ? 'Present' : 'Absent');
-            const rowRate = dayOfWeek === 6 ? dailyRate : dailyRate * 1.30;
+            const defaultStatus = hasLogEntry ? 'Present' : (isWeekend ? 'Weekend' : 'Absent');
+            const rowRate = dayOfWeek === 0 ? dailyRate * 1.30 : dailyRate;
             const displayRate = Number.isFinite(rowRate) ? rowRate : dailyRate;
             const displayRateValue = Number(displayRate || 0);
             
@@ -3493,8 +3450,6 @@
     function calculate() {
         const rows = document.querySelectorAll('#timesheetBody tr');
         const dailyRate = parseFloat(document.getElementById('dailyRate').value) || 0;
-        const sundayRate = dailyRate * 1.30;
-        const saturdayRate = dailyRate;
         const otMultiplier = parseFloat(document.getElementById('otMultiplier').value) || 1.25;
         let grossTotal = 0;
         let totalHours = 0;
@@ -3503,220 +3458,92 @@
         rows.forEach(row => {
             const status = row.querySelector('.t-status').value;
             const date = moment(row.dataset.date);
-            const isSaturday = date.day() === 6;
-            const isWeekend = date.day() === 0 || isSaturday; // Sunday or Saturday
-            let netHours = 0;
-            let amount = 0;
-            let requiresOvertimeApproval = false;
-            let overtimeHours = 0;
+            const dayOfWeek = date.day(); // 0 = Sunday (130% Rest Day), 6 = Saturday (100% Regular)
+            const timeIn = row.querySelector('.t-in')?.value || '';
+            const timeOut = row.querySelector('.t-out')?.value || '';
+            const isHoliday = status === 'Regular Holiday' || status === 'Special Holiday';
+            const holidayEligible = isHoliday ? isPreHolidayAttendanceEligible(row.dataset.date) : false;
 
-            if (status === 'Absent') {
-                netHours = 0;
-                amount = 0;
-                row.dataset.overtimePrompted = 'false';
-                row.dataset.overtimeApproved = 'false';
-                row.dataset.overtimeSignature = '';
-                updateOvertimeFlagUI(row, false, 0, false);
-            } else if (status === 'Regular Holiday') {
-                // Regular holiday: not worked -> 100% of daily pay; worked -> paid at 200% for first 8 hrs
-                const holidayAttendanceEligible = isPreHolidayAttendanceEligible(row.dataset.date);
-                const hasHolidayWorkRecord =
-                    row.dataset.hasDailyLog === 'true' || row.dataset.manualTimeEdited === 'true';
-                const timeInEl = row.querySelector('.t-in');
-                const timeOutEl = row.querySelector('.t-out');
-                const timeIn = hasHolidayWorkRecord && timeInEl ? timeInEl.value : '';
-                const timeOut = hasHolidayWorkRecord && timeOutEl ? timeOutEl.value : '';
+            const isWorkedStatus = ['Present', 'Weekend', 'Regular Holiday', 'Special Holiday'].includes(status);
+            let overtimeApproved = false;
 
-                if (!timeIn || !timeOut) {
-                    netHours = 8;
-                    amount = holidayAttendanceEligible ? dailyRate : 0;
-                } else {
-                    const hoursResult = computeWorkedHoursWithStandards(timeIn, timeOut);
-                    netHours = hoursResult.totalComputedHours;
-                    requiresOvertimeApproval = hoursResult.requiresOvertimeApproval;
-                    overtimeHours = hoursResult.overtimeHours;
-                    const hourlyRate = dailyRate / 8;
-                    const regHours = Math.min(netHours, 8);
-                    const otHours = Math.max(0, netHours - 8);
-                    const regularHolidayMultiplier = holidayAttendanceEligible ? 2 : 1;
-
-                    const signature = `${timeIn}-${timeOut}`;
-                    if (row.dataset.overtimeSignature !== signature) {
-                        row.dataset.overtimeSignature = signature;
-                        row.dataset.overtimePrompted = 'false';
-                        row.dataset.overtimeApproved = 'false';
-                    }
-
-                    let overtimeApproved = row.dataset.overtimeApproved === 'true';
-                    if (requiresOvertimeApproval && row.dataset.overtimePrompted !== 'true') {
-                        overtimeApproved = window.confirm(
-                            `Overtime detected (${overtimeHours.toFixed(2)} hours) on ${date.format('MMM DD, YYYY')}. Approve overtime for pay calculation?`
-                        );
-                        row.dataset.overtimeApproved = overtimeApproved ? 'true' : 'false';
-                        row.dataset.overtimePrompted = 'true';
-                    }
-
-                    amount = (regHours * hourlyRate * regularHolidayMultiplier);
-                    if (overtimeApproved) {
-                        amount += (otHours * hourlyRate * regularHolidayMultiplier * otMultiplier);
-                    }
-                    updateOvertimeFlagUI(row, requiresOvertimeApproval, overtimeHours, overtimeApproved);
-                }
-            } else if (status === 'Weekend') {
-                // Weekend: not worked -> unpaid; worked -> paid at weekend rate (already 130% of daily rate)
-                const timeInEl = row.querySelector('.t-in');
-                const timeOutEl = row.querySelector('.t-out');
-                const timeIn = timeInEl ? timeInEl.value : '';
-                const timeOut = timeOutEl ? timeOutEl.value : '';
-
-                if (!timeIn || !timeOut) {
-                    netHours = 0;
-                    amount = 0; // no pay if not worked on weekend
-                } else {
-                    const hoursResult = computeWorkedHoursWithStandards(timeIn, timeOut);
-                    netHours = hoursResult.totalComputedHours;
-                    requiresOvertimeApproval = hoursResult.requiresOvertimeApproval;
-                    overtimeHours = hoursResult.overtimeHours;
-                    const effectiveWeekendRate = isSaturday ? saturdayRate : sundayRate;
-                    const hourlyRate = effectiveWeekendRate / 8;
-                    const regHours = Math.min(netHours, 8);
-                    const otHours = Math.max(0, netHours - 8);
-
-                    const signature = `${timeIn}-${timeOut}`;
-                    if (row.dataset.overtimeSignature !== signature) {
-                        row.dataset.overtimeSignature = signature;
-                        row.dataset.overtimePrompted = 'false';
-                        row.dataset.overtimeApproved = 'false';
-                    }
-
-                    let overtimeApproved = row.dataset.overtimeApproved === 'true';
-                    if (requiresOvertimeApproval && row.dataset.overtimePrompted !== 'true') {
-                        overtimeApproved = window.confirm(
-                            `Overtime detected (${overtimeHours.toFixed(2)} hours) on ${date.format('MMM DD, YYYY')}. Approve overtime for pay calculation?`
-                        );
-                        row.dataset.overtimeApproved = overtimeApproved ? 'true' : 'false';
-                        row.dataset.overtimePrompted = 'true';
-                    }
-
-                    amount = (regHours * hourlyRate);
-                    if (overtimeApproved) {
-                        amount += (otHours * hourlyRate * otMultiplier);
-                    }
-                    updateOvertimeFlagUI(row, requiresOvertimeApproval, overtimeHours, overtimeApproved);
-                }
-            } else if (status === 'Special Holiday') {
-                // Special non-working holiday: not worked -> unpaid (company may choose otherwise)
-                const holidayAttendanceEligible = isPreHolidayAttendanceEligible(row.dataset.date);
-                const hasHolidayWorkRecord =
-                    row.dataset.hasDailyLog === 'true' || row.dataset.manualTimeEdited === 'true';
-                const timeInEl = row.querySelector('.t-in');
-                const timeOutEl = row.querySelector('.t-out');
-                const timeIn = hasHolidayWorkRecord && timeInEl ? timeInEl.value : '';
-                const timeOut = hasHolidayWorkRecord && timeOutEl ? timeOutEl.value : '';
-
-                if (!timeIn || !timeOut) {
-                    netHours = 0;
-                    amount = 0; // no pay if not worked
-                } else {
-                    const hoursResult = computeWorkedHoursWithStandards(timeIn, timeOut);
-                    netHours = hoursResult.totalComputedHours;
-                    requiresOvertimeApproval = hoursResult.requiresOvertimeApproval;
-                    overtimeHours = hoursResult.overtimeHours;
-                    const hourlyRate = dailyRate / 8;
-                    const regHours = Math.min(netHours, 8);
-                    const otHours = Math.max(0, netHours - 8);
-                    const specialHolidayMultiplier = holidayAttendanceEligible ? 1.30 : 1;
-
-                    const signature = `${timeIn}-${timeOut}`;
-                    if (row.dataset.overtimeSignature !== signature) {
-                        row.dataset.overtimeSignature = signature;
-                        row.dataset.overtimePrompted = 'false';
-                        row.dataset.overtimeApproved = 'false';
-                    }
-
-                    let overtimeApproved = row.dataset.overtimeApproved === 'true';
-                    if (requiresOvertimeApproval && row.dataset.overtimePrompted !== 'true') {
-                        overtimeApproved = window.confirm(
-                            `Overtime detected (${overtimeHours.toFixed(2)} hours) on ${date.format('MMM DD, YYYY')}. Approve overtime for pay calculation?`
-                        );
-                        row.dataset.overtimeApproved = overtimeApproved ? 'true' : 'false';
-                        row.dataset.overtimePrompted = 'true';
-                    }
-
-                    amount = (regHours * hourlyRate * specialHolidayMultiplier);
-                    if (overtimeApproved) {
-                        amount += (otHours * hourlyRate * specialHolidayMultiplier * otMultiplier);
-                    }
-                    updateOvertimeFlagUI(row, requiresOvertimeApproval, overtimeHours, overtimeApproved);
-                }
-            } else if (status === 'Sick Leave' || status === 'Vacation Leave') {
-                netHours = 8;
-                amount = dailyRate;
-                row.dataset.overtimePrompted = 'false';
-                row.dataset.overtimeApproved = 'false';
-                row.dataset.overtimeSignature = '';
-                updateOvertimeFlagUI(row, false, 0, false);
-            } else if (status === 'Emergency Leave') {
-                netHours = 8;
-                amount = 0;
-                row.dataset.overtimePrompted = 'false';
-                row.dataset.overtimeApproved = 'false';
-                row.dataset.overtimeSignature = '';
-                updateOvertimeFlagUI(row, false, 0, false);
-            } else { // Present
-                const timeInEl = row.querySelector('.t-in');
-                const timeOutEl = row.querySelector('.t-out');
-                const timeIn = timeInEl ? timeInEl.value : '';
-                const timeOut = timeOutEl ? timeOutEl.value : '';
-
-                if (timeIn && timeOut) {
-                    const hoursResult = computeWorkedHoursWithStandards(timeIn, timeOut);
-                    netHours = hoursResult.totalComputedHours;
-                    requiresOvertimeApproval = hoursResult.requiresOvertimeApproval;
-                    overtimeHours = hoursResult.overtimeHours;
-                    const hourlyRate = dailyRate / 8;
-                    const regHours = Math.min(netHours, 8);
-                    const otHours = Math.max(0, netHours - 8);
-                    let multiplier = 1;
-                    if (isWeekend) multiplier = 1.3;
-
-                    const signature = `${timeIn}-${timeOut}`;
-                    if (row.dataset.overtimeSignature !== signature) {
-                        row.dataset.overtimeSignature = signature;
-                        row.dataset.overtimePrompted = 'false';
-                        row.dataset.overtimeApproved = 'false';
-                    }
-
-                    let overtimeApproved = row.dataset.overtimeApproved === 'true';
-                    if (requiresOvertimeApproval && row.dataset.overtimePrompted !== 'true') {
-                        overtimeApproved = window.confirm(
-                            `Overtime detected (${overtimeHours.toFixed(2)} hours) on ${date.format('MMM DD, YYYY')}. Approve overtime for pay calculation?`
-                        );
-                        row.dataset.overtimeApproved = overtimeApproved ? 'true' : 'false';
-                        row.dataset.overtimePrompted = 'true';
-                    }
-
-                    amount = (regHours * hourlyRate * multiplier);
-                    if (overtimeApproved) {
-                        amount += (otHours * hourlyRate * multiplier * otMultiplier);
-                    }
-                    updateOvertimeFlagUI(row, requiresOvertimeApproval, overtimeHours, overtimeApproved);
-                } else {
-                    netHours = 0;
-                    amount = 0;
+            if (isWorkedStatus && timeIn && timeOut) {
+                const hoursPreview = computeWorkedHoursWithStandards(timeIn, timeOut);
+                const signature = `${timeIn}-${timeOut}`;
+                if (row.dataset.overtimeSignature !== signature) {
+                    row.dataset.overtimeSignature = signature;
                     row.dataset.overtimePrompted = 'false';
                     row.dataset.overtimeApproved = 'false';
-                    row.dataset.overtimeSignature = '';
-                    updateOvertimeFlagUI(row, false, 0, false);
+                }
+
+                overtimeApproved = row.dataset.overtimeApproved === 'true';
+                if (hoursPreview.requiresOvertimeApproval && row.dataset.overtimePrompted !== 'true') {
+                    overtimeApproved = window.confirm(
+                        `Overtime detected (${hoursPreview.overtimeHours.toFixed(2)} hours) on ${date.format('MMM DD, YYYY')}. Approve overtime for pay calculation?`
+                    );
+                    row.dataset.overtimeApproved = overtimeApproved ? 'true' : 'false';
+                    row.dataset.overtimePrompted = 'true';
+                }
+                updateOvertimeFlagUI(row, hoursPreview.requiresOvertimeApproval, hoursPreview.overtimeHours, overtimeApproved);
+            } else {
+                row.dataset.overtimePrompted = 'false';
+                row.dataset.overtimeApproved = 'false';
+                row.dataset.overtimeSignature = '';
+                updateOvertimeFlagUI(row, false, 0, false);
+            }
+
+            let rowResult;
+            if (window.payrollEngine && typeof window.payrollEngine.calculateRowPay === 'function') {
+                rowResult = window.payrollEngine.calculateRowPay({
+                    status,
+                    dayOfWeek,
+                    timeIn,
+                    timeOut,
+                    dailyRate,
+                    otMultiplier,
+                    holidayEligible,
+                    overtimeApproved
+                });
+            } else {
+                const hourlyRate = dailyRate / 8;
+                const isSundayRestDay = dayOfWeek === 0;
+                if (status === 'Absent' || status === 'Emergency Leave') {
+                    rowResult = { netHours: 0, amount: 0, countsAsDayWorked: false };
+                } else if (status === 'Sick Leave' || status === 'Vacation Leave') {
+                    rowResult = { netHours: 8, amount: dailyRate, countsAsDayWorked: true };
+                } else if (status === 'Regular Holiday' && (!timeIn || !timeOut)) {
+                    rowResult = {
+                        netHours: holidayEligible ? 8 : 0,
+                        amount: holidayEligible ? dailyRate : 0,
+                        countsAsDayWorked: holidayEligible
+                    };
+                } else if (!timeIn || !timeOut) {
+                    rowResult = { netHours: 0, amount: 0, countsAsDayWorked: false };
+                } else {
+                    const hrs = computeWorkedHoursWithStandards(timeIn, timeOut);
+                    let dayMult = 1;
+                    let effOt = otMultiplier;
+                    if (status === 'Regular Holiday' && holidayEligible) {
+                        dayMult = 2;
+                        effOt = Math.max(otMultiplier, 1.3);
+                    } else if ((status === 'Special Holiday' && holidayEligible) || (isSundayRestDay && (status === 'Present' || status === 'Weekend'))) {
+                        dayMult = 1.3;
+                        effOt = Math.max(otMultiplier, 1.3);
+                    }
+                    let amt = hrs.regularHours * hourlyRate * dayMult;
+                    if (overtimeApproved && hrs.overtimeHours > 0) {
+                        amt += hrs.overtimeHours * hourlyRate * dayMult * effOt;
+                    }
+                    rowResult = { netHours: hrs.netHours, amount: amt, countsAsDayWorked: hrs.netHours > 0 };
                 }
             }
 
-            row.querySelector('.row-total').innerText = `₱ ${amount.toFixed(2)}`;
-            row.querySelector('.t-total-hours').innerText = `${netHours.toFixed(2)}`;
-            row.dataset.amount = amount;
-            grossTotal += amount;
-            totalHours += netHours;
-            if (status !== 'Absent' && status !== 'Emergency Leave') daysPresent++;
+            row.querySelector('.row-total').innerText = `₱ ${rowResult.amount.toFixed(2)}`;
+            row.querySelector('.t-total-hours').innerText = `${rowResult.netHours.toFixed(2)}`;
+            row.dataset.amount = rowResult.amount;
+            grossTotal += rowResult.amount;
+            totalHours += rowResult.netHours;
+            if (rowResult.countsAsDayWorked) daysPresent++;
         });
 
         const adjustments = getPayrollAdjustments();
@@ -4394,6 +4221,7 @@
         const emailModal = document.getElementById('emailModal');
         const timesheetHistoryModal = document.getElementById('timesheetHistoryModal');
         const timesheetAuditModal = document.getElementById('timesheetAuditModal');
+        const createAccountModal = document.getElementById('createAccountModal');
         const notificationModal = document.getElementById('notificationModal');
         
         if (event.target === monthlyModal) monthlyModal.style.display = 'none';
@@ -4401,6 +4229,7 @@
         if (event.target === emailModal) emailModal.style.display = 'none';
         if (event.target === timesheetHistoryModal) closeTimesheetHistory();
         if (event.target === timesheetAuditModal) closeTimesheetAudit();
+        if (event.target === createAccountModal) closeCreateAccountModal();
         if (event.target === notificationModal) notificationModal.style.display = 'none';
     }
 
@@ -4546,50 +4375,178 @@
         }
     };
 
-    // Manager Functions
+    // Manager Functions — cached + XSS-safe DOM rendering + debounced client search
+    window.teamMembersCache = [];
+    let teamSearchDebounceTimer = null;
+
+    function createAccessBadgeElement(role) {
+        if (role !== 'admin' && role !== 'manager') return null;
+        const badge = document.createElement('span');
+        badge.className = role === 'admin'
+            ? 'badge bg-danger text-light fw-bold ms-2'
+            : 'badge bg-warning text-dark fw-bold ms-2';
+        badge.textContent = role === 'admin' ? 'Admin Access' : 'Manager Access';
+        return badge;
+    }
+
+    function renderTeamMembersList(allMembers) {
+        const searchValue = (document.getElementById('teamSearchInput')?.value || '').trim().toLowerCase();
+        const filtered = searchValue
+            ? allMembers.filter(member => {
+                const fullName = (member.fullName || '').toLowerCase();
+                const email = (member.email || '').toLowerCase();
+                return fullName.includes(searchValue) || email.includes(searchValue);
+            })
+            : allMembers;
+
+        const totalMembers = filtered.length;
+        const employeeCount = filtered.filter(member => (member.role || 'employee') === 'employee').length;
+        const privilegedCount = totalMembers - employeeCount;
+
+        const totalMembersEl = document.getElementById('managerTotalMembers');
+        const employeeCountEl = document.getElementById('managerEmployeeCount');
+        const privilegedCountEl = document.getElementById('managerPrivilegedCount');
+        if (totalMembersEl) totalMembersEl.textContent = String(totalMembers);
+        if (employeeCountEl) employeeCountEl.textContent = String(employeeCount);
+        if (privilegedCountEl) privilegedCountEl.textContent = String(privilegedCount);
+
+        const container = document.getElementById('teamMembersContainer');
+        if (!container) return;
+        container.replaceChildren();
+
+        if (filtered.length === 0) {
+            const emptyDiv = document.createElement('div');
+            emptyDiv.className = 'no-employees';
+            emptyDiv.textContent = 'No matching team members found.';
+            container.appendChild(emptyDiv);
+            return;
+        }
+
+        const isAdminViewer = window.currentUserRole === 'admin';
+
+        filtered.forEach(member => {
+            const role = member.role || 'employee';
+            const roleLabel = role.replace(/(^\w|\s\w)/g, (char) => char.toUpperCase());
+            const displayName = member.fullName || 'N/A';
+
+            const item = document.createElement('div');
+            item.className = 'employee-list-item';
+
+            const info = document.createElement('div');
+            info.className = 'employee-info';
+
+            const nameEl = document.createElement('div');
+            nameEl.className = 'employee-name';
+            nameEl.textContent = displayName;
+            const badge = createAccessBadgeElement(role);
+            if (badge) nameEl.appendChild(badge);
+
+            const emailEl = document.createElement('div');
+            emailEl.className = 'employee-email';
+            emailEl.textContent = member.email || 'N/A';
+
+            const rolePill = document.createElement('span');
+            rolePill.className = `employee-role role-${role}`;
+            rolePill.textContent = roleLabel;
+
+            info.append(nameEl, emailEl, rolePill);
+
+            const actions = document.createElement('div');
+            actions.className = 'employee-actions';
+
+            const recordsBtn = document.createElement('button');
+            recordsBtn.type = 'button';
+            recordsBtn.className = 'update-role-btn';
+            recordsBtn.innerHTML = '<i class="fas fa-eye"></i> Records';
+            recordsBtn.addEventListener('click', () => window.viewEmployeeRecords(member.uid, displayName));
+            actions.appendChild(recordsBtn);
+
+            if (isAdminViewer) {
+                const roleSelect = document.createElement('select');
+                roleSelect.className = 'role-select';
+                roleSelect.id = `role-${member.uid}`;
+                ['employee', 'manager', 'admin'].forEach(optVal => {
+                    const opt = document.createElement('option');
+                    opt.value = optVal;
+                    opt.textContent = optVal.charAt(0).toUpperCase() + optVal.slice(1);
+                    if (role === optVal) opt.selected = true;
+                    roleSelect.appendChild(opt);
+                });
+                actions.appendChild(roleSelect);
+
+                const updateBtn = document.createElement('button');
+                updateBtn.type = 'button';
+                updateBtn.className = 'update-role-btn';
+                updateBtn.innerHTML = '<i class="fas fa-save"></i> Update';
+                updateBtn.addEventListener('click', () => window.updateUserRole(member.uid, roleSelect.value));
+                actions.appendChild(updateBtn);
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.type = 'button';
+                deleteBtn.className = 'update-role-btn danger-action-btn';
+                deleteBtn.innerHTML = '<i class="fas fa-trash"></i> Delete';
+                deleteBtn.addEventListener('click', () => window.deleteEmployeeAccount(member.uid, displayName));
+                actions.appendChild(deleteBtn);
+            }
+
+            item.append(info, actions);
+            container.appendChild(item);
+        });
+    }
+
+    window.filterTeamMembers = () => {
+        if (teamSearchDebounceTimer) clearTimeout(teamSearchDebounceTimer);
+        teamSearchDebounceTimer = setTimeout(() => {
+            renderTeamMembersList(window.teamMembersCache || []);
+        }, 180);
+    };
+
     window.loadTeamMembers = async () => {
         const user = auth.currentUser;
         if (!user) return;
 
         try {
-            console.log('Loading team members...');
-            const userDoc = await getDoc(doc(db, 'employees', user.uid));
-            const userRole = userDoc.data()?.role || 'employee';
-
-            // Fetch all users/employees
             const employeesRef = collection(db, 'employees');
             const snapshot = await getDocs(employeesRef);
             
             let teamMembers = [];
-            snapshot.forEach(doc => {
-                const data = doc.data();
+            snapshot.forEach(docSnap => {
                 teamMembers.push({
-                    uid: doc.id,
-                    ...data
+                    uid: docSnap.id,
+                    ...docSnap.data()
                 });
             });
 
-            // Sort with current logged-in account pinned on top, then by role, then by name
-            // Extract current logged-in user and render their dedicated card
             const currentUserData = teamMembers.find(m => m.uid === user.uid);
             teamMembers = teamMembers.filter(m => m.uid !== user.uid);
 
             const currentAccountCard = document.getElementById('currentAccountCard');
             if (currentAccountCard && currentUserData) {
-                const curRole = currentUserData.role || 'employee';
+                const curRole = window.currentUserRole || currentUserData.role || 'employee';
                 const curRoleLabel = curRole.replace(/(^\w|\s\w)/g, c => c.toUpperCase());
-                const curAccessBadge = curRole === 'admin'
-                    ? '<span class="badge bg-danger text-light fw-bold" style="margin-left: 8px;">Admin Access</span>'
-                    : (curRole === 'manager'
-                        ? '<span class="badge bg-warning text-dark fw-bold" style="margin-left: 8px;">Manager Access</span>'
-                        : '');
-                currentAccountCard.innerHTML = `
-                    <div class="current-account-info">
-                        <div class="ca-name">${currentUserData.fullName || 'N/A'}${curAccessBadge}</div>
-                        <div class="ca-email">${currentUserData.email || 'N/A'}</div>
-                        <div class="ca-role"><span class="employee-role role-${curRole}">${curRoleLabel}</span></div>
-                    </div>
-                `;
+                currentAccountCard.replaceChildren();
+                const infoWrap = document.createElement('div');
+                infoWrap.className = 'current-account-info';
+
+                const caName = document.createElement('div');
+                caName.className = 'ca-name';
+                caName.textContent = currentUserData.fullName || 'N/A';
+                const badge = createAccessBadgeElement(curRole);
+                if (badge) caName.appendChild(badge);
+
+                const caEmail = document.createElement('div');
+                caEmail.className = 'ca-email';
+                caEmail.textContent = currentUserData.email || 'N/A';
+
+                const caRole = document.createElement('div');
+                caRole.className = 'ca-role';
+                const caPill = document.createElement('span');
+                caPill.className = `employee-role role-${curRole}`;
+                caPill.textContent = curRoleLabel;
+                caRole.appendChild(caPill);
+
+                infoWrap.append(caName, caEmail, caRole);
+                currentAccountCard.appendChild(infoWrap);
             }
 
             const rolePriority = { admin: 0, manager: 1, employee: 2 };
@@ -4601,77 +4558,22 @@
                 return (a.fullName || '').localeCompare(b.fullName || '');
             });
 
-            const searchValue = (document.getElementById('teamSearchInput')?.value || '').trim().toLowerCase();
-            if (searchValue) {
-                teamMembers = teamMembers.filter(member => {
-                    const fullName = (member.fullName || '').toLowerCase();
-                    const email = (member.email || '').toLowerCase();
-                    return fullName.includes(searchValue) || email.includes(searchValue);
-                });
-            }
-
-            const totalMembers = teamMembers.length;
-            const employeeCount = teamMembers.filter(member => (member.role || 'employee') === 'employee').length;
-            const privilegedCount = totalMembers - employeeCount;
-
-            const totalMembersEl = document.getElementById('managerTotalMembers');
-            const employeeCountEl = document.getElementById('managerEmployeeCount');
-            const privilegedCountEl = document.getElementById('managerPrivilegedCount');
-            if (totalMembersEl) totalMembersEl.textContent = String(totalMembers);
-            if (employeeCountEl) employeeCountEl.textContent = String(employeeCount);
-            if (privilegedCountEl) privilegedCountEl.textContent = String(privilegedCount);
-
-            const container = document.getElementById('teamMembersContainer');
-            if (teamMembers.length === 0) {
-                container.innerHTML = '<div class="no-employees">No matching team members found.</div>';
-                return;
-            }
-
-            container.innerHTML = '';
-            teamMembers.forEach(member => {
-                const roleClass = `role-${member.role || 'employee'}`;
-                const roleLabel = (member.role || 'employee').replace(/(^\w|\s\w)/g, (char) => char.toUpperCase());
-                const accessBadge = member.role === 'admin'
-                    ? '<span class="badge bg-danger text-light fw-bold" style="margin-left: 8px;">Admin Access</span>'
-                    : (member.role === 'manager'
-                        ? '<span class="badge bg-warning text-dark fw-bold" style="margin-left: 8px;">Manager Access</span>'
-                        : '');
-                const html = `
-                    <div class="employee-list-item">
-                        <div class="employee-info">
-                            <div class="employee-name">${member.fullName || 'N/A'}${accessBadge}</div>
-                            <div class="employee-email">${member.email || 'N/A'}</div>
-                            <span class="employee-role ${roleClass}">${roleLabel}</span>
-                        </div>
-                        <div class="employee-actions">
-                            <button class="update-role-btn" onclick="viewEmployeeRecords('${member.uid}', '${member.fullName || 'N/A'}')">
-                                <i class="fas fa-eye"></i> Records
-                            </button>
-                            <select class="role-select" id="role-${member.uid}" onchange="this.dataset.changed = true">
-                                <option value="employee" ${(member.role || 'employee') === 'employee' ? 'selected' : ''}>Employee</option>
-                                <option value="manager" ${member.role === 'manager' ? 'selected' : ''}>Manager</option>
-                                <option value="admin" ${member.role === 'admin' ? 'selected' : ''}>Admin</option>
-                            </select>
-                            <button class="update-role-btn" onclick="updateUserRole('${member.uid}', document.getElementById('role-${member.uid}').value)">
-                                <i class="fas fa-save"></i> Update
-                            </button>
-                            <button class="update-role-btn danger-action-btn" onclick="deleteEmployeeAccount('${member.uid}', '${member.fullName || 'N/A'}')">
-                                <i class="fas fa-trash"></i> Delete
-                            </button>
-                        </div>
-                    </div>
-                `;
-                container.innerHTML += html;
-            });
-
-            console.log('Team members loaded:', teamMembers.length);
+            window.teamMembersCache = teamMembers;
+            renderTeamMembersList(teamMembers);
         } catch (error) {
             console.error('Error loading team members:', error);
-            document.getElementById('teamMembersContainer').innerHTML = `<div class="no-employees">Error loading team members: ${error.message}</div>`;
+            const container = document.getElementById('teamMembersContainer');
+            if (container) {
+                container.replaceChildren();
+                const errDiv = document.createElement('div');
+                errDiv.className = 'no-employees';
+                errDiv.textContent = `Error loading team members: ${error.message}`;
+                container.appendChild(errDiv);
+            }
         }
     };
 
-    // Delete Employee Account
+    // Delete Employee Account (Admin-only via Cloud Function with filtered Firestore fallback)
     window.deleteEmployeeAccount = async (targetUserId, employeeName) => {
         const user = auth.currentUser;
         if (!user) {
@@ -4684,84 +4586,47 @@
         }
 
         try {
-            // Check user's role - only managers/admins can delete
-            const userDoc = await getDoc(doc(db, 'employees', user.uid));
-            const userRole = userDoc.data()?.role || 'employee';
-
-            if (userRole !== 'manager' && userRole !== 'admin') {
+            const userRole = window.currentUserRole || 'employee';
+            if (userRole !== 'admin') {
                 showNotification({
                     type: 'error',
                     title: 'Permission Denied',
-                    message: 'Only managers and admins can delete employee accounts.'
+                    message: 'Only admins can delete employee accounts.'
                 });
                 return;
             }
 
-            // Confirmation dialog
             showNotification({
                 type: 'warning',
                 title: 'Confirm Delete',
-                message: `Are you sure you want to permanently delete ${employeeName}'s account? This action cannot be undone.`,
+                message: `Are you sure you want to permanently delete ${employeeName}'s account? Immutable payroll audit logs will be retained.`,
                 showAction: true,
                 actionText: 'Delete Account',
                 onAction: async () => {
                     try {
-                        // Delete from employees collection
-                        await deleteDoc(doc(db, 'employees', targetUserId));
-
-                        // Delete from users collection if it exists
-                        try {
-                            await deleteDoc(doc(db, 'users', targetUserId));
-                        } catch (e) {
-                            console.warn('Could not delete from users collection:', e);
-                        }
-
-                        // Delete from usernames collection
-                        try {
-                            const usernamesSnap = await getDocs(collection(db, 'usernames'));
-                            usernamesSnap.forEach(async (doc) => {
-                                if (doc.data().uid === targetUserId) {
-                                    await deleteDoc(doc.ref);
-                                }
-                            });
-                        } catch (e) {
-                            console.warn('Could not delete from usernames collection:', e);
-                        }
-
-                        // Delete daily logs for this employee
-                        try {
-                            const logsSnap = await getDocs(collection(db, 'daily_logs'));
-                            logsSnap.forEach(async (doc) => {
-                                if (doc.data().uid === targetUserId) {
-                                    await deleteDoc(doc.ref);
-                                }
-                            });
-                        } catch (e) {
-                            console.warn('Could not delete daily logs:', e);
-                        }
-
-                        // Delete monthly records for this employee
-                        try {
-                            const monthlySnap = await getDocs(collection(db, 'monthly_records'));
-                            monthlySnap.forEach(async (doc) => {
-                                if (doc.data().uid === targetUserId) {
-                                    await deleteDoc(doc.ref);
-                                }
-                            });
-                        } catch (e) {
-                            console.warn('Could not delete monthly records:', e);
+                        if (typeof window.callDeleteEmployeeAccount === 'function') {
+                            try {
+                                await window.callDeleteEmployeeAccount({ targetUid: targetUserId });
+                            } catch (fnError) {
+                                console.warn('Cloud Function delete fallback to Firestore:', fnError);
+                                await deleteDoc(doc(db, 'employees', targetUserId));
+                                await deleteDoc(doc(db, 'users', targetUserId)).catch(() => {});
+                                const uSnap = await getDocs(query(collection(db, 'usernames'), where('uid', '==', targetUserId)));
+                                await Promise.all(uSnap.docs.map(d => deleteDoc(d.ref)));
+                            }
+                        } else {
+                            await deleteDoc(doc(db, 'employees', targetUserId));
+                            await deleteDoc(doc(db, 'users', targetUserId)).catch(() => {});
+                            const uSnap = await getDocs(query(collection(db, 'usernames'), where('uid', '==', targetUserId)));
+                            await Promise.all(uSnap.docs.map(d => deleteDoc(d.ref)));
                         }
 
                         showNotification({
                             type: 'success',
                             title: 'Account Deleted',
-                            message: `${employeeName}'s account and all associated records have been permanently deleted.`
+                            message: `${employeeName}'s account has been deleted.`
                         });
-
-                        // Reload team members
-                        setTimeout(async () => {
-                            await loadTeamMembers();
-                        }, 1000);
+                        await loadTeamMembers();
                     } catch (error) {
                         console.error('Error during deletion:', error);
                         showNotification({
@@ -4794,15 +4659,12 @@
         }
 
         try {
-            // Check user's role - only managers/admins can update
-            const userDoc = await getDoc(doc(db, 'employees', user.uid));
-            const userRole = userDoc.data()?.role || 'employee';
-
-            if (userRole !== 'manager' && userRole !== 'admin') {
+            const userRole = window.currentUserRole || 'employee';
+            if (userRole !== 'admin') {
                 showNotification({
                     type: 'error',
                     title: 'Permission Denied',
-                    message: 'Only managers and admins can update user roles.'
+                    message: 'Only admins can update user roles.'
                 });
                 return;
             }
@@ -4825,19 +4687,10 @@
                 }
             }
 
-            // Update in employees collection
-            await setDoc(doc(db, 'employees', targetUserId), {
-                role: newRole
-            }, { merge: true });
-
-            // Also update in users collection if it exists
-            try {
-                await setDoc(doc(db, 'users', targetUserId), {
-                    role: newRole
-                }, { merge: true });
-            } catch (e) {
-                console.warn('Could not update users collection:', e);
-            }
+            await Promise.all([
+                setDoc(doc(db, 'users', targetUserId), { role: newRole, updatedAt: new Date() }, { merge: true }),
+                setDoc(doc(db, 'employees', targetUserId), { role: newRole, updatedAt: new Date() }, { merge: true })
+            ]);
 
             showNotification({
                 type: 'success',
@@ -4845,10 +4698,7 @@
                 message: `User role has been successfully updated to ${newRole}.`
             });
 
-            // Wait for Firestore to sync, then reload team members
-            setTimeout(async () => {
-                await loadTeamMembers();
-            }, 1500);
+            await loadTeamMembers();
         } catch (error) {
             console.error('Error updating user role:', error);
             showNotification({
@@ -4859,7 +4709,7 @@
         }
     };
 
-    // View Employee Records Function
+    // View Employee Records Function (uses filtered where('uid', '==', employeeUid) queries)
     window.viewEmployeeRecords = async (employeeUid, employeeName) => {
         try {
             showNotification({
@@ -4870,22 +4720,19 @@
 
             await syncMonthlyRecordsForUser(employeeUid);
 
-            // Fetch employee's daily logs
             const logsRef = collection(db, 'daily_logs');
-            const snapshot = await getDocs(logsRef);
+            const snapshot = await getDocs(query(logsRef, where('uid', '==', employeeUid)));
             
             let employeeLogs = [];
-            snapshot.forEach(doc => {
-                const data = doc.data();
-                if (data.uid === employeeUid) {
-                    employeeLogs.push({
-                        date: data.date,
-                        timeIn: data.timeIn,
-                        timeOut: data.timeOut,
-                        breakDuration: data.breakDuration || 0,
-                        notes: data.notes || data.note || ''
-                    });
-                }
+            snapshot.forEach(docSnap => {
+                const data = docSnap.data();
+                employeeLogs.push({
+                    date: data.date,
+                    timeIn: data.timeIn,
+                    timeOut: data.timeOut,
+                    breakDuration: data.breakDuration || 0,
+                    notes: data.notes || data.note || ''
+                });
             });
 
             // Fetch employee timesheets from subcollection
@@ -5031,7 +4878,7 @@
                     <h6 class="fw-bold mb-1">Break Time Calculation Rule:</h6>
                     <p class="mb-0" style="font-size: 0.9rem;">
                         <i class="fas fa-info-circle me-2"></i>
-                        If <strong>Total Hours Rendered &gt; 5 hours</strong>, <strong>Break Time = 1 hour</strong> automatically deducted from rendered hours. Otherwise, Break Time = 0 hours.
+                        Unified <strong>12:00–13:00 proportional lunch overlap</strong>: any shift time overlapping the 12:00 PM–1:00 PM meal window is deducted proportionally (up to 1.00 hr).
                     </p>
                 </div>
 
@@ -5176,31 +5023,41 @@
     window.renderEmployeeDailyLogs = (logsToRender = []) => {
         const tableBody = document.getElementById('employeeDailyLogsTableBody');
         if (!tableBody) return;
+        tableBody.replaceChildren();
         if (logsToRender.length === 0) {
-            tableBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No time records found for the selected period.</td></tr>';
+            const emptyRow = tableBody.insertRow();
+            const cell = emptyRow.insertCell();
+            cell.colSpan = 7;
+            cell.className = 'text-center text-muted';
+            cell.textContent = 'No time records found for the selected period.';
             return;
         }
-        const calcTotal = (timeIn, timeOut) => {
-            if (!timeIn || !timeOut) return 0;
-            const [ih, im] = timeIn.split(':').map(Number);
-            const [oh, om] = timeOut.split(':').map(Number);
-            return Math.max(0, ((oh * 60 + om) - (ih * 60 + im)) / 60);
-        };
-        tableBody.innerHTML = logsToRender.map(log => {
-            const totalHours = calcTotal(log.timeIn, log.timeOut);
-            const breakTime = totalHours > 5 ? 1 : 0;
-            const hoursRendered = Math.max(0, totalHours - breakTime).toFixed(2);
-            return `
-                <tr>
-                    <td>${log.date}</td>
-                    <td>${log.timeIn || 'N/A'}</td>
-                    <td>${log.timeOut || 'N/A'}</td>
-                    <td><strong>${totalHours.toFixed(2)}</strong></td>
-                    <td class="glass-cell-break"><strong>${breakTime}</strong></td>
-                    <td class="glass-cell-rendered"><strong>${hoursRendered}</strong></td>
-                    <td>${log.notes || '-'}</td>
-                </tr>`;
-        }).join('');
+        logsToRender.forEach(log => {
+            const hours = computeWorkedHoursWithStandards(log.timeIn || '', log.timeOut || '');
+            const row = tableBody.insertRow();
+            row.insertCell().textContent = log.date || '-';
+            row.insertCell().textContent = log.timeIn || 'N/A';
+            row.insertCell().textContent = log.timeOut || 'N/A';
+
+            const grossCell = row.insertCell();
+            const grossStrong = document.createElement('strong');
+            grossStrong.textContent = (hours.grossHours || 0).toFixed(2);
+            grossCell.appendChild(grossStrong);
+
+            const breakCell = row.insertCell();
+            breakCell.className = 'glass-cell-break';
+            const breakStrong = document.createElement('strong');
+            breakStrong.textContent = (hours.breakHours || 0).toFixed(2);
+            breakCell.appendChild(breakStrong);
+
+            const netCell = row.insertCell();
+            netCell.className = 'glass-cell-rendered';
+            const netStrong = document.createElement('strong');
+            netStrong.textContent = (hours.netHours || 0).toFixed(2);
+            netCell.appendChild(netStrong);
+
+            row.insertCell().textContent = log.notes || '-';
+        });
     };
 
     window.applyEmployeeDailyLogsFilter = () => {
@@ -5478,42 +5335,102 @@
             </div>
         </div>
     </div>
+    <!-- Admin Create Employee Account Modal -->
+    <div id="createAccountModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="createAccountTitle" style="display: none; position: fixed; z-index: 1250; inset: 0; overflow-y: auto;">
+        <div class="modal-content" style="margin: 5vh auto; padding: 0; max-width: 680px; width: calc(100% - 24px);">
+            <div class="modal-header d-flex justify-content-between align-items-center p-3 px-4">
+                <h2 class="h5 mb-0" id="createAccountTitle" style="color: var(--glass-gold-bright);"><i class="fas fa-user-plus me-2" style="color: var(--glass-gold);"></i>Provision Employee Account</h2>
+                <button type="button" class="btn-close btn-close-white" aria-label="Close" onclick="closeCreateAccountModal()"></button>
+            </div>
+            <form id="createAccountForm" class="p-4" onsubmit="event.preventDefault(); submitCreateEmployeeAccount();">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="adminNewFirstName" class="form-label">First Name *</label>
+                        <input type="text" id="adminNewFirstName" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="adminNewMiddleName" class="form-label">Middle Name</label>
+                        <input type="text" id="adminNewMiddleName" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="adminNewLastName" class="form-label">Last Name *</label>
+                        <input type="text" id="adminNewLastName" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="adminNewEmail" class="form-label">Email Address *</label>
+                        <input type="email" id="adminNewEmail" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="adminNewPhone" class="form-label">Phone Number *</label>
+                        <input type="tel" id="adminNewPhone" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="adminNewUsername" class="form-label">Username *</label>
+                        <input type="text" id="adminNewUsername" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="adminNewPassword" class="form-label">Temporary Password *</label>
+                        <input type="password" id="adminNewPassword" class="form-control" placeholder="8+ chars, upper, lower, digit" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="adminNewRole" class="form-label">Role</label>
+                        <select id="adminNewRole" class="form-select">
+                            <option value="employee" selected>Employee</option>
+                            <option value="manager">Manager</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="adminNewDailyRate" class="form-label">Daily Rate (PHP)</label>
+                        <input type="number" id="adminNewDailyRate" class="form-control" value="800" min="0" step="1">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="adminNewTeamId" class="form-label">Team ID</label>
+                        <input type="text" id="adminNewTeamId" class="form-control" placeholder="e.g. litigation">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="adminNewPosition" class="form-label">Position / Title</label>
+                        <input type="text" id="adminNewPosition" class="form-control" placeholder="e.g. Paralegal, Associate">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="adminNewDepartment" class="form-label">Department</label>
+                        <input type="text" id="adminNewDepartment" class="form-control" placeholder="e.g. Litigation">
+                    </div>
+                </div>
+                <div class="modal-footer d-flex justify-content-end gap-2 mt-4 pt-3 px-0 pb-0">
+                    <button type="button" class="btn btn-secondary" onclick="closeCreateAccountModal()">Cancel</button>
+                    <button type="submit" id="submitCreateAccountBtn" class="btn btn-primary"><i class="fas fa-user-check me-1"></i>Create Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div> <!-- End mainApp -->
 
 <script src="sessionTimeout.js"></script>
 <script type="module">
-  // Import the functions you need from the SDKs you need
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-analytics.js";
-  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, deleteDoc, addDoc, writeBatch } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, deleteDoc, addDoc, writeBatch } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+  import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-functions.js";
+  import firebaseConfig from "./firebaseConfig.js";
+  import payrollEngine, {
+    getPhilippineMonthKey,
+    normalizeTimeToHourMinute,
+    computeWorkedHours
+  } from "./payrollEngine.js";
 
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  // SECURITY: Move sensitive keys to environment variables via .env file
-  const firebaseConfig = {
-    apiKey: window.FIREBASE_CONFIG?.apiKey || "AIzaSyAmBi8tP4r4zpr3_6y-4Ncek0yk1oLokOs",
-    authDomain: window.FIREBASE_CONFIG?.authDomain || "law-office-apps.firebaseapp.com",
-    projectId: window.FIREBASE_CONFIG?.projectId || "law-office-apps",
-    storageBucket: window.FIREBASE_CONFIG?.storageBucket || "law-office-apps.firebasestorage.app",
-    messagingSenderId: window.FIREBASE_CONFIG?.messagingSenderId || "2997240910",
-    appId: window.FIREBASE_CONFIG?.appId || "1:2997240910:web:d32c1c04f947fe34436f1f",
-    measurementId: window.FIREBASE_CONFIG?.measurementId || "G-R3P17HDL3G"
-  };
+  window.payrollEngine = payrollEngine;
 
-  // Initialize Firebase
   const app = initializeApp(firebaseConfig);
   const analytics = getAnalytics(app);
   const auth = getAuth(app);
   const db = getFirestore(app);
+  const functions = getFunctions(app);
 
-  // Make auth and db available globally
   window.auth = auth;
   window.db = db;
   window.signInWithEmailAndPassword = signInWithEmailAndPassword;
-  window.createUserWithEmailAndPassword = createUserWithEmailAndPassword;
   window.signOut = signOut;
   window.onAuthStateChanged = onAuthStateChanged;
   window.doc = doc;
@@ -5526,57 +5443,10 @@
   window.deleteDoc = deleteDoc;
   window.addDoc = addDoc;
   window.writeBatch = writeBatch;
+  window.callCreateEmployeeAccount = httpsCallable(functions, 'createEmployeeAccount');
+  window.callDeleteEmployeeAccount = httpsCallable(functions, 'deleteEmployeeAccount');
 
   window.userLoggedInThisSession = false;
-
-  // Silently create missing weekday daily_logs (08:00–17:00) for Jan 1 – Mar 15
-  // of the current year every time an employee logs in.
-  async function autoBackfillHistoricalLogs(uid) {
-    try {
-      const currentYear = String(new Date().getFullYear());
-      const startDate = `${currentYear}-01-01`;
-      const endDate   = `${currentYear}-03-15`;
-
-      const logsRef = collection(db, 'daily_logs');
-      // Use a single-field query (no composite index required) and filter dates client-side
-      const uidQuery = query(logsRef, where('uid', '==', uid));
-      const snap = await getDocs(uidQuery);
-
-      const existingDates = new Set();
-      snap.forEach((d) => {
-        const date = d.data().date;
-        if (date >= startDate && date <= endDate) existingDates.add(date);
-      });
-
-      const weekdays = [];
-      const cursor = new Date(`${startDate}T00:00:00Z`);
-      const last   = new Date(`${endDate}T00:00:00Z`);
-      while (cursor <= last) {
-        const day = cursor.getUTCDay();
-        if (day >= 1 && day <= 5) {
-          weekdays.push(cursor.toISOString().split('T')[0]);
-        }
-        cursor.setUTCDate(cursor.getUTCDate() + 1);
-      }
-
-      for (const dateStr of weekdays) {
-        if (existingDates.has(dateStr)) continue;
-        await addDoc(logsRef, {
-          uid,
-          userId: uid,
-          date:   dateStr,
-          timeIn: '08:00',
-          timeOut: '17:00',
-          note:   '',
-          createdAt: new Date(),
-          updatedAt: new Date()
-        });
-      }
-    } catch (err) {
-      // Silent – never disrupt the normal login flow
-      console.warn('autoBackfillHistoricalLogs:', err);
-    }
-  }
 
     async function syncMonthlyRecordsForUser(uid) {
         try {
@@ -5585,24 +5455,14 @@
             const snap = await getDocs(uidQuery);
             const monthlyBuckets = new Map();
 
-            const parseTimeValueToMinutes = (value) => {
-                if (typeof value !== 'string') return null;
-                const match = value.match(/^([01]\d|2[0-3]):([0-5]\d)/);
-                if (!match) return null;
-                return Number(match[1]) * 60 + Number(match[2]);
-            };
-
             snap.forEach((docSnap) => {
                 const data = docSnap.data();
                 if (typeof data.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) return;
                 if (!data.timeIn || !data.timeOut) return;
 
-                const inMinutes = parseTimeValueToMinutes(data.timeIn);
-                const outMinutes = parseTimeValueToMinutes(data.timeOut);
-                if (inMinutes === null || outMinutes === null || outMinutes <= inMinutes) return;
+                const hoursResult = computeWorkedHours(data.timeIn, data.timeOut);
+                if (hoursResult.netHours <= 0) return;
 
-                const durationHours = (outMinutes - inMinutes) / 60;
-                const netHours = Math.max(0, durationHours > 5 ? durationHours - 1 : durationHours);
                 const year = Number(data.date.slice(0, 4));
                 const month = data.date.slice(5, 7);
                 const monthKey = `${year}-${month}`;
@@ -5617,7 +5477,7 @@
                 }
 
                 const bucket = monthlyBuckets.get(monthKey);
-                bucket.totalHours += netHours;
+                bucket.totalHours += hoursResult.netHours;
                 bucket.daysWorked += 1;
             });
 
@@ -5633,7 +5493,6 @@
                         year: bucket.year,
                         monthKey,
                         totalHours: parseFloat(bucket.totalHours.toFixed(2)),
-                        totalSalary: 0,
                         daysWorked: bucket.daysWorked,
                         updatedAt: new Date(),
                         lastAutoSave: new Date()
@@ -5645,193 +5504,169 @@
         }
     }
 
+  window.syncMonthlyRecordsForUser = syncMonthlyRecordsForUser;
+
   // Auth state listener
   onAuthStateChanged(auth, (user) => {
-    console.log('Auth state changed:', user ? 'logged in' : 'logged out', user ? user.uid : '');
     if (user) {
-      // User is authenticated - show the app
       document.getElementById('authContainer').style.display = 'none';
       document.getElementById('mainApp').style.display = 'block';
       loadEmployeeData(user.uid).then(() => restoreInactivityDraft());
       
-      // Initialize session timeout manager (3 minutes of inactivity)
+      // Initialize session timeout manager (15 minutes of inactivity, synced across tabs)
       if (typeof SessionTimeoutManager !== 'undefined') {
         if (window.sessionTimeoutManager) {
           window.sessionTimeoutManager.destroy();
         }
-        window.sessionTimeoutManager = new SessionTimeoutManager(3);
+        window.sessionTimeoutManager = new SessionTimeoutManager(15);
         window.sessionTimeoutManager.init(
           () => {
-            // Logout callback
             logout('inactivity');
           },
           () => {
-                        // Warning callback - show modal only for authenticated users in main app view
-                        const isLoggedIn = !!auth.currentUser;
-                        const isMainAppVisible = document.getElementById('mainApp')?.style.display !== 'none';
-                        if (isLoggedIn && isMainAppVisible) {
-                            document.getElementById('inactivityWarningModal').style.display = 'flex';
-                        }
+            const isLoggedIn = !!auth.currentUser;
+            const isMainAppVisible = document.getElementById('mainApp')?.style.display !== 'none';
+            if (isLoggedIn && isMainAppVisible) {
+              document.getElementById('inactivityWarningModal').style.display = 'flex';
+            }
           }
         );
       }
     } else {
-            // Ensure session timeout is inactive on login screen
-            if (window.sessionTimeoutManager) {
-                window.sessionTimeoutManager.destroy();
-                window.sessionTimeoutManager = null;
-            }
+      if (window.sessionTimeoutManager) {
+        window.sessionTimeoutManager.destroy();
+        window.sessionTimeoutManager = null;
+      }
 
-            const warningModal = document.getElementById('inactivityWarningModal');
-            if (warningModal) {
-                warningModal.style.display = 'none';
-            }
+      const warningModal = document.getElementById('inactivityWarningModal');
+      if (warningModal) {
+        warningModal.style.display = 'none';
+      }
 
-      // No authenticated user - show login
       document.getElementById('authContainer').style.display = 'block';
       document.getElementById('mainApp').style.display = 'none';
     }
   });
 
-  // Make loadEmployeeData global
+  // Make loadEmployeeData global (reads canonical role from /users/{uid} first)
   window.loadEmployeeData = async (uid) => {
     window.currentUserRole = 'employee';
-    const docSnap = await getDoc(doc(db, 'employees', uid));
-    if (docSnap.exists()) {
-      const data = docSnap.data();
-      document.getElementById('empName').value = data.fullName || '';
-      
-      // Check user role and show/hide sections based on role
-      const userRole = data.role || 'employee';
-      window.currentUserRole = userRole;
-      console.log('User role:', userRole);
-      
-      if (userRole === 'manager' || userRole === 'admin') {
-        // Manager/Admin - show manager dashboard, hide employee timesheet sections
-        document.getElementById('managerDashboard').style.display = 'block';
-        document.getElementById('employeeSection').style.display = 'block';
-        document.getElementById('employeeTimesheetSection').style.display = 'none';
-        document.getElementById('employeeInfoNote').style.display = 'none';
-        document.getElementById('employeeActionBar').style.display = 'none !important';
-        // Load team members for managers/admins
-        await loadTeamMembers();
-      } else {
-        // Employee - show only their timesheet, hide manager dashboard
-        document.getElementById('managerDashboard').style.display = 'none';
-        document.getElementById('employeeSection').style.display = 'block';
-        document.getElementById('employeeTimesheetSection').style.display = 'block';
-        document.getElementById('employeeInfoNote').style.display = 'block';
-        document.getElementById('employeeActionBar').style.display = 'flex';
-        // Auto-create missing historical records silently on every login
-        await autoBackfillHistoricalLogs(uid);
-                await syncMonthlyRecordsForUser(uid);
-      }
+    const [empSnap, userSnap] = await Promise.all([
+      getDoc(doc(db, 'employees', uid)).catch(() => null),
+      getDoc(doc(db, 'users', uid)).catch(() => null)
+    ]);
+
+    const empData = empSnap && empSnap.exists() ? empSnap.data() : {};
+    const userData = userSnap && userSnap.exists() ? userSnap.data() : {};
+    const fullName = empData.fullName || [userData.firstName, userData.middleName, userData.lastName].filter(Boolean).join(' ');
+    document.getElementById('empName').value = fullName || '';
+
+    const userRole = userData.role || empData.role || 'employee';
+    window.currentUserRole = userRole;
+
+    const createBtn = document.getElementById('openCreateAccountBtn');
+    if (createBtn) {
+      createBtn.style.display = userRole === 'admin' ? 'inline-flex' : 'none';
     }
-    // Load daily logs when employee data is loaded
+
+    if (userRole === 'manager' || userRole === 'admin') {
+      document.getElementById('managerDashboard').style.display = 'block';
+      document.getElementById('employeeSection').style.display = 'block';
+      document.getElementById('employeeTimesheetSection').style.display = 'none';
+      document.getElementById('employeeInfoNote').style.display = 'none';
+      document.getElementById('employeeActionBar').style.setProperty('display', 'none', 'important');
+      await loadTeamMembers();
+    } else {
+      document.getElementById('managerDashboard').style.display = 'none';
+      document.getElementById('employeeSection').style.display = 'block';
+      document.getElementById('employeeTimesheetSection').style.display = 'block';
+      document.getElementById('employeeInfoNote').style.display = 'block';
+      document.getElementById('employeeActionBar').style.display = 'flex';
+      if (Number.isFinite(Number(empData.dailyRate)) && Number(empData.dailyRate) > 0) {
+        const rateInput = document.getElementById('dailyRate');
+        if (rateInput) rateInput.value = String(empData.dailyRate);
+      }
+      await syncMonthlyRecordsForUser(uid);
+    }
+
     await loadDailyLogs();
   };
 
-  // Function to load and display daily logs in the table
+  // Load current month's daily logs using filtered uid query, unified lunch overlap, and XSS-safe DOM nodes
   window.loadDailyLogs = async () => {
     const user = auth.currentUser;
     if (!user) return;
     
     try {
-            const now = new Date();
-            const utcTime = now.getTime() + now.getTimezoneOffset() * 60000;
-            const phTime = new Date(utcTime + 8 * 60 * 60 * 1000);
-            const currentMonthKey = `${phTime.getFullYear()}-${String(phTime.getMonth() + 1).padStart(2, '0')}`;
-      
-      // Fetch all daily_logs without where clause to avoid permission issues
+      const currentMonthKey = getPhilippineMonthKey(new Date());
       const logsRef = collection(db, 'daily_logs');
-      const snap = await getDocs(logsRef);
+      const snap = await getDocs(query(logsRef, where('uid', '==', user.uid)));
       
-      let records = [];
-      snap.forEach(doc => {
-        const data = doc.data();
-                                if (data.uid !== user.uid || typeof data.date !== 'string') {
-                                        return;
-                                }
-
-                                if (data.date.startsWith(currentMonthKey)) {
+      const records = [];
+      snap.forEach(docSnap => {
+        const data = docSnap.data();
+        if (typeof data.date === 'string' && data.date.startsWith(currentMonthKey)) {
           records.push(data);
         }
       });
       
-      // Sort by date ascending
       records.sort((a, b) => a.date.localeCompare(b.date));
       
-      // Populate the table
       const tbody = document.getElementById('timesheet-data-body');
-      tbody.innerHTML = '';
+      tbody.replaceChildren();
       
       if (records.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No daily logs found</td></tr>';
+        const emptyRow = tbody.insertRow();
+        const cell = emptyRow.insertCell();
+        cell.colSpan = 7;
+        cell.className = 'text-center text-muted';
+        cell.textContent = 'No daily logs found';
         return;
       }
 
-      // Helper functions for calculations
-      const calculateTotalHours = (timeIn, timeOut) => {
-        if (!timeIn || !timeOut) return 0;
-        const [inH, inM] = timeIn.split(':').map(Number);
-        const [outH, outM] = timeOut.split(':').map(Number);
-        const inMinutes = inH * 60 + inM;
-        const outMinutes = outH * 60 + outM;
-        const totalMinutes = outMinutes - inMinutes;
-        return totalMinutes / 60;
-      };
-
-            const normalizeTimeToHourMinute = (value) => {
-                if (typeof value !== 'string') return '';
-                const match = value.match(/^([01]\d|2[0-3]):([0-5]\d)/);
-                if (!match) return value;
-                return `${match[1]}:${match[2]}`;
-            };
-
-      const calculateBreakTime = (totalHours) => {
-        if (totalHours > 5) {
-          return 1; // 1 hour break
-        }
-        return 0; // No break
-      };
-
-      const calculateHoursRendered = (totalHours, breakTime) => {
-        return Math.max(0, totalHours - breakTime);
-      };
-
       records.forEach(record => {
-        const row = document.createElement('tr');
-        
-        // Format date (record.date is already in YYYY-MM-DD format in PH timezone)
+        const row = tbody.insertRow();
         const dateObj = new Date(record.date + 'T00:00:00');
         const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
-        
-        // Calculate total hours, break time, and hours rendered
-                const displayTimeIn = normalizeTimeToHourMinute(record.timeIn || '');
-                const displayTimeOut = normalizeTimeToHourMinute(record.timeOut || '');
-                const totalHours = calculateTotalHours(displayTimeIn, displayTimeOut);
-        const breakTime = calculateBreakTime(totalHours);
-        const hoursRendered = calculateHoursRendered(totalHours, breakTime);
-        
-        row.innerHTML = `
-          <td>${dateStr}</td>
-                    <td>${displayTimeIn || '-'}</td>
-                    <td>${displayTimeOut || '-'}</td>
-          <td><strong>${totalHours.toFixed(2)}</strong></td>
-          <td class="glass-cell-break"><strong>${breakTime}</strong></td>
-          <td class="glass-cell-rendered"><strong>${hoursRendered.toFixed(2)}</strong></td>
-          <td>${record.note || '-'}</td>
-        `;
-        tbody.appendChild(row);
+
+        const displayTimeIn = normalizeTimeToHourMinute(record.timeIn || '');
+        const displayTimeOut = normalizeTimeToHourMinute(record.timeOut || '');
+        const hours = computeWorkedHours(displayTimeIn, displayTimeOut);
+
+        row.insertCell().textContent = dateStr;
+        row.insertCell().textContent = displayTimeIn || '-';
+        row.insertCell().textContent = displayTimeOut || '-';
+
+        const grossCell = row.insertCell();
+        const grossStrong = document.createElement('strong');
+        grossStrong.textContent = hours.grossHours.toFixed(2);
+        grossCell.appendChild(grossStrong);
+
+        const breakCell = row.insertCell();
+        breakCell.className = 'glass-cell-break';
+        const breakStrong = document.createElement('strong');
+        breakStrong.textContent = hours.breakHours.toFixed(2);
+        breakCell.appendChild(breakStrong);
+
+        const netCell = row.insertCell();
+        netCell.className = 'glass-cell-rendered';
+        const netStrong = document.createElement('strong');
+        netStrong.textContent = hours.netHours.toFixed(2);
+        netCell.appendChild(netStrong);
+
+        row.insertCell().textContent = record.note || '-';
       });
     } catch (error) {
       console.error('Error loading daily logs:', error);
       const tbody = document.getElementById('timesheet-data-body');
-      tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Error loading logs</td></tr>';
+      tbody.replaceChildren();
+      const errRow = tbody.insertRow();
+      const cell = errRow.insertCell();
+      cell.colSpan = 7;
+      cell.className = 'text-center text-danger';
+      cell.textContent = 'Error loading logs';
     }
   };
-
-
 </script>
 </body>
 </html>

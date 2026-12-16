@@ -1,55 +1,98 @@
+/**
+ * Google Apps Script — Hardened Timesheet Email Relay
+ *
+ * SECURITY SETUP (Project Settings -> Script Properties):
+ *   1. API_SECRET         : Strong shared secret required in payload.apiSecret
+ *   2. ALLOWED_RECIPIENTS : Optional comma-separated list of approved HR/payroll emails
+ *   3. ALLOWED_DOMAINS    : Optional comma-separated list of approved email domains
+ */
 function doPost(e) {
   try {
-    // Parse the payload from the request
     let data;
-    
+
     if (e.postData && e.postData.contents) {
-      // Handle form-urlencoded payload
       const contents = e.postData.contents;
-      // Manually parse URL-encoded string: "payload=xxxx"
       const decoded = decodeURIComponent(contents);
       const payloadMatch = decoded.match(/payload=(.+)$/);
-      
+
       if (payloadMatch && payloadMatch[1]) {
         data = JSON.parse(payloadMatch[1]);
       } else {
         throw new Error('Could not parse payload from request');
       }
     } else if (e.parameter && e.parameter.payload) {
-      // Handle parameter-based payload
       data = JSON.parse(e.parameter.payload);
     } else {
       throw new Error('No payload found in request');
     }
-    
-    // Validate input
-    if (!data.recipientEmail || !data.pdfBase64) {
+
+    const props = PropertiesService.getScriptProperties();
+    const configuredSecret = (props.getProperty('API_SECRET') || '').trim();
+    if (configuredSecret && data.apiSecret !== configuredSecret) {
+      return ContentService.createTextOutput(
+        JSON.stringify({ success: false, error: 'Unauthorized request' })
+      ).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    const recipientEmail = String(data.recipientEmail || '').trim();
+    if (!recipientEmail || !data.pdfBase64) {
       return ContentService.createTextOutput(
         JSON.stringify({ success: false, error: 'Missing recipientEmail or pdfBase64' })
       ).setMimeType(ContentService.MimeType.JSON);
     }
 
-    // Convert base64 to blob
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail)) {
+      return ContentService.createTextOutput(
+        JSON.stringify({ success: false, error: 'Invalid recipient email format' })
+      ).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    const allowedRecipients = (props.getProperty('ALLOWED_RECIPIENTS') || '')
+      .split(',')
+      .map(function (v) { return v.trim().toLowerCase(); })
+      .filter(Boolean);
+    const allowedDomains = (props.getProperty('ALLOWED_DOMAINS') || '')
+      .split(',')
+      .map(function (v) { return v.trim().toLowerCase(); })
+      .filter(Boolean);
+
+    if (allowedRecipients.length > 0 || allowedDomains.length > 0) {
+      const lowerEmail = recipientEmail.toLowerCase();
+      const domain = lowerEmail.split('@')[1] || '';
+      const permitted = allowedRecipients.indexOf(lowerEmail) !== -1 ||
+                        allowedDomains.indexOf(domain) !== -1;
+      if (!permitted) {
+        return ContentService.createTextOutput(
+          JSON.stringify({ success: false, error: 'Recipient not permitted by firm policy' })
+        ).setMimeType(ContentService.MimeType.JSON);
+      }
+    }
+
+    const decodedBytes = Utilities.base64Decode(data.pdfBase64);
+    if (!decodedBytes || decodedBytes.length === 0 || decodedBytes.length > 5 * 1024 * 1024) {
+      return ContentService.createTextOutput(
+        JSON.stringify({ success: false, error: 'Invalid PDF size (max 5 MB)' })
+      ).setMimeType(ContentService.MimeType.JSON);
+    }
+
     const pdfBlob = Utilities.newBlob(
-      Utilities.base64Decode(data.pdfBase64),
+      decodedBytes,
       'application/pdf',
-      data.filename || 'timesheet.pdf'
+      String(data.filename || 'timesheet.pdf').replace(/[^a-zA-Z0-9._-]/g, '_')
     );
 
-    // Build email body
     const emailBody = `
-${data.message}
+${String(data.message || '').slice(0, 2000)}
 
 ---
-Employee: ${data.employeeName}
-Period: ${data.startDate} to ${data.endDate}
+Employee: ${String(data.employeeName || 'Employee').slice(0, 120)}
+Period: ${String(data.startDate || '')} to ${String(data.endDate || '')}
 Sent from: Law Office Timesheet App
 `;
 
-    // Send email with PDF attachment
     GmailApp.sendEmail(
-      data.recipientEmail,
-      data.subject || 'Timesheet Report',
+      recipientEmail,
+      String(data.subject || 'Timesheet Report').slice(0, 150),
       emailBody.trim(),
       {
         attachments: [pdfBlob]
@@ -59,10 +102,9 @@ Sent from: Law Office Timesheet App
     return ContentService.createTextOutput(
       JSON.stringify({
         success: true,
-        message: `Email sent to ${data.recipientEmail}`
+        message: `Email sent to ${recipientEmail}`
       })
     ).setMimeType(ContentService.MimeType.JSON);
-
   } catch (error) {
     Logger.log('Error:', error.toString());
     return ContentService.createTextOutput(

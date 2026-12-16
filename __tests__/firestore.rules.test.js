@@ -443,6 +443,108 @@ runIfEmulator('Firestore Security Rules', () => {
       role: 'manager'
     }, { merge: true }));
   });
+
+  test('employee cannot delete submitted or approved timesheets', async () => {
+    await seedUser('emp-1', 'employee', 'team-a');
+    await seedUser('manager-1', 'manager', 'team-a');
+
+    const employeeDb = testEnv.authenticatedContext('emp-1').firestore();
+    const managerDb = testEnv.authenticatedContext('manager-1').firestore();
+    const sheetId = '2026-04-01_2026-04-15';
+    const timesheetRef = doc(employeeDb, 'employees', 'emp-1', 'timesheets', sheetId);
+    const draft = validTimesheet();
+    await createDraft(employeeDb, sheetId, draft);
+
+    const submitted = {
+      ...draft,
+      approvalStatus: 'submitted',
+      submittedAt: new Date(),
+      reviewedAt: null,
+      reviewedBy: null,
+      reviewNote: '',
+      revisionNumber: 2
+    };
+    const submitBatch = writeBatch(employeeDb);
+    submitBatch.set(timesheetRef, submitted);
+    submitBatch.set(
+      doc(employeeDb, 'timesheet_audit', `${sheetId}_2`),
+      auditEvent('emp-1', sheetId, 'submitted', submitted, 2, draft)
+    );
+    await assertSucceeds(submitBatch.commit());
+
+    const deleteSubmittedBatch = writeBatch(employeeDb);
+    deleteSubmittedBatch.set(
+      doc(employeeDb, 'timesheet_audit', `${sheetId}_3`),
+      auditEvent('emp-1', sheetId, 'deleted', submitted, 3, submitted)
+    );
+    deleteSubmittedBatch.delete(timesheetRef);
+    await assertFails(deleteSubmittedBatch.commit());
+
+    const approved = {
+      ...submitted,
+      approvalStatus: 'approved',
+      reviewedAt: new Date(),
+      reviewedBy: 'manager-1',
+      revisionNumber: 3
+    };
+    const approveBatch = writeBatch(managerDb);
+    approveBatch.set(doc(managerDb, 'employees', 'emp-1', 'timesheets', sheetId), approved);
+    approveBatch.set(
+      doc(managerDb, 'timesheet_audit', `${sheetId}_3`),
+      auditEvent('emp-1', sheetId, 'approved', approved, 3, submitted, 'manager-1')
+    );
+    await assertSucceeds(approveBatch.commit());
+
+    const deleteApprovedBatch = writeBatch(employeeDb);
+    deleteApprovedBatch.set(
+      doc(employeeDb, 'timesheet_audit', `${sheetId}_4`),
+      auditEvent('emp-1', sheetId, 'deleted', approved, 4, approved)
+    );
+    deleteApprovedBatch.delete(timesheetRef);
+    await assertFails(deleteApprovedBatch.commit());
+  });
+
+  test('employee cannot tamper with dailyRate or delete daily logs', async () => {
+    await seedUser('emp-1', 'employee', 'team-a');
+    const empDb = testEnv.authenticatedContext('emp-1').firestore();
+
+    await assertFails(setDoc(doc(empDb, 'employees', 'emp-1'), {
+      dailyRate: 99999
+    }, { merge: true }));
+
+    await assertSucceeds(setDoc(doc(empDb, 'employees', 'emp-1'), {
+      position: 'Administrative Assistant'
+    }, { merge: true }));
+
+    await assertSucceeds(setDoc(doc(empDb, 'daily_logs', 'log-lock-1'), {
+      uid: 'emp-1',
+      userId: 'emp-1',
+      date: '2026-04-02',
+      timeIn: '08:00',
+      timeOut: '17:00',
+      note: ''
+    }));
+    await assertFails(deleteDoc(doc(empDb, 'daily_logs', 'log-lock-1')));
+  });
+
+  test('manager cannot read daily logs from employees on another team', async () => {
+    await seedUser('manager-a', 'manager', 'team-a');
+    await seedUser('emp-b', 'employee', 'team-b');
+
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), 'daily_logs', 'log-b'), {
+        uid: 'emp-b',
+        userId: 'emp-b',
+        date: '2026-04-02',
+        timeIn: '08:00',
+        timeOut: '17:00',
+        note: ''
+      });
+    });
+
+    const mgrDb = testEnv.authenticatedContext('manager-a').firestore();
+    await assertFails(getDoc(doc(mgrDb, 'daily_logs', 'log-b')));
+  });
 });
 
 describe('Firestore Security Rules (local Jest)', () => {

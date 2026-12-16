@@ -60,7 +60,7 @@ export function isValidEmail(email) {
 export function validatePassword(password) {
   const errors = [];
 
-  if (typeof password !== 'string') {
+  if (typeof password !== 'string' || password.length === 0) {
     errors.push('Password is required');
     return {
       isValid: false,
@@ -68,18 +68,16 @@ export function validatePassword(password) {
     };
   }
 
-  const normalizedPassword = password.trim();
-
-  if (normalizedPassword.length < 8) {
+  if (password.length < 8) {
     errors.push('Password must be at least 8 characters long');
   }
-  if (!/[A-Z]/.test(normalizedPassword)) {
+  if (!/[A-Z]/.test(password)) {
     errors.push('Password must contain at least one uppercase letter');
   }
-  if (!/[a-z]/.test(normalizedPassword)) {
+  if (!/[a-z]/.test(password)) {
     errors.push('Password must contain at least one lowercase letter');
   }
-  if (!/[0-9]/.test(normalizedPassword)) {
+  if (!/[0-9]/.test(password)) {
     errors.push('Password must contain at least one number');
   }
 
@@ -118,18 +116,12 @@ export function isValidPhoneNumber(phone) {
 export function sanitizeInput(input) {
   const safeInput = input == null ? '' : String(input);
 
-  if (typeof document === 'undefined') {
-    return safeInput
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  const div = document.createElement('div');
-  div.textContent = safeInput;
-  return div.innerHTML;
+  return safeInput
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 /**
@@ -203,9 +195,10 @@ export function getErrorMessage(error) {
     const authErrors = {
       'auth/email-already-in-use': 'This email is already registered.',
       'auth/invalid-email': 'Invalid email address.',
-      'auth/weak-password': 'Password is too weak.', 
-      'auth/user-not-found': 'User not found.',
-      'auth/wrong-password': 'Incorrect password.',
+      'auth/weak-password': 'Password is too weak.',
+      'auth/invalid-credential': 'Invalid username or password.',
+      'auth/user-not-found': 'Invalid username or password.',
+      'auth/wrong-password': 'Invalid username or password.',
       'auth/too-many-requests': 'Too many login attempts. Please try again later.',
       'auth/network-request-failed': 'Network error. Please check your connection.'
     };
