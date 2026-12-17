@@ -3,129 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile - Law Office</title>
-    
+    <title>Profile — Repol Law Office</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    
+
     <style>
-        body {
-            background: linear-gradient(135deg, #f0f4f8 0%, #e8ecf1 100%);
-            font-family: 'Poppins', sans-serif;
-            color: #2c3e50;
-        }
-
-        .legal-header {
-            background: linear-gradient(90deg, #1a2b4d 0%, #0f1419 100%);
-            color: #ffffff;
-            padding: 2rem 0;
-            border-bottom: 4px solid #d4af37;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
-        }
-
-        .firm-logo {
-            font-family: 'Playfair Display', serif;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            font-size: 1.5rem;
-            color: #d4af37;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-        }
-
-        .firm-logo-image {
-            height: 38px;
-            width: auto;
-            object-fit: contain;
-            display: block;
-        }
-
-        .firm-logo-fallback-icon {
-            color: #d4af37;
-        }
-
-        .firm-tagline {
-            font-size: 0.85rem;
-            letter-spacing: 1px;
-            color: #b8aaa0;
-            text-transform: uppercase;
-        }
-
-        .card {
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-            border-top: 5px solid #d4af37;
-            margin-bottom: 2rem;
-        }
-
-        .card-header {
-            background: linear-gradient(90deg, #1a2b4d 0%, #2a3f5f 100%);
-            color: #d4af37;
-            font-family: 'Playfair Display', serif;
-            font-weight: 700;
-            font-size: 1rem;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            border: none;
-        }
-
-        .form-label {
-            color: #1a2b4d;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-
-        .form-control, .form-select {
-            border: 2px solid #d4af37;
-            border-radius: 8px;
-            padding: 0.75rem;
-            font-size: 0.95rem;
-        }
-
-        .form-control:focus, .form-select:focus {
-            border-color: #d4af37;
-            box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.25);
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #d4af37 0%, #c19a3d 100%);
-            color: #1a2b4d;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 30px;
-            text-transform: uppercase;
-            font-size: 0.9rem;
-            letter-spacing: 1px;
-            font-weight: 700;
-            transition: all 0.3s ease;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
-            background: linear-gradient(135deg, #c19a3d 0%, #b8903b 100%);
-            color: #1a2b4d;
-        }
-
-        .btn-secondary {
-            background: #6c757d;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 30px;
-            text-transform: uppercase;
-            font-size: 0.9rem;
-            letter-spacing: 1px;
-            font-weight: 700;
-        }
-
-        .btn-secondary:hover {
-            background: #5a6268;
-        }
-
         .password-input-group {
             position: relative;
             display: flex;
@@ -133,250 +17,42 @@
         }
 
         .password-input-group .form-control {
-            padding-right: 40px;
+            padding-right: 44px;
         }
 
         .password-toggle-icon {
             position: absolute;
-            right: 12px;
+            right: 8px;
             cursor: pointer;
-            color: #1a2b4d;
-            font-size: 1.1rem;
-            transition: all 0.2s ease;
+            font-size: 1rem;
             z-index: 10;
             user-select: none;
         }
 
-        .password-toggle-icon:hover {
-            color: #d4af37;
-            transform: scale(1.15);
-        }
-
-        .profile-password-toggle {
-            border: 0;
-            background: transparent;
-            color: #1a2b4d;
-            cursor: pointer;
-            padding: 0.25rem 0.5rem;
-        }
-
         .password-feedback {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             margin-top: 0.35rem;
             display: none;
+            font-weight: 600;
         }
 
         .password-feedback.show {
             display: block;
         }
 
-        .password-feedback.strong {
-            color: #28a745;
-        }
-
-        .password-feedback.medium {
-            color: #ffc107;
-        }
-
-        .password-feedback.weak {
-            color: #dc3545;
-        }
-
-        .password-strength-bar {
-            height: 3px;
-            margin-top: 0.35rem;
-            border-radius: 2px;
-            display: none;
-            background: #dc3545;
-        }
-
-        .password-strength-bar.show {
-            display: block;
-        }
-
-        .password-strength-bar.strong {
-            background: #28a745;
-        }
-
-        .password-strength-bar.medium {
-            background: #ffc107;
-        }
-
-        .profile-icon {
-            width: 100px;
-            height: 100px;
-            background: linear-gradient(135deg, #1a2b4d 0%, #2a3f5f 100%);
-            border-radius: 50%;
+        .alert-custom {
+            border-radius: 12px;
+            padding: 0.9rem 1.15rem;
+            margin-bottom: 1.25rem;
+            font-weight: 600;
+            font-size: 0.92rem;
             display: flex;
             align-items: center;
-            justify-content: center;
-            color: #d4af37;
-            font-size: 3rem;
-            margin: 0 auto 2rem;
-            border: 3px solid #d4af37;
-        }
-
-        .section-header {
-            color: #1a2b4d;
-            font-family: 'Playfair Display', serif;
-            font-weight: 700;
-            font-size: 1.3rem;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            margin-bottom: 1.5rem;
-        }
-
-        .info-box {
-            background: #f8f9fa;
-            padding: 1rem;
-            border-radius: 8px;
-            border-left: 4px solid #d4af37;
-            margin-bottom: 1rem;
-        }
-
-        .info-label {
-            color: #6c757d;
-            font-size: 0.85rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .info-value {
-            color: #1a2b4d;
-            font-weight: 700;
-            font-size: 1.1rem;
-            margin-top: 0.25rem;
-        }
-
-        .alert-custom {
-            border: none;
-            border-radius: 8px;
-            border-left: 4px solid;
-            padding: 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .alert-success-custom {
-            background-color: #d4edda;
-            color: #155724;
-            border-color: #28a745;
-        }
-
-        .alert-danger-custom {
-            background-color: #f8d7da;
-            color: #721c24;
-            border-color: #f5c6cb;
-        }
-
-        .back-link {
-            color: #d4af37;
-            text-decoration: none;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 1.5rem;
-            transition: all 0.3s ease;
-        }
-
-        .back-link:hover {
-            color: #c19a3d;
-            transform: translateX(-3px);
-        }
-
-        @media (max-width: 768px) {
-            .legal-header {
-                padding: 1.25rem 0;
-            }
-
-            .legal-header .container {
-                flex-direction: column;
-                align-items: flex-start !important;
-                gap: 0.75rem;
-            }
-
-            .firm-logo {
-                font-size: 1.1rem;
-                letter-spacing: 1.2px;
-            }
-
-            .firm-logo-image {
-                height: 30px;
-            }
-
-            .firm-tagline {
-                font-size: 0.72rem;
-            }
-
-            .card.p-5 {
-                padding: 1.25rem !important;
-            }
-
-            .profile-icon {
-                width: 78px;
-                height: 78px;
-                font-size: 2.2rem;
-                margin-bottom: 1.25rem;
-            }
-
-            .section-header {
-                font-size: 1.05rem;
-            }
-
-            #profileForm .d-flex.gap-3,
-            #passwordForm .d-flex.gap-3 {
-                flex-direction: column;
-                align-items: stretch !important;
-            }
-
-            #profileForm .btn,
-            #passwordForm .btn {
-                width: 100%;
-            }
-
-            .info-value {
-                font-size: 1rem;
-                word-break: break-word;
-            }
-        }
-
-        @media (max-width: 380px) {
-            .card.p-5 {
-                padding: 1rem !important;
-            }
-
-            .back-link {
-                font-size: 0.85rem;
-            }
-
-            .section-header {
-                font-size: 0.95rem;
-                margin-bottom: 1rem;
-            }
-
-            .form-label {
-                font-size: 0.82rem;
-            }
-
-            .form-control,
-            .form-select {
-                padding: 0.62rem;
-                font-size: 0.88rem;
-            }
-
-            .btn-primary,
-            .btn-secondary {
-                font-size: 0.78rem;
-                letter-spacing: 0.6px;
-                padding: 9px 14px;
-            }
+            gap: 0.65rem;
         }
 
         @media (hover: none) and (pointer: coarse) {
             .btn,
-            .btn-primary,
-            .btn-secondary,
             button,
             .password-toggle-icon {
                 min-height: 44px;
@@ -384,21 +60,13 @@
 
             .form-control,
             .form-select,
-            input[type="text"],
-            input[type="email"],
-            input[type="password"],
-            input[type="tel"],
-            input[type="date"],
-            select,
+            input,
             textarea {
                 min-height: 44px;
             }
 
             .password-toggle-icon {
                 min-width: 44px;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
             }
         }
     </style>
@@ -406,173 +74,278 @@
 </head>
 <body>
 <a href="#mainContent" class="skip-link">Skip to main content</a>
+<div id="profileSrAnnouncer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <header class="legal-header mb-4" role="banner">
-    <div class="container d-flex justify-content-between align-items-center">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div>
             <div class="firm-logo">
                 <img src="assets/logo.jpg" alt="Repol Law Office Logo" class="firm-logo-image" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
                 <i class="fas fa-gavel firm-logo-fallback-icon" aria-hidden="true" style="display:none;"></i>
                 <span>Repol Law Office</span>
             </div>
-            <div class="firm-tagline">Employee Profile</div>
+            <div class="firm-tagline">Executive Staff Profile</div>
         </div>
-        <div class="text-end">
-            <span id="currentDate" class="badge bg-warning text-dark" style="font-weight: 700; font-size: 0.9rem;" aria-label="Current date"></span>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span id="currentDate" class="badge bg-warning text-dark" style="font-weight: 700; font-size: 0.85rem;" aria-label="Current date"></span>
+            <a href="index.html" class="back-link mb-0">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Portal
+            </a>
         </div>
     </div>
 </header>
 
-<main class="container" id="mainContent" tabindex="-1" style="display: none;">
-    <a href="index.html" class="back-link">
-        <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Calendar &amp; Timesheet
-    </a>
-
+<main class="container pb-5" id="mainContent" tabindex="-1" style="display: none;">
     <!-- Alert Messages -->
     <div id="alertContainer" aria-live="polite" aria-atomic="true"></div>
 
-    <div class="card p-5">
-        <div class="profile-icon" aria-hidden="true">
-            <i class="fas fa-user-circle"></i>
+    <!-- Executive Profile Hero Card -->
+    <section class="card profile-hero-card mb-4" aria-labelledby="profileHeroName">
+        <div class="profile-cover-banner" aria-hidden="true">
+            <div class="profile-cover-pattern"></div>
         </div>
 
-        <h1 class="section-header text-center">Edit Your Profile</h1>
-
-        <!-- Read-Only Information Section -->
-        <div class="row mb-4">
-            <div class="col-md-4">
-                <div class="info-box">
-                    <div class="info-label">Email Address</div>
-                    <div class="info-value" id="emailDisplay">-</div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="info-box">
-                    <div class="info-label">Username</div>
-                    <div class="info-value" id="usernameDisplay">-</div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="info-box">
-                    <div class="info-label">Password</div>
-                    <div class="d-flex align-items-center gap-2">
-                        <div class="info-value" id="passwordDisplay">********</div>
-                        <button type="button" class="profile-password-toggle" id="profilePasswordToggle"
-                            onclick="toggleProfilePasswordVisibility()" aria-label="Show password information"
-                            title="Show password information">
-                            <i class="fas fa-eye" aria-hidden="true"></i>
-                        </button>
+        <div class="profile-hero-body">
+            <div class="profile-hero-left">
+                <!-- Interactive Portrait Avatar + Drag & Drop -->
+                <div id="avatarDropZone" class="profile-avatar-wrapper" title="Click or drag a photo to update your profile picture">
+                    <div class="profile-avatar-frame" id="profileAvatarFrame">
+                        <img id="profilePhotoImg" class="profile-avatar-img" alt="Your profile portrait" style="display: none;">
+                        <span id="profileInitialsFallback" class="profile-avatar-initials" aria-hidden="true">RL</span>
                     </div>
-                    <small class="text-muted">For security, the existing password cannot be retrieved.</small>
+                    <button type="button" id="avatarCameraBtn" class="avatar-camera-btn" aria-label="Upload or change profile photo" onclick="triggerPhotoPicker()">
+                        <i class="fas fa-camera" aria-hidden="true"></i>
+                    </button>
+                    <input type="file" id="profilePhotoInput" accept="image/jpeg,image/png,image/webp,image/gif" class="visually-hidden" aria-label="Choose profile photo image file" onchange="handlePhotoFileSelected(event)">
                 </div>
+
+                <div class="profile-hero-identity">
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <h1 id="profileHeroName" class="profile-hero-name mb-0">Staff Member</h1>
+                        <span id="profileRoleBadge" class="employee-role role-employee">Employee</span>
+                    </div>
+                    <p id="profileHeroSubtitle" class="profile-hero-subtitle mb-1">Repol Law Office</p>
+                    <div class="profile-hero-meta">
+                        <span><i class="fas fa-envelope" aria-hidden="true"></i> <span id="heroEmailText">-</span></span>
+                        <span><i class="fas fa-calendar-check" aria-hidden="true"></i> Joined <span id="heroJoinedText">-</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-photo-actions">
+                <button type="button" id="uploadPhotoBtn" class="btn btn-primary btn-sm" onclick="triggerPhotoPicker()">
+                    <i class="fas fa-upload me-1" aria-hidden="true"></i> Upload Photo
+                </button>
+                <button type="button" id="removePhotoBtn" class="btn btn-outline-danger btn-sm" onclick="removeProfilePhoto()" style="display: none;">
+                    <i class="fas fa-trash-alt me-1" aria-hidden="true"></i> Remove
+                </button>
+                <div class="profile-photo-hint">JPG, PNG, or WEBP &middot; Auto-cropped portrait</div>
             </div>
         </div>
+    </section>
 
-        <!-- Editable Profile Information -->
-        <form id="profileForm">
-            <div class="row mb-3">
-                <div class="col-md-4">
-                    <label for="firstName" class="form-label">First Name</label>
-                    <input type="text" class="form-control" id="firstName" required>
-                </div>
-                <div class="col-md-4">
-                    <label for="middleName" class="form-label">Middle Name</label>
-                    <input type="text" class="form-control" id="middleName">
-                </div>
-                <div class="col-md-4">
-                    <label for="lastName" class="form-label">Last Name</label>
-                    <input type="text" class="form-control" id="lastName" required>
-                </div>
-            </div>
+    <!-- Two-Column Executive Content -->
+    <div class="row g-4 align-items-start">
+        <!-- Left Sidebar: Account Overview & Completeness -->
+        <div class="col-lg-4">
+            <section class="card p-4 mb-4" aria-labelledby="accountOverviewHeading">
+                <h2 id="accountOverviewHeading" class="section-header mb-3">
+                    <i class="fas fa-id-badge" aria-hidden="true"></i> Account Overview
+                </h2>
 
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    <label for="phoneNumber" class="form-label">Phone Number</label>
-                    <input type="tel" class="form-control" id="phoneNumber" required>
+                <!-- Profile Completeness Meter -->
+                <div class="profile-completeness-box mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="small fw-bold" style="color: var(--glass-text);">Profile Completeness</span>
+                        <span id="completenessPercent" class="small fw-bold" style="color: var(--glass-gold-deep);">0%</span>
+                    </div>
+                    <div class="profile-progress-track" role="progressbar" aria-label="Profile completeness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="completenessBarTrack">
+                        <div id="completenessBarFill" class="profile-progress-fill" style="width: 0%;"></div>
+                    </div>
+                    <small id="completenessHint" class="text-muted d-block mt-1">Add a photo and complete your details.</small>
                 </div>
-                <div class="col-md-6">
-                    <label for="position" class="form-label">Position / Job Title</label>
-                    <input type="text" class="form-control" id="position" placeholder="e.g., Attorney, Paralegal">
+
+                <!-- Structured Read-Only Metadata -->
+                <dl class="profile-meta-list mb-0">
+                    <div class="profile-meta-row">
+                        <dt><i class="fas fa-envelope" aria-hidden="true"></i> Email</dt>
+                        <dd id="emailDisplay">-</dd>
+                    </div>
+                    <div class="profile-meta-row">
+                        <dt><i class="fas fa-at" aria-hidden="true"></i> Username</dt>
+                        <dd id="usernameDisplay">-</dd>
+                    </div>
+                    <div class="profile-meta-row">
+                        <dt><i class="fas fa-shield-halved" aria-hidden="true"></i> Access Role</dt>
+                        <dd id="roleDisplay">Employee</dd>
+                    </div>
+                    <div class="profile-meta-row">
+                        <dt><i class="fas fa-calendar-day" aria-hidden="true"></i> Date Joined</dt>
+                        <dd id="dateJoinedDisplay">-</dd>
+                    </div>
+                    <div class="profile-meta-row">
+                        <dt><i class="fas fa-lock" aria-hidden="true"></i> Password</dt>
+                        <dd><span class="text-success fw-semibold">Protected</span></dd>
+                    </div>
+                </dl>
+
+                <hr class="my-3">
+
+                <div class="d-grid gap-2">
+                    <a href="index.html" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-calendar-days me-1" aria-hidden="true"></i> Go to Portal Dashboard
+                    </a>
+                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="logoutFromProfile()">
+                        <i class="fas fa-sign-out-alt me-1" aria-hidden="true"></i> Sign Out
+                    </button>
                 </div>
-            </div>
+            </section>
+        </div>
 
-            <div class="row mb-4">
-                <div class="col-md-6">
-                    <label for="department" class="form-label">Department</label>
-                    <input type="text" class="form-control" id="department" placeholder="e.g., Litigation, Corporate">
-                </div>
-                <div class="col-md-6">
-                    <label for="dateJoined" class="form-label">Date Joined (Read-Only)</label>
-                    <input type="text" class="form-control readonly-input" id="dateJoined" readonly>
-                </div>
-            </div>
-
-            <div class="d-flex gap-3 justify-content-center">
-                <button type="button" class="btn btn-primary" onclick="updateProfile()">
-                    <i class="fas fa-save"></i> Save Changes
-                </button>
-                <button type="button" class="btn btn-secondary" onclick="resetForm()">
-                    <i class="fas fa-undo"></i> Cancel
-                </button>
-            </div>
-        </form>
-
-        <hr class="my-5">
-
-        <!-- Change Password Section -->
-        <h2 class="section-header">Change Password</h2>
-        <form id="passwordForm" onsubmit="event.preventDefault(); changePassword();">
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    <label for="currentPassword" class="form-label">Current Password</label>
-                    <div class="password-input-group">
-                        <input type="password" class="form-control" id="currentPassword" autocomplete="current-password" required>
-                        <button type="button" class="password-toggle-icon" aria-label="Show or hide current password" onclick="togglePasswordVisibility('currentPassword', this)">
-                            <i class="fas fa-eye" aria-hidden="true"></i>
-                        </button>
+        <!-- Right Column: Editable Profile & Security Settings -->
+        <div class="col-lg-8">
+            <!-- Personal & Professional Information -->
+            <section class="card p-4 mb-4" aria-labelledby="personalInfoHeading">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                        <h2 id="personalInfoHeading" class="section-header mb-1">
+                            <i class="fas fa-user-pen" aria-hidden="true"></i> Personal &amp; Professional Details
+                        </h2>
+                        <p class="small text-muted mb-0">Keep your contact information and office title accurate for firm records.</p>
                     </div>
                 </div>
-            </div>
 
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    <label for="newPassword" class="form-label">New Password</label>
-                    <div class="password-input-group">
-                        <input type="password" class="form-control" id="newPassword" autocomplete="new-password" required oninput="validateNewPassword()">
-                        <button type="button" class="password-toggle-icon" aria-label="Show or hide new password" onclick="togglePasswordVisibility('newPassword', this)">
-                            <i class="fas fa-eye" aria-hidden="true"></i>
+                <form id="profileForm" onsubmit="event.preventDefault(); updateProfile();">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="firstName" class="form-label">First Name *</label>
+                            <input type="text" class="form-control" id="firstName" autocomplete="given-name" required oninput="updateLiveProfileSummary()">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="middleName" class="form-label">Middle Name</label>
+                            <input type="text" class="form-control" id="middleName" autocomplete="additional-name" oninput="updateLiveProfileSummary()">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="lastName" class="form-label">Last Name *</label>
+                            <input type="text" class="form-control" id="lastName" autocomplete="family-name" required oninput="updateLiveProfileSummary()">
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="phoneNumber" class="form-label">Phone Number *</label>
+                            <input type="tel" class="form-control" id="phoneNumber" autocomplete="tel" placeholder="+63 917 000 0000" required oninput="updateLiveProfileSummary()">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="position" class="form-label">Position / Job Title</label>
+                            <input type="text" class="form-control" id="position" placeholder="e.g., Associate Attorney, Paralegal" oninput="updateLiveProfileSummary()">
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="department" class="form-label">Department / Practice Group</label>
+                            <input type="text" class="form-control" id="department" placeholder="e.g., Litigation, Corporate, Admin" oninput="updateLiveProfileSummary()">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="dateJoined" class="form-label">Date Joined (Read-Only)</label>
+                            <input type="text" class="form-control readonly-input" id="dateJoined" readonly>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="bio" class="form-label mb-0">Professional Bio / Practice Focus</label>
+                            <small id="bioCharCount" class="text-muted tabular-nums">0 / 300</small>
+                        </div>
+                        <textarea class="form-control" id="bio" rows="3" maxlength="300" placeholder="Brief summary of your role, practice areas, or office responsibilities..." oninput="updateLiveProfileSummary()"></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-end flex-wrap pt-2 border-top">
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                            <i class="fas fa-rotate-left me-1" aria-hidden="true"></i> Reset
+                        </button>
+                        <button type="submit" id="saveProfileBtn" class="btn btn-primary">
+                            <i class="fas fa-floppy-disk me-1" aria-hidden="true"></i> Save Profile Changes
                         </button>
                     </div>
-                    <div class="password-strength-bar" id="passwordStrengthBar" aria-hidden="true"></div>
-                    <div class="password-feedback" id="passwordFeedback" aria-live="polite"></div>
-                </div>
-                <div class="col-md-6">
-                    <label for="confirmPassword" class="form-label">Confirm New Password</label>
-                    <div class="password-input-group">
-                        <input type="password" class="form-control" id="confirmPassword" autocomplete="new-password" required oninput="validateConfirmPassword()">
-                        <button type="button" class="password-toggle-icon" aria-label="Show or hide confirm password" onclick="togglePasswordVisibility('confirmPassword', this)">
-                            <i class="fas fa-eye" aria-hidden="true"></i>
+                </form>
+            </section>
+
+            <!-- Security & Password Section -->
+            <section class="card p-4 mb-0" aria-labelledby="securitySectionHeading">
+                <h2 id="securitySectionHeading" class="section-header mb-1">
+                    <i class="fas fa-key" aria-hidden="true"></i> Security &amp; Password
+                </h2>
+                <p class="small text-muted mb-3">Use a strong password with at least 8 characters, uppercase, lowercase, and a number.</p>
+
+                <form id="passwordForm" onsubmit="event.preventDefault(); changePassword();">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="currentPassword" class="form-label">Current Password *</label>
+                            <div class="password-input-group">
+                                <input type="password" class="form-control" id="currentPassword" autocomplete="current-password" required>
+                                <button type="button" class="password-toggle-icon" aria-label="Show or hide current password" aria-pressed="false" onclick="togglePasswordVisibility('currentPassword', this)">
+                                    <i class="fas fa-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="newPassword" class="form-label">New Password *</label>
+                            <div class="password-input-group">
+                                <input type="password" class="form-control" id="newPassword" autocomplete="new-password" required oninput="validateNewPassword()">
+                                <button type="button" class="password-toggle-icon" aria-label="Show or hide new password" aria-pressed="false" onclick="togglePasswordVisibility('newPassword', this)">
+                                    <i class="fas fa-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div class="pw-meter-segments mt-2" id="pwMeterSegments" aria-hidden="true">
+                                <span class="pw-seg"></span>
+                                <span class="pw-seg"></span>
+                                <span class="pw-seg"></span>
+                                <span class="pw-seg"></span>
+                            </div>
+                            <div class="password-feedback" id="passwordFeedback" aria-live="polite"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="confirmPassword" class="form-label">Confirm New Password *</label>
+                            <div class="password-input-group">
+                                <input type="password" class="form-control" id="confirmPassword" autocomplete="new-password" required oninput="validateConfirmPassword()">
+                                <button type="button" class="password-toggle-icon" aria-label="Show or hide confirm password" aria-pressed="false" onclick="togglePasswordVisibility('confirmPassword', this)">
+                                    <i class="fas fa-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div class="password-feedback" id="confirmFeedback" aria-live="polite"></div>
+                        </div>
+                    </div>
+
+                    <ul class="pw-checklist mb-4" aria-label="Password requirements">
+                        <li id="pwRuleLen"><i class="fas fa-circle-dot" aria-hidden="true"></i> At least 8 characters</li>
+                        <li id="pwRuleUpper"><i class="fas fa-circle-dot" aria-hidden="true"></i> Uppercase letter (A–Z)</li>
+                        <li id="pwRuleLower"><i class="fas fa-circle-dot" aria-hidden="true"></i> Lowercase letter (a–z)</li>
+                        <li id="pwRuleNum"><i class="fas fa-circle-dot" aria-hidden="true"></i> At least one number (0–9)</li>
+                    </ul>
+
+                    <div class="d-flex gap-2 justify-content-end flex-wrap pt-2 border-top">
+                        <button type="button" class="btn btn-secondary" onclick="resetPasswordForm()">
+                            <i class="fas fa-eraser me-1" aria-hidden="true"></i> Clear
+                        </button>
+                        <button type="submit" id="updatePasswordBtn" class="btn btn-primary">
+                            <i class="fas fa-shield-check me-1" aria-hidden="true"></i> Update Password
                         </button>
                     </div>
-                    <div class="password-feedback" id="confirmFeedback" aria-live="polite"></div>
-                </div>
-            </div>
-
-            <div class="d-flex gap-3 justify-content-center">
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-key" aria-hidden="true"></i> Update Password
-                </button>
-                <button type="button" class="btn btn-secondary" onclick="resetPasswordForm()">
-                    <i class="fas fa-undo" aria-hidden="true"></i> Cancel
-                </button>
-            </div>
-        </form>
+                </form>
+            </section>
+        </div>
     </div>
 </main>
 
-<div id="authLoading" style="display: none; text-align: center; padding: 3rem; color: #d4af37; font-size: 1.2rem;">
-    <div class="spinner-border text-warning" role="status"></div>
-    <br>Checking authentication...
+<div id="authLoading" style="text-align: center; padding: 4rem 1rem; color: var(--glass-gold-deep); font-size: 1.05rem;">
+    <div class="spinner-border text-warning mb-2" role="status"></div>
+    <div>Loading your profile...</div>
 </div>
 
 <script src="sessionTimeout.js"></script>
@@ -587,9 +360,21 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    const MAX_RAW_PHOTO_BYTES = 10 * 1024 * 1024; // 10 MB input cap
+    const MAX_DATAURL_CHARS = 115000; // safely below 120k Firestore rule cap
+    const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+
     let currentUser = null;
     let currentUserRole = 'employee';
+    let currentPhotoDataUrl = '';
     let sessionManager = null;
+
+    function announceSr(msg) {
+        const el = document.getElementById('profileSrAnnouncer');
+        if (!el) return;
+        el.textContent = '';
+        setTimeout(() => { el.textContent = String(msg || ''); }, 30);
+    }
 
     function formatDisplayDate(dateObj) {
         if (!dateObj || Number.isNaN(dateObj.getTime())) return 'N/A';
@@ -604,21 +389,270 @@
     function normalizePositionByRole(position, role) {
         const rawPosition = String(position || '').trim();
         const normalizedRole = String(role || '').toLowerCase();
-
         if (normalizedRole === 'manager' || normalizedRole === 'admin') {
             return rawPosition;
         }
-
         if (/(^|\s)(manager|admin)(\s|$)/i.test(rawPosition)) {
             return rawPosition.replace(/(^|\s)(manager|admin)(?=\s|$)/ig, '$1Employee').trim();
         }
-
         return rawPosition;
+    }
+
+    function computeInitials(firstName, lastName, email) {
+        const a = String(firstName || '').trim().charAt(0);
+        const b = String(lastName || '').trim().charAt(0);
+        if (a || b) return (a + b).toUpperCase();
+        const emailChar = String(email || 'U').trim().charAt(0);
+        return emailChar.toUpperCase();
+    }
+
+    function isSafeImageDataUrl(val) {
+        return typeof val === 'string' &&
+            val.length > 0 &&
+            val.length <= MAX_DATAURL_CHARS &&
+            /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(val);
+    }
+
+    function renderAvatarUI(photoUrl, firstName, lastName, email) {
+        const imgEl = document.getElementById('profilePhotoImg');
+        const initialsEl = document.getElementById('profileInitialsFallback');
+        const removeBtn = document.getElementById('removePhotoBtn');
+
+        if (initialsEl) {
+            initialsEl.textContent = computeInitials(firstName, lastName, email);
+        }
+
+        if (isSafeImageDataUrl(photoUrl)) {
+            if (imgEl) {
+                imgEl.src = photoUrl;
+                imgEl.style.display = 'block';
+            }
+            if (initialsEl) initialsEl.style.display = 'none';
+            if (removeBtn) removeBtn.style.display = 'inline-flex';
+        } else {
+            if (imgEl) {
+                imgEl.removeAttribute('src');
+                imgEl.style.display = 'none';
+            }
+            if (initialsEl) initialsEl.style.display = 'flex';
+            if (removeBtn) removeBtn.style.display = 'none';
+        }
+    }
+
+    window.updateLiveProfileSummary = function() {
+        const firstName = document.getElementById('firstName')?.value.trim() || '';
+        const middleName = document.getElementById('middleName')?.value.trim() || '';
+        const lastName = document.getElementById('lastName')?.value.trim() || '';
+        const phoneNumber = document.getElementById('phoneNumber')?.value.trim() || '';
+        const position = document.getElementById('position')?.value.trim() || '';
+        const department = document.getElementById('department')?.value.trim() || '';
+        const bio = document.getElementById('bio')?.value || '';
+
+        const fullName = [firstName, middleName, lastName].filter(Boolean).join(' ') || 'Staff Member';
+        const heroName = document.getElementById('profileHeroName');
+        const heroSubtitle = document.getElementById('profileHeroSubtitle');
+        const bioCount = document.getElementById('bioCharCount');
+
+        if (heroName) heroName.textContent = fullName;
+        if (heroSubtitle) {
+            const parts = [position, department].filter(Boolean);
+            heroSubtitle.textContent = parts.length > 0 ? parts.join(' · ') : 'Repol Law Office';
+        }
+        if (bioCount) bioCount.textContent = `${bio.length} / 300`;
+
+        renderAvatarUI(currentPhotoDataUrl, firstName, lastName, currentUser?.email || '');
+
+        // Completeness score across 6 professional profile checkpoints
+        const checks = [
+            { done: isSafeImageDataUrl(currentPhotoDataUrl), label: 'a profile photo' },
+            { done: Boolean(firstName && lastName), label: 'your full name' },
+            { done: Boolean(phoneNumber), label: 'a phone number' },
+            { done: Boolean(position), label: 'your position' },
+            { done: Boolean(department), label: 'your department' },
+            { done: Boolean(bio.trim()), label: 'a short bio' }
+        ];
+        const completed = checks.filter((c) => c.done).length;
+        const pct = Math.round((completed / checks.length) * 100);
+        const pctEl = document.getElementById('completenessPercent');
+        const fillEl = document.getElementById('completenessBarFill');
+        const trackEl = document.getElementById('completenessBarTrack');
+        const hintEl = document.getElementById('completenessHint');
+
+        if (pctEl) pctEl.textContent = `${pct}%`;
+        if (fillEl) fillEl.style.width = `${pct}%`;
+        if (trackEl) trackEl.setAttribute('aria-valuenow', String(pct));
+        if (hintEl) {
+            const nextMissing = checks.find((c) => !c.done);
+            hintEl.textContent = nextMissing
+                ? `Tip: Add ${nextMissing.label} to complete your profile.`
+                : 'Your professional profile is 100% complete.';
+        }
+    };
+
+    /**
+     * Center-crops and resizes any uploaded image to a crisp 256x256 square JPEG data URL.
+     * Works 100% client-side and fits cleanly in Firestore on the free Spark plan.
+     */
+    function processPortraitImage(file) {
+        return new Promise((resolve, reject) => {
+            if (!file) {
+                reject(new Error('No file selected.'));
+                return;
+            }
+            if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+                reject(new Error('Please choose a JPG, PNG, WEBP, or GIF image.'));
+                return;
+            }
+            if (file.size > MAX_RAW_PHOTO_BYTES) {
+                reject(new Error('Image file is too large (max 10 MB).'));
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error('Could not read the selected image file.'));
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onerror = () => reject(new Error('Selected file is not a valid image.'));
+                img.onload = () => {
+                    try {
+                        const targetSize = 256;
+                        const canvas = document.createElement('canvas');
+                        canvas.width = targetSize;
+                        canvas.height = targetSize;
+                        const ctx = canvas.getContext('2d');
+                        if (!ctx) {
+                            reject(new Error('Canvas image processing is unavailable in this browser.'));
+                            return;
+                        }
+
+                        // Fill subtle alabaster backdrop in case PNG has transparency
+                        ctx.fillStyle = '#f2f6fc';
+                        ctx.fillRect(0, 0, targetSize, targetSize);
+
+                        // Center-crop to square
+                        const minSide = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+                        const sx = Math.max(0, ((img.naturalWidth || img.width) - minSide) / 2);
+                        const sy = Math.max(0, ((img.naturalHeight || img.height) - minSide) / 2);
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
+                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
+
+                        // Compress smoothly to stay comfortably under Firestore payload cap
+                        let quality = 0.84;
+                        let dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        while (dataUrl.length > MAX_DATAURL_CHARS && quality > 0.35) {
+                            quality -= 0.12;
+                            dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        }
+
+                        if (!isSafeImageDataUrl(dataUrl)) {
+                            reject(new Error('Processed image exceeds size limit. Please choose a simpler image.'));
+                            return;
+                        }
+                        resolve(dataUrl);
+                    } catch (err) {
+                        reject(err);
+                    }
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function persistPhotoUrl(photoUrl) {
+        if (!currentUser) return;
+        const now = new Date();
+        const payload = {
+            photoURL: photoUrl || '',
+            updatedAt: now
+        };
+        await Promise.all([
+            setDoc(doc(db, 'users', currentUser.uid), payload, { merge: true }),
+            setDoc(doc(db, 'employees', currentUser.uid), payload, { merge: true })
+        ]);
+    }
+
+    window.triggerPhotoPicker = function() {
+        const input = document.getElementById('profilePhotoInput');
+        if (input) {
+            input.value = '';
+            input.click();
+        }
+    };
+
+    async function handleIncomingPhotoFile(file) {
+        const uploadBtn = document.getElementById('uploadPhotoBtn');
+        if (uploadBtn) {
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1" aria-hidden="true"></i> Saving...';
+        }
+        try {
+            const dataUrl = await processPortraitImage(file);
+            currentPhotoDataUrl = dataUrl;
+            window.updateLiveProfileSummary();
+            await persistPhotoUrl(dataUrl);
+            showAlert('Profile photo updated and saved!', 'success');
+            announceSr('Profile photo updated and saved.');
+        } catch (error) {
+            console.error('Error uploading profile photo:', error);
+            showAlert(error.message || 'Could not update profile photo. Ensure updated firestore.rules are published.', 'danger');
+        } finally {
+            if (uploadBtn) {
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = '<i class="fas fa-upload me-1" aria-hidden="true"></i> Upload Photo';
+            }
+        }
+    }
+
+    window.handlePhotoFileSelected = async function(event) {
+        const file = event?.target?.files?.[0];
+        if (!file) return;
+        await handleIncomingPhotoFile(file);
+    };
+
+    window.removeProfilePhoto = async function() {
+        if (!currentUser || !currentPhotoDataUrl) return;
+        const removeBtn = document.getElementById('removePhotoBtn');
+        if (removeBtn) removeBtn.disabled = true;
+        try {
+            currentPhotoDataUrl = '';
+            window.updateLiveProfileSummary();
+            await persistPhotoUrl('');
+            showAlert('Profile photo removed.', 'warning');
+            announceSr('Profile photo removed.');
+        } catch (error) {
+            console.error('Error removing photo:', error);
+            showAlert('Could not remove photo: ' + getErrorMessage(error), 'danger');
+        } finally {
+            if (removeBtn) removeBtn.disabled = false;
+        }
+    };
+
+    // Drag-and-drop photo support on the avatar ring
+    const dropZone = document.getElementById('avatarDropZone');
+    if (dropZone) {
+        ['dragenter', 'dragover'].forEach((evt) => {
+            dropZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dropZone.classList.add('is-dragging');
+            });
+        });
+        ['dragleave', 'drop'].forEach((evt) => {
+            dropZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('is-dragging');
+            });
+        });
+        dropZone.addEventListener('drop', async (e) => {
+            const file = e.dataTransfer?.files?.[0];
+            if (file) await handleIncomingPhotoFile(file);
+        });
     }
 
     onAuthStateChanged(auth, async (user) => {
         document.getElementById('authLoading').style.display = 'none';
-        
+
         if (user) {
             currentUser = user;
             document.getElementById('mainContent').style.display = 'block';
@@ -643,83 +677,69 @@
     async function loadUserProfile() {
         try {
             const userId = currentUser.uid;
-            
-            let userData = {
-                firstName: '',
-                middleName: '',
-                lastName: '',
-                phoneNumber: '',
-                position: '',
-                department: '',
-                username: '',
-                email: currentUser.email,
-                role: 'employee'
+            const [employeeDocSnap, userDocSnap] = await Promise.all([
+                getDoc(doc(db, 'employees', userId)).catch(() => null),
+                getDoc(doc(db, 'users', userId)).catch(() => null)
+            ]);
+
+            const empData = employeeDocSnap && employeeDocSnap.exists() ? employeeDocSnap.data() : {};
+            const usrData = userDocSnap && userDocSnap.exists() ? userDocSnap.data() : {};
+
+            // Merge cleanly across /employees and /users so Admin and Employee records both populate fully
+            const userData = {
+                firstName: usrData.firstName || empData.firstName || '',
+                middleName: usrData.middleName || empData.middleName || '',
+                lastName: usrData.lastName || empData.lastName || '',
+                phoneNumber: usrData.phoneNumber || empData.phoneNumber || '',
+                username: usrData.username || empData.username || '',
+                email: currentUser.email || usrData.email || empData.email || '',
+                position: usrData.position || empData.position || '',
+                department: usrData.department || empData.department || '',
+                bio: usrData.bio || empData.bio || '',
+                photoURL: usrData.photoURL || empData.photoURL || '',
+                role: usrData.role || empData.role || 'employee',
+                createdAt: usrData.createdAt || empData.createdAt || null
             };
-            
-            try {
-                const employeeDocRef = doc(db, 'employees', userId);
-                const employeeDocSnap = await getDoc(employeeDocRef);
-                
-                if (employeeDocSnap.exists()) {
-                    const empData = employeeDocSnap.data();
-                    userData = {
-                        firstName: empData.firstName || '',
-                        middleName: empData.middleName || '',
-                        lastName: empData.lastName || '',
-                        phoneNumber: empData.phoneNumber || '',
-                        username: empData.username || '',
-                        email: empData.email || currentUser.email,
-                        position: empData.position || '',
-                        department: empData.department || '',
-                        role: empData.role || 'employee',
-                        createdAt: empData.createdAt
-                    };
-                }
-            } catch (empError) {
-                console.error('Error reading from employees collection:', empError);
-            }
-            
-            try {
-                const userDocRef = doc(db, 'users', userId);
-                const userDocSnap = await getDoc(userDocRef);
-                
-                if (userDocSnap.exists()) {
-                    const userData2 = userDocSnap.data();
-                    if (userData2.position) userData.position = userData2.position;
-                    if (userData2.department) userData.department = userData2.department;
-                    if (userData2.role) userData.role = userData2.role;
-                }
-            } catch (userError) {
-                console.error('Error reading from users collection:', userError);
-            }
 
             currentUserRole = String(userData.role || 'employee').toLowerCase();
             userData.position = normalizePositionByRole(userData.position, currentUserRole);
-            userData.email = currentUser.email;
-            
-            document.getElementById('emailDisplay').textContent = userData.email;
-            document.getElementById('usernameDisplay').textContent = userData.username || 'N/A';
+            currentPhotoDataUrl = isSafeImageDataUrl(userData.photoURL) ? userData.photoURL : '';
 
-            document.getElementById('firstName').value = userData.firstName || '';
-            document.getElementById('middleName').value = userData.middleName || '';
-            document.getElementById('lastName').value = userData.lastName || '';
-            document.getElementById('phoneNumber').value = userData.phoneNumber || '';
-            document.getElementById('position').value = userData.position || '';
-            document.getElementById('department').value = userData.department || '';
-
-            if (userData.createdAt) {
-                let dateObj;
-                if (userData.createdAt.seconds) {
-                    dateObj = new Date(userData.createdAt.seconds * 1000);
-                } else {
-                    dateObj = new Date(userData.createdAt);
-                }
-                document.getElementById('dateJoined').value = formatDisplayDate(dateObj);
-            } else {
-                document.getElementById('dateJoined').value = formatDisplayDate(new Date(currentUser.metadata.creationTime));
+            const roleLabel = currentUserRole.charAt(0).toUpperCase() + currentUserRole.slice(1);
+            const roleBadgeEl = document.getElementById('profileRoleBadge');
+            if (roleBadgeEl) {
+                roleBadgeEl.className = `employee-role role-${currentUserRole}`;
+                roleBadgeEl.textContent = roleLabel;
             }
 
+            document.getElementById('emailDisplay').textContent = userData.email || '-';
+            document.getElementById('heroEmailText').textContent = userData.email || '-';
+            document.getElementById('usernameDisplay').textContent = userData.username || 'N/A';
+            document.getElementById('roleDisplay').textContent = roleLabel;
+
+            document.getElementById('firstName').value = userData.firstName;
+            document.getElementById('middleName').value = userData.middleName;
+            document.getElementById('lastName').value = userData.lastName;
+            document.getElementById('phoneNumber').value = userData.phoneNumber;
+            document.getElementById('position').value = userData.position;
+            document.getElementById('department').value = userData.department;
+            document.getElementById('bio').value = userData.bio;
+
+            let joinedText = 'N/A';
+            if (userData.createdAt) {
+                const dateObj = userData.createdAt.seconds
+                    ? new Date(userData.createdAt.seconds * 1000)
+                    : new Date(userData.createdAt);
+                joinedText = formatDisplayDate(dateObj);
+            } else if (currentUser.metadata?.creationTime) {
+                joinedText = formatDisplayDate(new Date(currentUser.metadata.creationTime));
+            }
+            document.getElementById('dateJoined').value = joinedText;
+            document.getElementById('dateJoinedDisplay').textContent = joinedText;
+            document.getElementById('heroJoinedText').textContent = joinedText;
             document.getElementById('currentDate').textContent = formatDisplayDate(new Date());
+
+            window.updateLiveProfileSummary();
         } catch (error) {
             console.error('Error in loadUserProfile:', error);
             showAlert('Error loading profile: ' + getErrorMessage(error), 'danger');
@@ -727,6 +747,7 @@
     }
 
     window.updateProfile = async function() {
+        const saveBtn = document.getElementById('saveProfileBtn');
         try {
             const firstName = document.getElementById('firstName').value.trim();
             const middleName = document.getElementById('middleName').value.trim();
@@ -734,14 +755,16 @@
             const phoneNumber = document.getElementById('phoneNumber').value.trim();
             const positionInput = document.getElementById('position').value.trim();
             const department = document.getElementById('department').value.trim();
+            const bio = document.getElementById('bio').value.trim().slice(0, 300);
 
             if (!firstName || !lastName || !phoneNumber) {
-                showAlert('Please fill in all required fields.', 'danger');
+                showAlert('Please fill in your First Name, Last Name, and Phone Number.', 'danger');
                 return;
             }
 
             if (!isValidPhoneNumber(phoneNumber)) {
                 showAlert('Please enter a valid phone number (10–15 digits).', 'danger');
+                document.getElementById('phoneNumber')?.focus();
                 return;
             }
 
@@ -749,6 +772,11 @@
             if (position !== positionInput) {
                 document.getElementById('position').value = position;
                 showAlert('Manager/Admin titles are reserved for privileged accounts. Saved as Employee title.', 'warning');
+            }
+
+            if (saveBtn) {
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1" aria-hidden="true"></i> Saving...';
             }
 
             const fullName = [firstName, middleName, lastName].filter(Boolean).join(' ');
@@ -760,19 +788,43 @@
                 phoneNumber,
                 position,
                 department,
+                bio,
+                photoURL: currentPhotoDataUrl || '',
                 updatedAt: now
             };
 
-            await setDoc(doc(db, 'users', currentUser.uid), profileData, { merge: true });
-            await setDoc(doc(db, 'employees', currentUser.uid), {
-                ...profileData,
-                fullName
-            }, { merge: true });
+            await Promise.all([
+                setDoc(doc(db, 'users', currentUser.uid), profileData, { merge: true }),
+                setDoc(doc(db, 'employees', currentUser.uid), {
+                    ...profileData,
+                    fullName
+                }, { merge: true })
+            ]);
 
+            window.updateLiveProfileSummary();
             showAlert('Profile updated successfully!', 'success');
+            announceSr('Profile updated successfully.');
         } catch (error) {
             console.error('Error updating profile:', error);
             showAlert('Error updating profile: ' + getErrorMessage(error), 'danger');
+        } finally {
+            if (saveBtn) {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="fas fa-floppy-disk me-1" aria-hidden="true"></i> Save Profile Changes';
+            }
+        }
+    };
+
+    window.logoutFromProfile = async function() {
+        try {
+            if (sessionManager) {
+                sessionManager.destroy();
+                sessionManager = null;
+            }
+            await signOut(auth);
+            window.location.href = 'index.html';
+        } catch (error) {
+            showAlert('Could not sign out: ' + getErrorMessage(error), 'danger');
         }
     };
 
@@ -780,7 +832,7 @@
         const field = document.getElementById(fieldId);
         const icon = triggerEl ? (triggerEl.querySelector('i') || triggerEl) : null;
         if (!field) return;
-        
+
         if (field.type === 'password') {
             field.type = 'text';
             if (icon) {
@@ -802,35 +854,15 @@
         }
     };
 
-    window.toggleProfilePasswordVisibility = function() {
-        const display = document.getElementById('passwordDisplay');
-        const button = document.getElementById('profilePasswordToggle');
-        const icon = button.querySelector('i');
-        const isMasked = display.dataset.revealed !== 'true';
-
-        display.textContent = isMasked ? 'Cannot be viewed; use Change Password below.' : '********';
-        display.dataset.revealed = isMasked ? 'true' : 'false';
-        icon.classList.toggle('fa-eye', !isMasked);
-        icon.classList.toggle('fa-eye-slash', isMasked);
-        button.setAttribute('aria-label', isMasked ? 'Hide password information' : 'Show password information');
-        button.title = isMasked ? 'Hide password information' : 'Show password information';
-    };
-
     window.validatePasswordForm = function() {
         const currentPassword = document.getElementById('currentPassword').value;
         const newPassword = document.getElementById('newPassword').value;
         const confirmPassword = document.getElementById('confirmPassword').value;
         const errors = [];
 
-        if (!currentPassword) {
-            errors.push('Current password is required.');
-        }
-        if (!newPassword) {
-            errors.push('New password is required.');
-        }
-        if (!confirmPassword) {
-            errors.push('Confirm password is required.');
-        }
+        if (!currentPassword) errors.push('Current password is required.');
+        if (!newPassword) errors.push('New password is required.');
+        if (!confirmPassword) errors.push('Confirm password is required.');
 
         if (errors.length > 0) {
             showAlert(errors.join(' '), 'danger');
@@ -856,26 +888,14 @@
         return true;
     };
 
-    window.checkPasswordStrength = function(password) {
-        const policy = validatePassword(password);
-        let level = 0;
-        if (password.length >= 8) level++;
-        if (/[a-z]/.test(password)) level++;
-        if (/[A-Z]/.test(password)) level++;
-        if (/[0-9]/.test(password)) level++;
-        if (/[^a-zA-Z0-9]/.test(password)) level++;
-
-        return {
-            isStrong: policy.isValid,
-            message: policy.errors.join(' '),
-            level
-        };
-    };
-
     window.changePassword = async function() {
+        const btn = document.getElementById('updatePasswordBtn');
         try {
-            if (!window.validatePasswordForm()) {
-                return;
+            if (!window.validatePasswordForm()) return;
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1" aria-hidden="true"></i> Updating...';
             }
 
             const currentPassword = document.getElementById('currentPassword').value;
@@ -885,16 +905,22 @@
             await reauthenticateWithCredential(currentUser, credential);
             await updatePassword(currentUser, newPassword);
 
-            showAlert('Password changed successfully!', 'success');
-            resetPasswordForm();
+            showAlert('Password updated successfully!', 'success');
+            announceSr('Password updated successfully.');
+            window.resetPasswordForm();
         } catch (error) {
             console.error('Error changing password:', error);
             if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
                 showAlert('Current password is incorrect. Please try again.', 'danger');
             } else if (error.code === 'auth/requires-recent-login') {
-                showAlert('Please log out and log in again for security reasons, then try changing your password.', 'danger');
+                showAlert('Please sign out and sign in again, then retry changing your password.', 'danger');
             } else {
                 showAlert('Error changing password: ' + getErrorMessage(error), 'danger');
+            }
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-shield-check me-1" aria-hidden="true"></i> Update Password';
             }
         }
     };
@@ -909,44 +935,62 @@
         document.getElementById('passwordFeedback').textContent = '';
         document.getElementById('passwordFeedback').classList.remove('show', 'strong', 'medium', 'weak');
         document.getElementById('confirmFeedback').textContent = '';
-        document.getElementById('confirmFeedback').classList.remove('show');
-        document.getElementById('passwordStrengthBar').classList.remove('show', 'strong', 'medium');
+        document.getElementById('confirmFeedback').classList.remove('show', 'strong', 'weak');
+        document.querySelectorAll('#pwMeterSegments .pw-seg').forEach((s) => {
+            s.className = 'pw-seg';
+        });
+        ['pwRuleLen', 'pwRuleUpper', 'pwRuleLower', 'pwRuleNum'].forEach((id) => {
+            document.getElementById(id)?.classList.remove('is-met');
+        });
     };
 
     window.validateNewPassword = function() {
-        const newPassword = document.getElementById('newPassword').value;
+        const pw = document.getElementById('newPassword').value;
         const feedbackDiv = document.getElementById('passwordFeedback');
-        const strengthBar = document.getElementById('passwordStrengthBar');
+        const segs = document.querySelectorAll('#pwMeterSegments .pw-seg');
 
-        if (newPassword.length === 0) {
+        const rules = {
+            pwRuleLen: pw.length >= 8,
+            pwRuleUpper: /[A-Z]/.test(pw),
+            pwRuleLower: /[a-z]/.test(pw),
+            pwRuleNum: /[0-9]/.test(pw)
+        };
+        Object.entries(rules).forEach(([id, met]) => {
+            document.getElementById(id)?.classList.toggle('is-met', met);
+        });
+
+        const metCount = Object.values(rules).filter(Boolean).length;
+        segs.forEach((seg, idx) => {
+            seg.className = 'pw-seg';
+            if (pw.length > 0 && idx < metCount) {
+                seg.classList.add(metCount === 4 ? 'is-strong' : (metCount >= 2 ? 'is-medium' : 'is-weak'));
+            }
+        });
+
+        if (pw.length === 0) {
             feedbackDiv.textContent = '';
             feedbackDiv.classList.remove('show', 'strong', 'medium', 'weak');
-            strengthBar.classList.remove('show', 'strong', 'medium');
+            window.validateConfirmPassword();
             return;
         }
 
-        const strength = checkPasswordStrength(newPassword);
-        
+        const policy = validatePassword(pw);
         feedbackDiv.classList.add('show');
-        strengthBar.classList.add('show');
-
-        if (strength.isStrong) {
-            feedbackDiv.textContent = 'Strong password';
+        if (policy.isValid) {
+            feedbackDiv.textContent = 'Strong password — meets all security requirements.';
             feedbackDiv.classList.remove('weak', 'medium');
             feedbackDiv.classList.add('strong');
-            strengthBar.classList.remove('weak', 'medium');
-            strengthBar.classList.add('strong');
-        } else if (strength.level >= 2) {
-            feedbackDiv.textContent = 'Medium password. ' + strength.message;
+        } else if (metCount >= 2) {
+            feedbackDiv.textContent = 'Medium — ' + policy.errors.join(' ');
             feedbackDiv.classList.remove('weak', 'strong');
             feedbackDiv.classList.add('medium');
-            strengthBar.classList.remove('weak', 'strong');
-            strengthBar.classList.add('medium');
         } else {
-            feedbackDiv.textContent = 'Weak password. ' + strength.message;
+            feedbackDiv.textContent = 'Weak — ' + policy.errors.join(' ');
             feedbackDiv.classList.remove('medium', 'strong');
             feedbackDiv.classList.add('weak');
         }
+
+        window.validateConfirmPassword();
     };
 
     window.validateConfirmPassword = function() {
@@ -956,18 +1000,17 @@
 
         if (confirmPassword.length === 0) {
             feedbackDiv.textContent = '';
-            feedbackDiv.classList.remove('show');
+            feedbackDiv.classList.remove('show', 'strong', 'weak');
             return;
         }
 
         feedbackDiv.classList.add('show');
-
         if (newPassword === confirmPassword) {
-            feedbackDiv.textContent = 'Passwords match';
+            feedbackDiv.textContent = 'Passwords match.';
             feedbackDiv.classList.remove('weak');
             feedbackDiv.classList.add('strong');
         } else {
-            feedbackDiv.textContent = 'Passwords do not match';
+            feedbackDiv.textContent = 'Passwords do not match.';
             feedbackDiv.classList.remove('strong');
             feedbackDiv.classList.add('weak');
         }
@@ -978,18 +1021,25 @@
         const alertClass = type === 'success'
             ? 'alert-success-custom'
             : (type === 'warning' ? 'alert-warning-custom' : 'alert-danger-custom');
+        const iconClass = type === 'success'
+            ? 'fa-circle-check'
+            : (type === 'warning' ? 'fa-triangle-exclamation' : 'fa-circle-exclamation');
         alertContainer.replaceChildren();
         const alertEl = document.createElement('div');
         alertEl.className = `alert-custom ${alertClass}`;
         alertEl.setAttribute('role', 'alert');
-        alertEl.textContent = String(message || '');
+        const icon = document.createElement('i');
+        icon.className = `fas ${iconClass}`;
+        icon.setAttribute('aria-hidden', 'true');
+        const textSpan = document.createElement('span');
+        textSpan.textContent = String(message || '');
+        alertEl.append(icon, textSpan);
         alertContainer.appendChild(alertEl);
-        
+
         setTimeout(() => {
             alertContainer.replaceChildren();
-        }, 5000);
+        }, 5500);
     }
 </script>
-
 </body>
 </html>

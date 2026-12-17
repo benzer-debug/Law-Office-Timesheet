@@ -546,7 +546,7 @@ runIfEmulator('Firestore Security Rules', () => {
     await assertFails(getDoc(doc(mgrDb, 'daily_logs', 'log-b')));
   });
 
-  test('admin cannot read user timesheets, daily logs, monthly records, or audit history',
+  test('admin can view member calendar logs read-only but cannot read timesheets or history',
     async () => {
       await seedUser('admin-1', 'admin', 'hq');
       await seedUser('emp-1', 'employee', 'team-a');
@@ -577,9 +577,14 @@ runIfEmulator('Firestore Security Rules', () => {
       });
 
       const adminDb = testEnv.authenticatedContext('admin-1').firestore();
+      // Admin CAN view member attendance calendar (read-only)
+      await assertSucceeds(getDoc(doc(adminDb, 'daily_logs', 'log-emp-1')));
+      // Admin CANNOT modify/delete member calendar logs or read saved timesheets/history/salary
+      await assertFails(setDoc(doc(adminDb, 'daily_logs', 'log-emp-1'), { note: 'tamper' }, {
+        merge: true
+      }));
       await assertFails(getDoc(doc(adminDb, 'employees', 'emp-1', 'timesheets', sheetId)));
       await assertFails(getDoc(doc(adminDb, 'timesheet_audit', `${sheetId}_1`)));
-      await assertFails(getDoc(doc(adminDb, 'daily_logs', 'log-emp-1')));
       await assertFails(getDoc(doc(adminDb, 'monthly_records', 'emp-1_2026-06')));
     }
   );
@@ -694,6 +699,53 @@ runIfEmulator('Firestore Security Rules', () => {
       }));
     }
   );
+
+  test('employee can save valid base64 profile photo and bio but not svg or javascript URL',
+    async () => {
+      await seedUser('emp-1', 'employee', 'team-a');
+      const empDb = testEnv.authenticatedContext('emp-1').firestore();
+
+      await assertSucceeds(setDoc(doc(empDb, 'employees', 'emp-1'), {
+        photoURL: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==',
+        bio: 'Litigation Associate focusing on civil cases.'
+      }, { merge: true }));
+
+      await assertFails(setDoc(doc(empDb, 'employees', 'emp-1'), {
+        photoURL: 'data:image/svg+xml;base64,PHN2Zz4='
+      }, { merge: true }));
+
+      await assertFails(setDoc(doc(empDb, 'employees', 'emp-1'), {
+        photoURL: 'javascript:alert(1)'
+      }, { merge: true }));
+    }
+  );
+
+  test('employee can save valid workMode tags and invalid workMode is rejected', async () => {
+    await seedUser('emp-1', 'employee', 'team-a');
+    const empDb = testEnv.authenticatedContext('emp-1').firestore();
+
+    await assertSucceeds(setDoc(doc(empDb, 'daily_logs', 'emp-1_2026-07-01'), {
+      uid: 'emp-1',
+      userId: 'emp-1',
+      date: '2026-07-01',
+      entryType: 'work',
+      timeIn: '08:00',
+      timeOut: '17:00',
+      workMode: 'court_field',
+      note: 'RTC Hearing'
+    }));
+
+    await assertFails(setDoc(doc(empDb, 'daily_logs', 'emp-1_2026-07-02'), {
+      uid: 'emp-1',
+      userId: 'emp-1',
+      date: '2026-07-02',
+      entryType: 'work',
+      timeIn: '08:00',
+      timeOut: '17:00',
+      workMode: 'beach_resort',
+      note: ''
+    }));
+  });
 });
 
 describe('Firestore Security Rules (local Jest)', () => {
@@ -704,5 +756,12 @@ describe('Firestore Security Rules (local Jest)', () => {
     }
 
     expect(hasEmulator).toBe(true);
+  });
+
+  test('firestore.rules enforces validWorkMode and Admin daily_logs read-only separation', () => {
+    const rulesSrc = fs.readFileSync('firestore.rules', 'utf8');
+    expect(rulesSrc).toContain('function validWorkMode(value)');
+    expect(rulesSrc).toContain("'office', 'court_field', 'wfh'");
+    expect(rulesSrc).toContain('allow read: if isAdmin()');
   });
 });

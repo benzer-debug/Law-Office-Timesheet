@@ -20,6 +20,7 @@ export const ROLE_PERMISSIONS = {
     'manage_users',
     'manage_roles',
     'manage_calendar',
+    'view_member_calendars',
     'generate_password_reset'
   ],
   manager: [

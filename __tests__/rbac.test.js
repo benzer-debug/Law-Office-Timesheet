@@ -26,15 +26,18 @@ describe('RBAC Module', () => {
       expect(ROLE_PERMISSIONS.employee).toBeDefined();
     });
 
-    test('admin should manage accounts, calendar, and password resets without timesheets', () => {
-      const adminPerms = ROLE_PERMISSIONS.admin;
-      expect(adminPerms).toContain('manage_users');
-      expect(adminPerms).toContain('manage_roles');
-      expect(adminPerms).toContain('manage_calendar');
-      expect(adminPerms).toContain('generate_password_reset');
-      expect(adminPerms).not.toContain('view_timesheets');
-      expect(adminPerms).not.toContain('view_all');
-    });
+    test('admin should manage accounts, calendar, member calendars, and resets without timesheets',
+      () => {
+        const adminPerms = ROLE_PERMISSIONS.admin;
+        expect(adminPerms).toContain('manage_users');
+        expect(adminPerms).toContain('manage_roles');
+        expect(adminPerms).toContain('manage_calendar');
+        expect(adminPerms).toContain('view_member_calendars');
+        expect(adminPerms).toContain('generate_password_reset');
+        expect(adminPerms).not.toContain('view_timesheets');
+        expect(adminPerms).not.toContain('view_all');
+      }
+    );
 
     test('manager should review and view team timesheets', () => {
       const mgrPerms = ROLE_PERMISSIONS.manager;

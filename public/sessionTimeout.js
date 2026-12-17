@@ -19,19 +19,26 @@ class SessionTimeoutManager {
     this.warningShownAt = null;
     this.isActive = true;
     this.lastBroadcastAt = 0;
+    this.lastActivityResetAt = 0;
     this.events = ['mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
+    this.passiveEvents = new Set(['scroll', 'touchstart']);
     this.boundActivityHandler = this.handleUserActivity.bind(this);
     this.boundStorageHandler = this.handleStorageSync.bind(this);
   }
 
   /**
-   * Handle user activity events
+   * Handle user activity events (throttled so scroll/click never thrash main thread)
    * Ignore interactions inside warning modal so button actions are not interrupted
    */
   handleUserActivity(event) {
+    const now = Date.now();
+    if (!this.warningShownAt && now - this.lastActivityResetAt < 1000) {
+      return;
+    }
     if (this.shouldIgnoreActivity(event)) {
       return;
     }
+    this.lastActivityResetAt = now;
     this.resetTimer(true);
   }
 
@@ -89,7 +96,10 @@ class SessionTimeoutManager {
 
     if (typeof document !== 'undefined') {
       this.events.forEach((event) => {
-        document.addEventListener(event, this.boundActivityHandler, true);
+        const opts = this.passiveEvents.has(event)
+          ? { capture: true, passive: true }
+          : true;
+        document.addEventListener(event, this.boundActivityHandler, opts);
       });
     }
 
@@ -144,7 +154,7 @@ class SessionTimeoutManager {
       return;
     }
     const warningEl = document.getElementById('inactivityWarningModal');
-    if (warningEl) {
+    if (warningEl && warningEl.style.display !== 'none') {
       warningEl.style.display = 'none';
     }
   }
