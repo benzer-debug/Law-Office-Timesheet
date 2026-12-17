@@ -82,6 +82,10 @@ service cloud.firestore {
       ];
     }
 
+    function validWorkMode(value) {
+      return value in ['office', 'court_field', 'wfh'];
+    }
+
     function validDailyLogPayload(data, targetUid) {
       let entryType = data.get('entryType', 'work');
       return data.keys().hasAll(['uid', 'date']) &&
@@ -104,6 +108,7 @@ service cloud.firestore {
                 (!('timeOut' in data) || data.timeOut == null || data.timeOut == ''))
              ) &&
              (!('leaveType' in data) || data.leaveType == null || data.leaveType == '' || validLeaveType(data.leaveType)) &&
+             (!('workMode' in data) || data.workMode == null || data.workMode == '' || validWorkMode(data.workMode)) &&
              (!('note' in data) || (data.note is string && data.note.size() <= 250)) &&
              (!('userId' in data) || data.userId == targetUid);
     }
@@ -412,20 +417,39 @@ service cloud.firestore {
              data.position.matches('.*(^|\\s)([Mm]anager|[Aa]dmin)(\\s|$).*');
     }
 
+    function validProfilePhoto(data) {
+      return !('photoURL' in data) ||
+             data.photoURL == null ||
+             data.photoURL == '' ||
+             (data.photoURL is string &&
+              data.photoURL.size() <= 120000 &&
+              data.photoURL.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'));
+    }
+
+    function validProfileBio(data) {
+      return !('bio' in data) ||
+             data.bio == null ||
+             (data.bio is string && data.bio.size() <= 300);
+    }
+
     // Explicit allowlist of profile fields non-admin users may update (blocks role, teamId, dailyRate, otMultiplier, etc.)
     function nonAdminUserProfileUpdateAllowed(oldData, newData) {
       return newData.diff(oldData).affectedKeys().hasOnly([
                'firstName', 'middleName', 'lastName', 'phoneNumber',
-               'department', 'position', 'updatedAt'
+               'department', 'position', 'bio', 'photoURL', 'updatedAt'
              ]) &&
+             validProfilePhoto(newData) &&
+             validProfileBio(newData) &&
              !hasPrivilegedTitle(newData);
     }
 
     function nonAdminEmployeeUpdateAllowed(oldData, newData) {
       return newData.diff(oldData).affectedKeys().hasOnly([
                'firstName', 'middleName', 'lastName', 'fullName', 'phoneNumber',
-               'department', 'position', 'hasTimesheets', 'updatedAt'
+               'department', 'position', 'bio', 'photoURL', 'hasTimesheets', 'updatedAt'
              ]) &&
+             validProfilePhoto(newData) &&
+             validProfileBio(newData) &&
              (!newData.diff(oldData).affectedKeys().hasAny(['hasTimesheets']) ||
                (('hasTimesheets' in newData) &&
                 newData.hasTimesheets is bool &&
@@ -506,11 +530,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Daily logs collection — employee owner & team manager only (Admin DENIED)
+    // Daily logs collection — attendance calendar entries:
+    // Employee owner, team manager, and Admin (read-only calendar view) may read; Admin cannot write/delete
     match /daily_logs/{logId} {
-      allow read: if !isAdmin() &&
-                      (isOwnerFromField(resource.data) ||
-                       (isManager() && isTeamMember(resource.data.uid)));
+      allow read: if isAdmin() ||
+                      isOwnerFromField(resource.data) ||
+                      (isManager() && isTeamMember(resource.data.uid));
       allow create: if !isAdmin() &&
                        isEmployee() &&
                        validDailyLogPayload(request.resource.data, request.auth.uid);
