@@ -2091,8 +2091,8 @@
                     </div>
 
                     <div class="form-check mb-3">
-                        <input class="form-check-input" type="checkbox" id="userBulkSkipWeekends" checked>
-                        <label class="form-check-label small" for="userBulkSkipWeekends">Skip Sat/Sun &amp; Admin Holidays</label>
+                        <input class="form-check-input" type="checkbox" id="userBulkSkipWeekends" checked onchange="syncUserBulkHighlight()">
+                        <label class="form-check-label small" for="userBulkSkipWeekends">Skip Admin Holidays <span class="text-muted">(Saturdays included &middot; Sundays always excluded)</span></label>
                     </div>
 
                     <div class="d-flex gap-2">
@@ -4940,69 +4940,89 @@
                 : `${startDateVal} to ${endDateVal}`;
 
             // -----------------------------------------------------------------
-            // 1. EXECUTIVE LETTERHEAD BANNER (Full Bleed, High-Contrast Text)
+            // 1. EXECUTIVE LETTERHEAD BANNER (Drawn identically on EVERY page)
             // -----------------------------------------------------------------
-            doc.setFillColor(...navyDark);
-            doc.rect(0, 0, PAGE_WIDTH, 25.5, 'F');
-            doc.setFillColor(...navyMid);
-            doc.rect(0, 0, PAGE_WIDTH, 2.2, 'F');
-            doc.setFillColor(...accentGold);
-            doc.rect(0, 25.5, PAGE_WIDTH, 1.5, 'F');
-
-            doc.setFillColor(255, 255, 255);
-            doc.setDrawColor(...accentGold);
-            doc.setLineWidth(0.5);
-            doc.roundedRect(MARGIN, 4.6, 16.4, 16.4, 2.2, 2.2, 'FD');
-            if (pdfLogoDataUrl) {
-                doc.addImage(pdfLogoDataUrl, 'PNG', MARGIN + 1.0, 5.6, 14.4, 14.4);
-            } else {
-                doc.setTextColor(...navyDark);
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(12);
-                doc.text('RL', MARGIN + 8.2, 14.5, { align: 'center' });
-            }
-
-            doc.setTextColor(255, 255, 255);
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(16.5);
-            doc.text('REPOL LAW OFFICE', 34.5, 11.4);
-
-            doc.setTextColor(...goldBright);
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(8.2);
-            doc.text('OFFICIAL EMPLOYEE TIMESHEET & PAYROLL STATEMENT', 34.5, 16.2);
-
-            doc.setTextColor(203, 218, 240);
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(7.6);
-            doc.text('Internal Staff Attendance, Philippine Holiday Policy & Detailed Compensation Breakdown', 34.5, 20.6);
+            const midnightNavy = [12, 24, 48];
+            const hairlineRule = [226, 233, 244];
+            const faintVert = [242, 245, 250];
+            const mutedDash = [172, 184, 202];
 
             const statusPalette = {
                 APPROVED: { bg: [16, 185, 129], fg: [255, 255, 255] },
                 SUBMITTED: { bg: [14, 165, 233], fg: [255, 255, 255] },
                 REJECTED: { bg: [220, 38, 38], fg: [255, 255, 255] },
-                DRAFT: { bg: [201, 160, 48], fg: [16, 32, 61] }
+                DRAFT: { bg: [212, 172, 62], fg: [12, 24, 48] }
             };
             const pillStyle = statusPalette[workflowStatus] || statusPalette.DRAFT;
             const pillW = 28;
             const pillH = 5.4;
             const pillX = PAGE_WIDTH - MARGIN - pillW;
-            doc.setFillColor(...pillStyle.bg);
-            doc.roundedRect(pillX, 4.8, pillW, pillH, 1.5, 1.5, 'F');
-            doc.setTextColor(...pillStyle.fg);
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(7.4);
-            doc.text(workflowStatus, pillX + (pillW / 2), 8.4, { align: 'center' });
 
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(8.5);
-            doc.setTextColor(...goldBright);
-            doc.text(`Document No: ${documentNo}`, PAGE_WIDTH - MARGIN, 15.2, { align: 'right' });
+            const drawExecutiveLetterhead = () => {
+                doc.setFillColor(...midnightNavy);
+                doc.rect(0, 0, PAGE_WIDTH, 25.8, 'F');
+                doc.setFillColor(23, 41, 78);
+                doc.rect(0, 0, PAGE_WIDTH, 1.8, 'F');
+                // Subtle architectural right-side depth panel
+                doc.setFillColor(18, 34, 66);
+                doc.rect(PAGE_WIDTH - 92, 1.8, 92, 24.0, 'F');
+                // Double gold accent rule along bottom of letterhead
+                doc.setFillColor(...accentGold);
+                doc.rect(0, 25.8, PAGE_WIDTH, 1.1, 'F');
+                doc.setDrawColor(...accentGold);
+                doc.setLineWidth(0.28);
+                doc.line(MARGIN, 27.6, PAGE_WIDTH - MARGIN, 27.6);
 
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(7.8);
-            doc.setTextColor(226, 235, 248);
-            doc.text(`Generated: ${generatedAt}`, PAGE_WIDTH - MARGIN, 20.0, { align: 'right' });
+                // Framed Crest / Logo Badge
+                doc.setFillColor(255, 255, 255);
+                doc.setDrawColor(...accentGold);
+                doc.setLineWidth(0.55);
+                doc.roundedRect(MARGIN, 4.4, 17.0, 17.0, 2.2, 2.2, 'FD');
+                if (pdfLogoDataUrl) {
+                    doc.addImage(pdfLogoDataUrl, 'PNG', MARGIN + 1.1, 5.5, 14.8, 14.8);
+                } else {
+                    doc.setTextColor(...midnightNavy);
+                    doc.setFont('times', 'bold');
+                    doc.setFontSize(13.5);
+                    doc.text('RL', MARGIN + 8.5, 14.8, { align: 'center' });
+                }
+
+                // Law Firm Serif Title + Subtitle Hierarchy
+                doc.setTextColor(255, 255, 255);
+                doc.setFont('times', 'bold');
+                doc.setFontSize(18.5);
+                doc.text('REPOL LAW OFFICE', 35.2, 11.6);
+
+                doc.setTextColor(...goldBright);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.9);
+                doc.text('OFFICIAL EMPLOYEE TIMESHEET & PAYROLL STATEMENT', 35.2, 16.4);
+
+                doc.setTextColor(199, 214, 238);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.3);
+                doc.text('Internal Staff Attendance, Philippine Holiday Policy & Detailed Compensation Breakdown', 35.2, 20.8);
+
+                // Status Pill + High-Contrast Document Metadata
+                doc.setFillColor(...pillStyle.bg);
+                doc.roundedRect(pillX, 4.6, pillW, pillH, 1.4, 1.4, 'F');
+                doc.setTextColor(...pillStyle.fg);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.3);
+                doc.text(workflowStatus, pillX + (pillW / 2), 8.2, { align: 'center' });
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.4);
+                doc.setTextColor(...goldBright);
+                doc.text(`Document No: ${documentNo}`, PAGE_WIDTH - MARGIN, 15.2, { align: 'right' });
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.5);
+                doc.setTextColor(219, 230, 246);
+                doc.text(`Generated: ${generatedAt}`, PAGE_WIDTH - MARGIN, 20.0, { align: 'right' });
+            };
+
+            drawExecutiveLetterhead();
 
             // -----------------------------------------------------------------
             // 2. TWO BALANCED EXECUTIVE INFO CARDS (132mm + 5mm + 132mm = 269mm)
@@ -5011,73 +5031,79 @@
             const infoCardW = 132;
             const infoGap = 5;
             const rightCardX = MARGIN + infoCardW + infoGap;
-            const infoCardH = 25.5;
+            const infoCardH = 25.4;
 
             const drawInfoCardFrame = (x, accentColor, eyebrow) => {
-                doc.setFillColor(...cardFill);
-                doc.setDrawColor(...borderLight);
-                doc.setLineWidth(0.28);
-                doc.roundedRect(x, infoCardY, infoCardW, infoCardH, 2, 2, 'FD');
+                doc.setFillColor(255, 255, 255);
+                doc.setDrawColor(...hairlineRule);
+                doc.setLineWidth(0.32);
+                doc.roundedRect(x, infoCardY, infoCardW, infoCardH, 1.8, 1.8, 'FD');
 
                 doc.setFillColor(...accentColor);
-                doc.rect(x, infoCardY + 1.5, 2.2, infoCardH - 3, 'F');
+                doc.rect(x, infoCardY + 1.4, 2.2, infoCardH - 2.8, 'F');
 
                 doc.setFont('helvetica', 'bold');
-                doc.setFontSize(7.4);
+                doc.setFontSize(6.9);
                 doc.setTextColor(...mutedLabel);
-                doc.text(eyebrow, x + 6, infoCardY + 5.6);
+                doc.text(eyebrow, x + 5.8, infoCardY + 5.1);
+
+                doc.setDrawColor(238, 242, 248);
+                doc.setLineWidth(0.2);
+                doc.line(x + 5.8, infoCardY + 6.4, x + infoCardW - 4.2, infoCardY + 6.4);
             };
 
             drawInfoCardFrame(MARGIN, accentGold, 'EMPLOYEE PROFILE & PAY PERIOD');
             drawInfoCardFrame(rightCardX, navyMid, 'COMPENSATION & ATTENDANCE POLICY');
 
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(10.4);
-            doc.setTextColor(...navyDark);
-            doc.text(clampPdfLines(name.toUpperCase(), infoCardW - 10, 1), MARGIN + 6, infoCardY + 11.4);
+            doc.setFont('times', 'bold');
+            doc.setFontSize(11.6);
+            doc.setTextColor(...midnightNavy);
+            doc.text(clampPdfLines(name.toUpperCase(), infoCardW - 10, 1), MARGIN + 5.8, infoCardY + 11.7);
 
             doc.setFont('helvetica', 'normal');
-            doc.setFontSize(8.4);
+            doc.setFontSize(8.1);
             doc.setTextColor(...slateText);
             const roleDeptText = empPosition
                 ? `${empPosition}  |  Department: ${empDepartment}`
                 : `Department: ${empDepartment}`;
-            doc.text(clampPdfLines(roleDeptText, infoCardW - 10, 1), MARGIN + 6, infoCardY + 16.6);
+            doc.text(clampPdfLines(roleDeptText, infoCardW - 10, 1), MARGIN + 5.8, infoCardY + 16.7);
+
             doc.setFont('helvetica', 'bold');
-            doc.setTextColor(...inkDark);
+            doc.setFontSize(8.2);
+            doc.setTextColor(...navyDark);
             doc.text(
                 clampPdfLines(`Pay Period: ${periodDisp} (${tableRows.length} calendar days)`, infoCardW - 10, 1),
-                MARGIN + 6,
-                infoCardY + 21.6
+                MARGIN + 5.8,
+                infoCardY + 21.8
             );
 
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(9.2);
-            doc.setTextColor(...navyDark);
+            doc.setTextColor(...midnightNavy);
             doc.text(
                 `Daily Rate: ${formatMoney(dailyRateVal)}   (Hourly: ${formatMoney(hourlyRateVal)}/hr)`,
-                rightCardX + 6,
-                infoCardY + 11.4
+                rightCardX + 5.8,
+                infoCardY + 11.7
             );
             doc.setFont('helvetica', 'normal');
-            doc.setFontSize(8.4);
+            doc.setFontSize(8.1);
             doc.setTextColor(...slateText);
             doc.text(
                 `OT Multiplier: ${otMultiplierVal.toFixed(2)}x (${formatMoney(otHourlyVal)}/hr)  |  Meal Rule: 12:00-13:00`,
-                rightCardX + 6,
-                infoCardY + 16.6
+                rightCardX + 5.8,
+                infoCardY + 16.7
             );
             doc.text(
                 `Attendance Mix: ${workedShiftCount} Shift(s)  |  ${leaveCount} Leave  |  ${holidayRuleCount} Holiday Rule(s)  |  ${absentCount} Absent`,
-                rightCardX + 6,
-                infoCardY + 21.6
+                rightCardX + 5.8,
+                infoCardY + 21.8
             );
 
             // -----------------------------------------------------------------
-            // 3. SINGLE-ROW 5-CARD EXECUTIVE KPI RIBBON (Exact 269mm span)
+            // 3. SINGLE-ROW 5-CARD EXECUTIVE KPI RIBBON (Hero Navy Net Payable Card)
             // -----------------------------------------------------------------
-            const kpiY = infoCardY + infoCardH + 4.2;
-            const kpiH = 16.2;
+            const kpiY = infoCardY + infoCardH + 4.0;
+            const kpiH = 16.8;
             const kpiGap = 3.5;
             const kpiCount = 5;
             const kpiW = (USABLE_WIDTH - (kpiGap * (kpiCount - 1))) / kpiCount;
@@ -5092,64 +5118,70 @@
                 {
                     label: 'DAYS COUNTED',
                     value: `${daysCounted} / ${tableRows.length}`,
-                    sub: `${workedShiftCount} worked | ${paidLeaveDays} paid leave`
+                    sub: `${workedShiftCount} worked | ${paidLeaveDays} paid leave`,
+                    accent: navyMid
                 },
                 {
                     label: 'NET HOURS RENDERED',
                     value: `${totalHoursNum.toFixed(2)} hrs`,
-                    sub: `Reg ${totalRegularHours.toFixed(1)}h | Break ${totalBreakHours.toFixed(1)}h`
+                    sub: `Reg ${totalRegularHours.toFixed(1)}h | Break ${totalBreakHours.toFixed(1)}h`,
+                    accent: [3, 105, 161]
                 },
                 {
                     label: 'APPROVED OVERTIME',
                     value: `${approvedOvertimeHours.toFixed(2)} hrs`,
                     sub: pendingOvertimeEntries > 0 ? `${pendingOvertimeEntries} pending (${pendingOvertimeHours.toFixed(1)}h)` : 'No pending OT',
-                    warn: pendingOvertimeEntries > 0
+                    warn: pendingOvertimeEntries > 0,
+                    accent: pendingOvertimeEntries > 0 ? [217, 119, 6] : navyMid
                 },
                 {
                     label: 'NET ADJUSTMENTS',
                     value: `${netAdjustments > 0 ? '+' : ''}${formatMoney(netAdjustments)}`,
                     sub: `Adv -${adjustments.totalAdvances.toFixed(0)} | Inc/Bon +${(adjustments.totalIncentives + adjustments.totalBonuses).toFixed(0)}`,
                     positive: netAdjustments > 0,
-                    negative: netAdjustments < 0
+                    negative: netAdjustments < 0,
+                    accent: netAdjustments > 0 ? [5, 150, 105] : (netAdjustments < 0 ? [220, 38, 38] : navyMid)
                 }
             ];
 
             kpiCards.forEach((card, idx) => {
                 const x = MARGIN + (idx * (kpiW + kpiGap));
                 if (card.featured) {
-                    doc.setFillColor(...goldSoftFill);
+                    doc.setFillColor(...midnightNavy);
                     doc.setDrawColor(...accentGold);
-                    doc.setLineWidth(0.5);
+                    doc.setLineWidth(0.55);
                 } else {
                     doc.setFillColor(255, 255, 255);
-                    doc.setDrawColor(...borderLight);
-                    doc.setLineWidth(0.28);
+                    doc.setDrawColor(...hairlineRule);
+                    doc.setLineWidth(0.3);
                 }
                 doc.roundedRect(x, kpiY, kpiW, kpiH, 1.8, 1.8, 'FD');
 
-                doc.setFillColor(...(card.featured ? accentGold : navyMid));
-                doc.rect(x + 1.5, kpiY, kpiW - 3, 1.0, 'F');
+                doc.setFillColor(...(card.featured ? accentGold : (card.accent || navyMid)));
+                doc.rect(x + 1.4, kpiY + 0.15, kpiW - 2.8, card.featured ? 1.2 : 0.95, 'F');
 
                 doc.setFont('helvetica', 'bold');
-                doc.setFontSize(6.9);
-                doc.setTextColor(...(card.featured ? [133, 96, 16] : mutedLabel));
-                doc.text(card.label, x + 3, kpiY + 5.0);
+                doc.setFontSize(6.7);
+                doc.setTextColor(...(card.featured ? [220, 230, 246] : mutedLabel));
+                doc.text(card.label, x + 3.2, kpiY + 5.2);
 
                 doc.setFont('helvetica', 'bold');
-                doc.setFontSize(card.featured ? 11.4 : 10.4);
-                if (card.positive) doc.setTextColor(6, 95, 70);
+                doc.setFontSize(card.featured ? 11.8 : 10.5);
+                if (card.featured) doc.setTextColor(...goldBright);
+                else if (card.positive) doc.setTextColor(6, 95, 70);
                 else if (card.negative) doc.setTextColor(185, 28, 28);
-                else doc.setTextColor(...navyDark);
-                doc.text(card.value, x + 3, kpiY + 10.6);
+                else doc.setTextColor(...midnightNavy);
+                doc.text(card.value, x + 3.2, kpiY + 11.0);
 
                 doc.setFont('helvetica', 'normal');
-                doc.setFontSize(6.6);
-                doc.setTextColor(...(card.warn ? [180, 83, 9] : mutedLabel));
-                doc.text(clampPdfLines(card.sub, kpiW - 5, 1), x + 3, kpiY + 14.3);
+                doc.setFontSize(6.5);
+                if (card.featured) doc.setTextColor(191, 209, 236);
+                else doc.setTextColor(...(card.warn ? [180, 83, 9] : mutedLabel));
+                doc.text(clampPdfLines(card.sub, kpiW - 5.5, 1), x + 3.2, kpiY + 14.8);
             });
 
             // -----------------------------------------------------------------
-            // 4. FULL-WIDTH ATTENDANCE & PAYROLL TABLE (Exact 269mm = USABLE_WIDTH)
+            // 4. LUXURY FULL-WIDTH ATTENDANCE LEDGER TABLE (Exact 269mm)
             // -----------------------------------------------------------------
             const mainTableStartY = kpiY + kpiH + 4.8;
             doc.autoTable({
@@ -5178,51 +5210,59 @@
                     formatMoney(grossTotalNum)
                 ]],
                 showFoot: 'lastPage',
-                margin: { left: MARGIN, right: MARGIN, bottom: 18 },
+                margin: { top: 32.5, left: MARGIN, right: MARGIN, bottom: 18 },
                 tableWidth: USABLE_WIDTH,
                 theme: 'grid',
                 headStyles: {
-                    fillColor: navyDark,
+                    fillColor: midnightNavy,
                     textColor: [255, 255, 255],
-                    fontSize: 7.7,
+                    fontSize: 7.5,
                     fontStyle: 'bold',
-                    halign: 'center',
+                    halign: 'left',
                     valign: 'middle',
-                    cellPadding: { top: 2.3, bottom: 2.3, left: 1.6, right: 1.6 }
+                    lineColor: [30, 48, 84],
+                    lineWidth: 0.15,
+                    cellPadding: { top: 2.5, bottom: 2.5, left: 2.0, right: 2.0 }
                 },
                 bodyStyles: {
                     fontSize: 7.4,
                     textColor: inkDark,
+                    fillColor: [255, 255, 255],
                     valign: 'middle',
-                    lineColor: borderLight,
-                    lineWidth: 0.2,
-                    cellPadding: { top: 1.8, bottom: 1.8, left: 1.6, right: 1.6 }
+                    lineColor: hairlineRule,
+                    lineWidth: 0.18,
+                    cellPadding: { top: 2.0, bottom: 2.0, left: 2.0, right: 2.0 }
                 },
                 footStyles: {
                     fillColor: [232, 239, 250],
-                    textColor: navyDark,
+                    textColor: midnightNavy,
                     fontSize: 7.8,
                     fontStyle: 'bold',
                     valign: 'middle',
                     lineColor: [184, 200, 224],
-                    lineWidth: 0.3,
-                    cellPadding: { top: 2.3, bottom: 2.3, left: 1.6, right: 1.6 }
+                    lineWidth: 0.28,
+                    cellPadding: { top: 2.5, bottom: 2.5, left: 2.0, right: 2.0 }
                 },
                 alternateRowStyles: {
                     fillColor: [249, 251, 255]
                 },
                 columnStyles: {
-                    0: { cellWidth: 34, fontStyle: 'bold' },
+                    0: { cellWidth: 34, fontStyle: 'bold', textColor: midnightNavy },
                     1: { cellWidth: 16, halign: 'center' },
                     2: { cellWidth: 16, halign: 'center' },
                     3: { cellWidth: 13, halign: 'center', textColor: slateText },
-                    4: { cellWidth: 18, halign: 'right', fontStyle: 'bold' },
+                    4: { cellWidth: 18, halign: 'right', fontStyle: 'bold', textColor: midnightNavy },
                     5: { cellWidth: 46, overflow: 'linebreak' },
                     6: { cellWidth: 82, overflow: 'linebreak', textColor: slateText },
                     7: { cellWidth: 16, halign: 'center' },
-                    8: { cellWidth: 28, halign: 'right', fontStyle: 'bold' }
+                    8: { cellWidth: 28, halign: 'right', fontStyle: 'bold', textColor: midnightNavy }
                 },
                 didParseCell: function(data) {
+                    if (data.section === 'head') {
+                        if ([1, 2, 3, 7].includes(data.column.index)) data.cell.styles.halign = 'center';
+                        if ([4, 8].includes(data.column.index)) data.cell.styles.halign = 'right';
+                        return;
+                    }
                     if (data.section === 'foot') {
                         if (data.column.index === 3 || data.column.index === 7) data.cell.styles.halign = 'center';
                         if (data.column.index === 4 || data.column.index === 8) data.cell.styles.halign = 'right';
@@ -5232,30 +5272,39 @@
                     const meta = rowMetaList[data.row.index];
                     if (!meta) return;
 
+                    // Soften empty '--' placeholders so real data stands out
+                    const rawTxt = String(data.cell.raw || '').trim();
+                    if (rawTxt === '--') {
+                        data.cell.styles.textColor = mutedDash;
+                        data.cell.styles.fontStyle = 'normal';
+                    }
+
                     if (data.column.index === 5) {
                         data.cell.styles.fontStyle = 'bold';
+                        data.cell.styles.cellPadding = { top: 2.0, bottom: 2.0, left: 3.2, right: 1.8 };
                         const st = meta.status;
                         if (st === 'Regular Holiday' || st === 'Double Holiday') {
-                            data.cell.styles.fillColor = [254, 242, 242];
+                            data.cell.styles.fillColor = [254, 245, 245];
                             data.cell.styles.textColor = [185, 28, 28];
                         } else if (st === 'Special Holiday') {
-                            data.cell.styles.fillColor = [255, 251, 235];
+                            data.cell.styles.fillColor = [255, 251, 238];
                             data.cell.styles.textColor = [146, 64, 14];
                         } else if (st === 'Free Day' || st === 'Present') {
-                            data.cell.styles.fillColor = [236, 253, 245];
+                            data.cell.styles.fillColor = [242, 253, 248];
                             data.cell.styles.textColor = [6, 95, 70];
                         } else if (paidLeaveSet.has(st)) {
                             data.cell.styles.fillColor = [240, 249, 255];
                             data.cell.styles.textColor = [3, 105, 161];
                         } else if (st === 'Absent' || st === 'No Entry' || unpaidLeaveSet.has(st)) {
-                            data.cell.styles.fillColor = [241, 245, 249];
-                            data.cell.styles.textColor = [100, 116, 139];
+                            data.cell.styles.fillColor = [246, 248, 252];
+                            data.cell.styles.textColor = [115, 129, 150];
+                            data.cell.styles.fontStyle = 'normal';
                         }
                     }
 
                     if (data.column.index === 7) {
                         if (meta.otState === 'approved') {
-                            data.cell.styles.fillColor = [236, 253, 245];
+                            data.cell.styles.fillColor = [240, 253, 246];
                             data.cell.styles.textColor = [6, 95, 70];
                             data.cell.styles.fontStyle = 'bold';
                         } else if (meta.otState === 'pending') {
@@ -5263,61 +5312,88 @@
                             data.cell.styles.textColor = [180, 83, 9];
                             data.cell.styles.fontStyle = 'bold';
                         } else {
-                            data.cell.styles.textColor = [148, 163, 184];
+                            data.cell.styles.textColor = mutedDash;
                         }
                     }
 
                     if (data.column.index === 8 && !meta.isCounted) {
-                        data.cell.styles.textColor = [148, 163, 184];
+                        data.cell.styles.textColor = mutedDash;
                         data.cell.styles.fontStyle = 'normal';
+                    }
+                },
+                didDrawCell: function(data) {
+                    // Gold hairline rule directly under table header
+                    if (data.section === 'head') {
+                        doc.setFillColor(...accentGold);
+                        doc.rect(data.cell.x, data.cell.y + data.cell.height - 0.65, data.cell.width, 0.65, 'F');
+                        return;
+                    }
+                    // Subtle left color accent stripe on Status cell
+                    if (data.section === 'body' && data.column.index === 5) {
+                        const meta = rowMetaList[data.row.index];
+                        if (!meta) return;
+                        const st = meta.status;
+                        let barColor = [180, 192, 210];
+                        if (st === 'Regular Holiday' || st === 'Double Holiday') barColor = [220, 38, 38];
+                        else if (st === 'Special Holiday') barColor = [217, 119, 6];
+                        else if (st === 'Free Day' || st === 'Present') barColor = [16, 185, 129];
+                        else if (paidLeaveSet.has(st)) barColor = [14, 165, 233];
+                        doc.setFillColor(...barColor);
+                        doc.rect(data.cell.x + 0.15, data.cell.y + 0.2, 1.15, data.cell.height - 0.4, 'F');
                     }
                 }
             });
 
-            let cursorY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 6.0 : 145;
+            let cursorY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 6.5 : 145;
+
+            // Helper for luxury editorial section headers (Gold underline + full-width hairline)
+            const drawSectionHeader = (title, accentLen) => {
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.2);
+                doc.setTextColor(...midnightNavy);
+                doc.text(title, MARGIN, cursorY);
+                doc.setDrawColor(...hairlineRule);
+                doc.setLineWidth(0.25);
+                doc.line(MARGIN, cursorY + 1.6, MARGIN + USABLE_WIDTH, cursorY + 1.6);
+                doc.setFillColor(...accentGold);
+                doc.rect(MARGIN, cursorY + 1.15, accentLen, 0.85, 'F');
+                cursorY += 4.4;
+            };
 
             // -----------------------------------------------------------------
             // 5. EXECUTIVE SUMMARY & PAYROLL BREAKDOWN (Side-by-Side 132 + 5 + 132 = 269mm)
             // -----------------------------------------------------------------
-            const breakdownH = 56.5;
+            const breakdownH = 58.0;
             if (cursorY + breakdownH > (PAGE_HEIGHT - 16)) {
                 doc.addPage();
-                cursorY = 18;
+                cursorY = 33.5;
             }
 
-            // Section Header Banner
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(8.4);
-            doc.setTextColor(...navyDark);
-            doc.text('DETAILED SUMMARY & PAYROLL BREAKDOWN', MARGIN, cursorY);
-            doc.setDrawColor(...accentGold);
-            doc.setLineWidth(0.5);
-            doc.line(MARGIN, cursorY + 1.5, MARGIN + 68, cursorY + 1.5);
-            cursorY += 4.0;
+            drawSectionHeader('DETAILED SUMMARY & PAYROLL BREAKDOWN', 66);
 
             const panelW = 132;
             const panelGap = 5;
             const leftPanelX = MARGIN;
             const rightPanelX = MARGIN + panelW + panelGap;
-            const headBarH = 6.2;
-            const rowH = 5.4;
-            const footBarH = 7.2;
+            const headBarH = 6.6;
+            const rowH = 5.5;
+            const footBarH = 7.6;
 
             const leftRows = [
-                ['Regular Workdays (Mon-Sat, 100%)', `${regularWorkDays} day(s)  |  ${regularWorkHours.toFixed(2)} hrs`],
-                ['Sunday Rest Days Worked (130%)', `${sundayRestDays} day(s)  |  ${sundayRestHours.toFixed(2)} hrs`],
-                ['Admin Holidays / Free Days', `${holidayAdminDays} day(s)  |  ${holidayAdminHours.toFixed(2)} hrs`],
-                ['Paid Leaves (SL / VL / Statutory)', `${paidLeaveDays} day(s)  |  ${paidLeaveHours.toFixed(2)} hrs`],
-                ['Unpaid Leave / Absent / No Entry', `${unpaidOrAbsentDays} day(s)  |  0.00 hrs`],
-                ['Meal Break Deducted (12:00-13:00)', `${totalBreakHours.toFixed(2)} hrs deducted`],
-                ['Overtime Hours (Approved / Pending)', `${approvedOvertimeHours.toFixed(2)}h appr.  |  ${pendingOvertimeHours.toFixed(2)}h pend.`]
+                { lbl: 'Regular Workdays (Mon-Sat, 100%)', val: `${regularWorkDays} day(s)  |  ${regularWorkHours.toFixed(2)} hrs`, active: regularWorkDays > 0 },
+                { lbl: 'Sunday Rest Days Worked (130%)', val: `${sundayRestDays} day(s)  |  ${sundayRestHours.toFixed(2)} hrs`, active: sundayRestDays > 0 },
+                { lbl: 'Admin Holidays / Free Days', val: `${holidayAdminDays} day(s)  |  ${holidayAdminHours.toFixed(2)} hrs`, active: holidayAdminDays > 0 },
+                { lbl: 'Paid Leaves (SL / VL / Statutory)', val: `${paidLeaveDays} day(s)  |  ${paidLeaveHours.toFixed(2)} hrs`, active: paidLeaveDays > 0 },
+                { lbl: 'Unpaid Leave / Absent / No Entry', val: `${unpaidOrAbsentDays} day(s)  |  0.00 hrs`, active: unpaidOrAbsentDays > 0 },
+                { lbl: 'Meal Break Deducted (12:00-13:00)', val: `${totalBreakHours.toFixed(2)} hrs deducted`, active: totalBreakHours > 0 },
+                { lbl: 'Overtime Hours (Approved / Pending)', val: `${approvedOvertimeHours.toFixed(2)}h appr.  |  ${pendingOvertimeHours.toFixed(2)}h pend.`, active: (approvedOvertimeHours + pendingOvertimeHours) > 0 }
             ];
 
             const rightRows = [
-                { label: 'Regular Shift Pay (Base Hours)', val: formatMoney(regularShiftPay), tone: 'normal' },
-                { label: 'Holiday / Free Day / Rest Day Pay', val: formatMoney(holidayRestPay), tone: 'normal' },
-                { label: 'Paid Leave Compensation', val: formatMoney(paidLeavePay), tone: 'normal' },
-                { label: 'Approved Overtime Earnings', val: formatMoney(approvedOtPay), tone: 'normal' },
+                { label: 'Regular Shift Pay (Base Hours)', val: formatMoney(regularShiftPay), tone: regularShiftPay > 0 ? 'normal' : 'muted' },
+                { label: 'Holiday / Free Day / Rest Day Pay', val: formatMoney(holidayRestPay), tone: holidayRestPay > 0 ? 'normal' : 'muted' },
+                { label: 'Paid Leave Compensation', val: formatMoney(paidLeavePay), tone: paidLeavePay > 0 ? 'normal' : 'muted' },
+                { label: 'Approved Overtime Earnings', val: formatMoney(approvedOtPay), tone: approvedOtPay > 0 ? 'normal' : 'muted' },
                 { label: 'GROSS ATTENDANCE EARNINGS', val: formatMoney(grossTotalNum), tone: 'subtotal' },
                 {
                     label: `(+) Incentives (${adjustments.incentives.length}) & Bonuses (${adjustments.bonuses.length})`,
@@ -5333,99 +5409,114 @@
 
             const cardBodyH = headBarH + (leftRows.length * rowH) + footBarH;
 
-            // Left Card: Attendance & Hours Breakdown
+            // Left Card: Attendance & Hours Breakdown (Crisp Seamless Borders)
             doc.setFillColor(255, 255, 255);
-            doc.setDrawColor(...borderLight);
-            doc.setLineWidth(0.3);
-            doc.roundedRect(leftPanelX, cursorY, panelW, cardBodyH, 1.8, 1.8, 'FD');
+            doc.rect(leftPanelX, cursorY, panelW, cardBodyH, 'F');
 
             doc.setFillColor(...navyMid);
             doc.rect(leftPanelX, cursorY, panelW, headBarH, 'F');
+            doc.setFillColor(...accentGold);
+            doc.rect(leftPanelX, cursorY + headBarH - 0.55, panelW, 0.55, 'F');
             doc.setTextColor(255, 255, 255);
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(7.6);
-            doc.text('ATTENDANCE & HOURS BREAKDOWN', leftPanelX + 3.2, cursorY + 4.2);
+            doc.setFontSize(7.5);
+            doc.text('ATTENDANCE & HOURS BREAKDOWN', leftPanelX + 3.5, cursorY + 4.3);
 
-            leftRows.forEach(([lbl, val], idx) => {
+            leftRows.forEach((item, idx) => {
                 const ry = cursorY + headBarH + (idx * rowH);
                 if (idx % 2 === 1) {
-                    doc.setFillColor(248, 250, 254);
-                    doc.rect(leftPanelX + 0.2, ry, panelW - 0.4, rowH, 'F');
+                    doc.setFillColor(249, 251, 255);
+                    doc.rect(leftPanelX + 0.15, ry, panelW - 0.3, rowH, 'F');
                 }
-                doc.setDrawColor(232, 238, 248);
-                doc.setLineWidth(0.15);
+                doc.setDrawColor(234, 239, 248);
+                doc.setLineWidth(0.16);
                 doc.line(leftPanelX, ry + rowH, leftPanelX + panelW, ry + rowH);
 
                 doc.setFont('helvetica', 'normal');
                 doc.setFontSize(7.4);
-                doc.setTextColor(...slateText);
-                doc.text(lbl, leftPanelX + 3.2, ry + 3.7);
+                doc.setTextColor(...(item.active ? slateText : [132, 146, 166]));
+                doc.text(item.lbl, leftPanelX + 3.5, ry + 3.8);
 
-                doc.setFont('helvetica', 'bold');
-                doc.setTextColor(...inkDark);
-                doc.text(val, leftPanelX + panelW - 3.2, ry + 3.7, { align: 'right' });
+                doc.setFont('helvetica', item.active ? 'bold' : 'normal');
+                doc.setTextColor(...(item.active ? midnightNavy : mutedDash));
+                doc.text(item.val, leftPanelX + panelW - 3.5, ry + 3.8, { align: 'right' });
             });
 
             const leftFootY = cursorY + headBarH + (leftRows.length * rowH);
             doc.setFillColor(232, 239, 250);
-            doc.rect(leftPanelX + 0.2, leftFootY, panelW - 0.4, footBarH - 0.2, 'F');
+            doc.rect(leftPanelX, leftFootY, panelW, footBarH, 'F');
+            doc.setDrawColor(184, 200, 224);
+            doc.setLineWidth(0.28);
+            doc.line(leftPanelX, leftFootY, leftPanelX + panelW, leftFootY);
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(7.8);
-            doc.setTextColor(...navyDark);
-            doc.text('TOTAL COUNTED ATTENDANCE', leftPanelX + 3.2, leftFootY + 4.8);
-            doc.text(`${daysCounted}/${tableRows.length} days  |  ${totalHoursNum.toFixed(2)} hrs`, leftPanelX + panelW - 3.2, leftFootY + 4.8, { align: 'right' });
+            doc.setTextColor(...midnightNavy);
+            doc.text('TOTAL COUNTED ATTENDANCE', leftPanelX + 3.5, leftFootY + 5.0);
+            doc.text(`${daysCounted}/${tableRows.length} days  |  ${totalHoursNum.toFixed(2)} hrs`, leftPanelX + panelW - 3.5, leftFootY + 5.0, { align: 'right' });
+
+            // Clean outer crisp frame over Left Card
+            doc.setDrawColor(...hairlineRule);
+            doc.setLineWidth(0.35);
+            doc.rect(leftPanelX, cursorY, panelW, cardBodyH, 'S');
 
             // Right Card: Earnings, Adjustments & Net Pay Ledger
             doc.setFillColor(255, 255, 255);
-            doc.setDrawColor(...borderLight);
-            doc.setLineWidth(0.3);
-            doc.roundedRect(rightPanelX, cursorY, panelW, cardBodyH, 1.8, 1.8, 'FD');
+            doc.rect(rightPanelX, cursorY, panelW, cardBodyH, 'F');
 
-            doc.setFillColor(...navyDark);
+            doc.setFillColor(...midnightNavy);
             doc.rect(rightPanelX, cursorY, panelW, headBarH, 'F');
+            doc.setFillColor(...accentGold);
+            doc.rect(rightPanelX, cursorY + headBarH - 0.55, panelW, 0.55, 'F');
             doc.setTextColor(...goldBright);
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(7.6);
-            doc.text('EARNINGS, ADJUSTMENTS & NET PAY LEDGER', rightPanelX + 3.2, cursorY + 4.2);
+            doc.setFontSize(7.5);
+            doc.text('EARNINGS, ADJUSTMENTS & NET PAY LEDGER', rightPanelX + 3.5, cursorY + 4.3);
 
             rightRows.forEach((item, idx) => {
                 const ry = cursorY + headBarH + (idx * rowH);
                 if (item.tone === 'subtotal') {
-                    doc.setFillColor(238, 244, 253);
-                    doc.rect(rightPanelX + 0.2, ry, panelW - 0.4, rowH, 'F');
+                    doc.setFillColor(236, 243, 253);
+                    doc.rect(rightPanelX + 0.15, ry, panelW - 0.3, rowH, 'F');
                 } else if (idx % 2 === 1) {
-                    doc.setFillColor(248, 250, 254);
-                    doc.rect(rightPanelX + 0.2, ry, panelW - 0.4, rowH, 'F');
+                    doc.setFillColor(249, 251, 255);
+                    doc.rect(rightPanelX + 0.15, ry, panelW - 0.3, rowH, 'F');
                 }
-                doc.setDrawColor(232, 238, 248);
-                doc.setLineWidth(0.15);
+                doc.setDrawColor(234, 239, 248);
+                doc.setLineWidth(0.16);
                 doc.line(rightPanelX, ry + rowH, rightPanelX + panelW, ry + rowH);
 
                 doc.setFont('helvetica', item.tone === 'subtotal' ? 'bold' : 'normal');
                 doc.setFontSize(7.4);
-                doc.setTextColor(...(item.tone === 'subtotal' ? navyDark : slateText));
-                doc.text(item.label, rightPanelX + 3.2, ry + 3.7);
+                doc.setTextColor(...(item.tone === 'subtotal' ? midnightNavy : (item.tone === 'muted' ? [132, 146, 166] : slateText)));
+                doc.text(item.label, rightPanelX + 3.5, ry + 3.8);
 
-                doc.setFont('helvetica', 'bold');
+                doc.setFont('helvetica', item.tone === 'muted' ? 'normal' : 'bold');
                 if (item.tone === 'positive') doc.setTextColor(6, 95, 70);
                 else if (item.tone === 'negative') doc.setTextColor(185, 28, 28);
-                else if (item.tone === 'muted') doc.setTextColor(148, 163, 184);
-                else doc.setTextColor(...navyDark);
-                doc.text(item.val, rightPanelX + panelW - 3.2, ry + 3.7, { align: 'right' });
+                else if (item.tone === 'muted') doc.setTextColor(...mutedDash);
+                else doc.setTextColor(...midnightNavy);
+                doc.text(item.val, rightPanelX + panelW - 3.5, ry + 3.8, { align: 'right' });
             });
 
             const rightFootY = cursorY + headBarH + (rightRows.length * rowH);
-            doc.setFillColor(...navyDark);
-            doc.rect(rightPanelX + 0.2, rightFootY, panelW - 0.4, footBarH - 0.2, 'F');
+            doc.setFillColor(...midnightNavy);
+            doc.rect(rightPanelX, rightFootY, panelW, footBarH, 'F');
+            doc.setFillColor(...accentGold);
+            doc.rect(rightPanelX, rightFootY, panelW, 0.55, 'F');
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(8.2);
             doc.setTextColor(255, 255, 255);
-            doc.text('NET AMOUNT PAYABLE', rightPanelX + 3.2, rightFootY + 4.9);
-            doc.setFontSize(9.2);
+            doc.text('NET AMOUNT PAYABLE', rightPanelX + 3.5, rightFootY + 5.1);
+            doc.setFontSize(9.8);
             doc.setTextColor(...goldBright);
-            doc.text(formatMoney(grandTotalNum), rightPanelX + panelW - 3.2, rightFootY + 4.9, { align: 'right' });
+            doc.text(formatMoney(grandTotalNum), rightPanelX + panelW - 3.5, rightFootY + 5.1, { align: 'right' });
 
-            cursorY += cardBodyH + 5.5;
+            // Clean outer crisp frame over Right Card
+            doc.setDrawColor(...hairlineRule);
+            doc.setLineWidth(0.35);
+            doc.rect(rightPanelX, cursorY, panelW, cardBodyH, 'S');
+
+            cursorY += cardBodyH + 6.0;
 
             // -----------------------------------------------------------------
             // 6. ITEMIZED PAYROLL ADJUSTMENTS SCHEDULE (Executive Law-Firm Ledger)
@@ -5461,20 +5552,11 @@
                 const estAdjHeight = 16 + (adjustmentRows.length * 6.5) + 8;
                 if (cursorY + estAdjHeight > (PAGE_HEIGHT - 16)) {
                     doc.addPage();
-                    cursorY = 18;
+                    cursorY = 33.5;
                 }
 
-                // Matching Section Eyebrow + Gold Accent Rule
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(8.2);
-                doc.setTextColor(...navyDark);
-                doc.text('ITEMIZED PAYROLL ADJUSTMENTS', MARGIN, cursorY);
-                doc.setDrawColor(...accentGold);
-                doc.setLineWidth(0.5);
-                doc.line(MARGIN, cursorY + 1.5, MARGIN + 52, cursorY + 1.5);
-                cursorY += 3.8;
+                drawSectionHeader('ITEMIZED PAYROLL ADJUSTMENTS', 52);
 
-                // Clean non-zero summary label (omits noisy "0 bonus(es) | 0 advance(s)")
                 const adjSummaryParts = [];
                 if (adjustments.incentives.length > 0) {
                     adjSummaryParts.push(`${adjustments.incentives.length} Incentive${adjustments.incentives.length === 1 ? '' : 's'}`);
@@ -5495,7 +5577,7 @@
                     body: adjustmentRows,
                     foot: [['', 'NET ADJUSTMENTS', adjSummaryParts.join('  |  '), netAdjFormatted]],
                     showFoot: 'lastPage',
-                    margin: { left: MARGIN, right: MARGIN, bottom: 18 },
+                    margin: { top: 32.5, left: MARGIN, right: MARGIN, bottom: 18 },
                     tableWidth: USABLE_WIDTH,
                     theme: 'grid',
                     headStyles: {
@@ -5504,29 +5586,31 @@
                         fontSize: 7.5,
                         fontStyle: 'bold',
                         valign: 'middle',
-                        cellPadding: { top: 2.1, bottom: 2.1, left: 2.4, right: 2.4 }
+                        lineColor: [38, 60, 104],
+                        lineWidth: 0.15,
+                        cellPadding: { top: 2.2, bottom: 2.2, left: 2.5, right: 2.5 }
                     },
                     bodyStyles: {
                         fontSize: 7.5,
                         textColor: inkDark,
                         fillColor: [255, 255, 255],
                         valign: 'middle',
-                        lineColor: borderLight,
-                        lineWidth: 0.2,
-                        cellPadding: { top: 2.0, bottom: 2.0, left: 2.4, right: 2.4 }
+                        lineColor: hairlineRule,
+                        lineWidth: 0.18,
+                        cellPadding: { top: 2.1, bottom: 2.1, left: 2.5, right: 2.5 }
                     },
                     alternateRowStyles: {
                         fillColor: [249, 251, 255]
                     },
                     footStyles: {
                         fillColor: [232, 239, 250],
-                        textColor: navyDark,
+                        textColor: midnightNavy,
                         fontSize: 7.7,
                         fontStyle: 'bold',
                         valign: 'middle',
                         lineColor: [184, 200, 224],
                         lineWidth: 0.28,
-                        cellPadding: { top: 2.2, bottom: 2.2, left: 2.4, right: 2.4 }
+                        cellPadding: { top: 2.3, bottom: 2.3, left: 2.5, right: 2.5 }
                     },
                     columnStyles: {
                         0: { cellWidth: 14, halign: 'center', textColor: mutedLabel },
@@ -5549,96 +5633,140 @@
                                 data.cell.styles.halign = 'right';
                                 data.cell.styles.textColor = netAdjustments > 0
                                     ? [6, 95, 70]
-                                    : (netAdjustments < 0 ? [185, 28, 28] : navyDark);
+                                    : (netAdjustments < 0 ? [185, 28, 28] : midnightNavy);
                             }
                             return;
                         }
                         if (data.section !== 'body') return;
                         const rowType = String(data.row.raw?.[1] || '');
                         const isAdvance = rowType === 'Salary Advance';
-                        // Clean restrained tint on Category column only; crisp white/ink on details
                         if (data.column.index === 1) {
-                            data.cell.styles.fillColor = isAdvance ? [254, 242, 242] : [236, 253, 245];
+                            data.cell.styles.cellPadding = { top: 2.1, bottom: 2.1, left: 3.6, right: 2.0 };
+                            data.cell.styles.fillColor = isAdvance ? [254, 245, 245] : [242, 253, 248];
                             data.cell.styles.textColor = isAdvance ? [185, 28, 28] : [6, 95, 70];
                         } else if (data.column.index === 3) {
                             data.cell.styles.textColor = isAdvance ? [185, 28, 28] : [6, 95, 70];
                         }
+                    },
+                    didDrawCell: function(data) {
+                        if (data.section === 'head') {
+                            doc.setFillColor(...accentGold);
+                            doc.rect(data.cell.x, data.cell.y + data.cell.height - 0.55, data.cell.width, 0.55, 'F');
+                            return;
+                        }
+                        if (data.section === 'body' && data.column.index === 1) {
+                            const rowType = String(data.row.raw?.[1] || '');
+                            const isAdvance = rowType === 'Salary Advance';
+                            doc.setFillColor(...(isAdvance ? [220, 38, 38] : [16, 185, 129]));
+                            doc.rect(data.cell.x + 0.15, data.cell.y + 0.2, 1.15, data.cell.height - 0.4, 'F');
+                        }
                     }
                 });
-                cursorY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 5.5 : cursorY + 22;
+                cursorY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 5.8 : cursorY + 22;
             }
 
             // -----------------------------------------------------------------
-            // 7. POLICY BASIS, CERTIFICATION & 3-COLUMN EXECUTIVE SIGNATORIES
+            // 7. POLICY BASIS, CERTIFICATION & FRAMED 3-COLUMN SIGNATORY VOUCHERS
             // -----------------------------------------------------------------
-            if (cursorY > (PAGE_HEIGHT - 46)) {
+            const footerBlockH = 44.5;
+            if (cursorY + footerBlockH > (PAGE_HEIGHT - 14)) {
                 doc.addPage();
-                cursorY = 18;
+                cursorY = 33.5;
             }
 
-            // Compact Policy Basis + Certification Box
-            doc.setFillColor(...cardFill);
-            doc.setDrawColor(...borderLight);
-            doc.setLineWidth(0.25);
-            doc.roundedRect(MARGIN, cursorY, USABLE_WIDTH, 16.5, 1.5, 1.5, 'FD');
+            // Gold-Accented Policy Basis & Certification Card
+            const policyBoxH = 17.2;
+            doc.setFillColor(250, 252, 255);
+            doc.setDrawColor(...hairlineRule);
+            doc.setLineWidth(0.3);
+            doc.roundedRect(MARGIN, cursorY, USABLE_WIDTH, policyBoxH, 1.5, 1.5, 'FD');
+            doc.setFillColor(...accentGold);
+            doc.rect(MARGIN, cursorY + 1.2, 1.8, policyBoxH - 2.4, 'F');
+
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(7.1);
-            doc.setTextColor(...navyDark);
+            doc.setTextColor(...midnightNavy);
             doc.text(
                 `Payroll Policy Applied: Daily Rate ${formatMoney(dailyRateVal)} (${formatMoney(hourlyRateVal)}/hr) | Mon-Sat 100% | Sun Rest 130% | Meal Break 12:00-13:00 proportional | Admin Calendar supersedes user entries | Pre-holiday attendance required where configured.`,
-                MARGIN + 3.2,
-                cursorY + 4.4,
-                { maxWidth: USABLE_WIDTH - 6.4 }
+                MARGIN + 4.4,
+                cursorY + 4.5,
+                { maxWidth: USABLE_WIDTH - 8.0 }
             );
+            doc.setDrawColor(232, 238, 248);
+            doc.setLineWidth(0.18);
+            doc.line(MARGIN + 4.4, cursorY + 10.1, MARGIN + USABLE_WIDTH - 4.0, cursorY + 10.1);
             doc.setFont('helvetica', 'italic');
             doc.setFontSize(7.1);
             doc.setTextColor(...slateText);
             doc.text(
                 'Certification: I certify that the attendance hours, leave entries, locations, and tasks recorded above are true and accurate and comply with Repol Law Office payroll policy.',
-                MARGIN + 3.2,
-                cursorY + 13.0,
-                { maxWidth: USABLE_WIDTH - 6.4 }
+                MARGIN + 4.4,
+                cursorY + 14.1,
+                { maxWidth: USABLE_WIDTH - 8.0 }
             );
 
-            const sigLineY = cursorY + 29.0;
-            const sigW = 78;
+            // 3 Framed Executive Signatory Voucher Cards (86mm x 3 + 5.5mm x 2 = 269mm exact)
+            const sigCardY = cursorY + policyBoxH + 4.2;
+            const sigCardH = 22.0;
+            const sigW = 86;
             const sigGap = (USABLE_WIDTH - (sigW * 3)) / 2;
             const signatories = [
-                { role: 'Prepared & Certified By', sub: name.toUpperCase() },
-                { role: 'Reviewed & Verified By', sub: 'Team Manager / HR' },
-                { role: 'Approved For Payroll', sub: 'Managing Partner' }
+                { eyebrow: '01  |  EMPLOYEE CERTIFICATION', role: 'Prepared & Certified By', sub: name.toUpperCase() },
+                { eyebrow: '02  |  SUPERVISORY REVIEW', role: 'Reviewed & Verified By', sub: 'Team Manager / HR' },
+                { eyebrow: '03  |  FINAL DISBURSEMENT', role: 'Approved For Payroll', sub: 'Managing Partner' }
             ];
 
             signatories.forEach((sig, idx) => {
                 const x = MARGIN + (idx * (sigW + sigGap));
-                doc.setDrawColor(...navyMid);
-                doc.setLineWidth(0.35);
-                doc.line(x, sigLineY, x + sigW, sigLineY);
+                doc.setFillColor(255, 255, 255);
+                doc.setDrawColor(...hairlineRule);
+                doc.setLineWidth(0.28);
+                doc.roundedRect(x, sigCardY, sigW, sigCardH, 1.4, 1.4, 'FD');
+
+                doc.setFillColor(...accentGold);
+                doc.rect(x + 1.2, sigCardY, sigW - 2.4, 0.55, 'F');
 
                 doc.setFont('helvetica', 'bold');
-                doc.setFontSize(8.2);
-                doc.setTextColor(...navyDark);
-                doc.text(sig.role, x, sigLineY + 4.2);
+                doc.setFontSize(6.4);
+                doc.setTextColor(...mutedLabel);
+                doc.text(sig.eyebrow, x + 3.5, sigCardY + 4.2);
+
+                const lineY = sigCardY + 13.4;
+                doc.setDrawColor(...navyMid);
+                doc.setLineWidth(0.32);
+                doc.line(x + 3.5, lineY, x + sigW - 3.5, lineY);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.6);
+                doc.setTextColor(...midnightNavy);
+                doc.text(sig.role, x + 3.5, lineY + 3.5);
 
                 doc.setFont('helvetica', 'normal');
-                doc.setFontSize(7.4);
+                doc.setFontSize(7.1);
                 doc.setTextColor(...slateText);
-                doc.text(clampPdfLines(sig.sub, sigW - 22, 1), x, sigLineY + 8.0);
-                doc.text('Date: __________', x + sigW, sigLineY + 8.0, { align: 'right' });
+                doc.text(clampPdfLines(sig.sub, sigW - 28, 1), x + 3.5, lineY + 6.9);
+                doc.text('Date: __________', x + sigW - 3.5, lineY + 6.9, { align: 'right' });
             });
 
             // -----------------------------------------------------------------
-            // 7. EXECUTIVE PAGE FOOTER ON EVERY PAGE
+            // 8. FULL EXECUTIVE HEADER & FOOTER ON EVERY PAGE
             // -----------------------------------------------------------------
             const pageCount = doc.getNumberOfPages();
             for (let page = 1; page <= pageCount; page += 1) {
                 doc.setPage(page);
+
+                // Identical Executive Letterhead Banner on Page 2+ (Page 1 already drawn above)
+                if (page >= 2) {
+                    drawExecutiveLetterhead();
+                }
+
+                // Executive Footer on Every Page
                 doc.setDrawColor(...accentGold);
-                doc.setLineWidth(0.35);
+                doc.setLineWidth(0.38);
                 doc.line(MARGIN, PAGE_HEIGHT - 12.2, PAGE_WIDTH - MARGIN, PAGE_HEIGHT - 12.2);
 
                 doc.setFont('helvetica', 'normal');
-                doc.setFontSize(7.6);
+                doc.setFontSize(7.4);
                 doc.setTextColor(...mutedLabel);
                 doc.text(
                     `REPOL LAW OFFICE  |  Confidential Payroll Statement  |  Document ${documentNo}`,
@@ -5646,7 +5774,8 @@
                     PAGE_HEIGHT - 7.8
                 );
                 doc.setFont('helvetica', 'bold');
-                doc.setTextColor(...navyDark);
+                doc.setFontSize(7.6);
+                doc.setTextColor(...midnightNavy);
                 doc.text(`Page ${page} of ${pageCount}`, PAGE_WIDTH - MARGIN, PAGE_HEIGHT - 7.8, { align: 'right' });
             }
 
@@ -9245,11 +9374,38 @@
         const hintEl = document.getElementById('userBulkHint');
         const btn = document.getElementById('applyUserBulkBtn');
         if (dates.length > 0) {
-            if (hintEl) hintEl.textContent = `Highlighted ${dates.length} day(s): ${dates[0]} to ${dates[dates.length - 1]}`;
-            if (btn) btn.innerHTML = `<i class="fas fa-check-double me-1" aria-hidden="true"></i> Apply to ${dates.length} Day(s)`;
+            let sundayCount = 0;
+            let satCount = 0;
+            dates.forEach((dStr) => {
+                const [y, m, d] = dStr.split('-').map(Number);
+                const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+                if (dow === 0) sundayCount += 1;
+                else if (dow === 6) satCount += 1;
+            });
+            const eligibleCount = dates.length - sundayCount;
+            const notes = [];
+            if (satCount > 0) notes.push(`${satCount} Sat included`);
+            if (sundayCount > 0) notes.push(`${sundayCount} Sun excluded`);
+            const noteSuffix = notes.length > 0 ? ` (${notes.join(' · ')})` : '';
+            if (eligibleCount === 0) {
+                if (hintEl) hintEl.textContent = 'Sundays cannot be added via Multi-Day Bulk Apply. Tap a Sunday individually to log a Rest Day shift.';
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fas fa-ban me-1" aria-hidden="true"></i> Cannot Apply on Sunday';
+                }
+            } else {
+                if (hintEl) hintEl.textContent = `Highlighted ${dates.length} day(s): ${dates[0]} to ${dates[dates.length - 1]}${noteSuffix}`;
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fas fa-check-double me-1" aria-hidden="true"></i> Apply to ${eligibleCount} Day(s)`;
+                }
+            }
         } else {
             if (hintEl) hintEl.textContent = 'Highlight a multi-day range on your calendar to apply attendance in bulk.';
-            if (btn) btn.innerHTML = '<i class="fas fa-check-double me-1" aria-hidden="true"></i> Apply to Highlighted Range';
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-check-double me-1" aria-hidden="true"></i> Apply to Highlighted Range';
+            }
         }
     };
 
@@ -9280,7 +9436,7 @@
         const leaveType = document.getElementById('userCalLeaveType')?.value || 'Sick Leave';
         const workMode = document.querySelector('input[name="userCalWorkMode"]:checked')?.value || 'office';
         const note = sanitizePlainText(document.getElementById('userCalRemarks')?.value || '', 250);
-        const skipWeekendsAndHolidays = Boolean(document.getElementById('userBulkSkipWeekends')?.checked);
+        const skipAdminHolidays = Boolean(document.getElementById('userBulkSkipWeekends')?.checked);
         const timeRegex = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
         if (entryType === 'work') {
@@ -9300,15 +9456,20 @@
         const existingMap = state.allUserEntriesByDate || {};
 
         let skippedLocked = 0;
+        let skippedSundays = 0;
         const eligibleDates = dates.filter((dStr) => {
+            const [y, m, d] = dStr.split('-').map(Number);
+            const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+            // Sundays can NEVER be added via Multi-Day Bulk Apply (Saturday IS included as a regular workday)
+            if (dow === 0) {
+                skippedSundays += 1;
+                return false;
+            }
             if (lockedMap[dStr]) {
                 skippedLocked += 1;
                 return false;
             }
-            if (skipWeekendsAndHolidays) {
-                const [y, m, d] = dStr.split('-').map(Number);
-                const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-                if (dow === 0 || dow === 6) return false;
+            if (skipAdminHolidays) {
                 const rule = adminRules[dStr];
                 if (rule && rule.dayType !== 'special_working') return false;
             }
@@ -9319,9 +9480,11 @@
             showNotification({
                 type: 'info',
                 title: 'No Eligible Dates',
-                message: skippedLocked > 0
-                    ? `All dates in that range were skipped (${skippedLocked} locked by a submitted/approved cutoff or weekend/holiday).`
-                    : 'All dates in that range are weekends or Admin holidays. Uncheck "Skip Sat/Sun & Admin Holidays" to include them.'
+                message: skippedSundays === dates.length
+                    ? 'Sundays cannot be added via Multi-Day Bulk Apply. Click a Sunday individually if you worked a Sunday Rest Day.'
+                    : skippedLocked > 0
+                        ? `All non-Sunday dates in that range were skipped (${skippedLocked} locked by a submitted/approved cutoff or Admin holiday).`
+                        : 'All non-Sunday dates in that range are Admin holidays. Uncheck "Skip Admin Holidays" to include them.'
             });
             return;
         }
@@ -9331,9 +9494,12 @@
             : entryType === 'leave'
                 ? leaveType
                 : 'Absent';
+        const skipNotes = [];
+        if (skippedSundays > 0) skipNotes.push(`${skippedSundays} Sunday(s) automatically excluded`);
+        if (skippedLocked > 0) skipNotes.push(`${skippedLocked} locked cutoff date(s) skipped`);
         if (!window.confirm(
             `Apply "${labelSummary}" to ${eligibleDates.length} day(s) between ${eligibleDates[0]} and ${eligibleDates[eligibleDates.length - 1]}?` +
-            (skippedLocked > 0 ? `\n(${skippedLocked} locked cutoff date(s) will be skipped automatically.)` : '')
+            (skipNotes.length > 0 ? `\n(${skipNotes.join('; ')}.)` : '')
         )) {
             return;
         }
