@@ -179,11 +179,9 @@ hr {
 /* ---------- Sticky Glass Header & Navbar ---------- */
 .legal-header,
 .navbar {
-  background: rgba(255, 255, 255, 0.74) !important;
-  backdrop-filter: var(--glass-blur-heavy);
-  -webkit-backdrop-filter: var(--glass-blur-heavy);
+  background: rgba(255, 255, 255, 0.94) !important;
   border-bottom: 1px solid var(--glass-gold-border) !important;
-  box-shadow: 0 10px 30px rgba(26, 43, 77, 0.08), inset 0 -1px 0 rgba(212, 175, 55, 0.22) !important;
+  box-shadow: 0 8px 24px rgba(26, 43, 77, 0.07), inset 0 -1px 0 rgba(212, 175, 55, 0.22) !important;
   position: sticky;
   top: 0;
   z-index: 1030;
@@ -766,7 +764,7 @@ textarea::placeholder,
   background: rgba(255, 255, 255, 0.78);
   border: 1px solid var(--glass-gold-border) !important;
   font-size: 1.35rem !important;
-  transition: all 0.25s ease;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
   box-shadow: 0 4px 12px rgba(26, 43, 77, 0.08);
 }
 
@@ -1534,7 +1532,7 @@ details pre {
   font-weight: 700;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .admin-tab-btn:hover {
@@ -1712,6 +1710,8 @@ details pre {
   box-shadow: 0 0 0 1px var(--glass-border), var(--glass-shadow-sm), var(--glass-inset-shine);
   border-radius: var(--radius-lg);
   padding: 1.15rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .ph-calendar-weekdays {
@@ -1745,6 +1745,8 @@ details pre {
   justify-content: space-between;
   align-items: stretch;
   text-align: left;
+  min-width: 0;
+  overflow: hidden;
   min-height: 78px;
   padding: 0.45rem 0.5rem;
   border-radius: var(--radius-sm);
@@ -2168,7 +2170,7 @@ details pre {
   font-size: 0.82rem;
   font-weight: 700;
   text-align: center;
-  transition: all 0.18s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .user-mode-option:hover span {
@@ -2601,7 +2603,7 @@ details pre {
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .cal-view-btn:hover {
@@ -3077,7 +3079,7 @@ details pre {
   font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
 .shift-preset-chip:hover {
@@ -3119,7 +3121,7 @@ details pre {
   color: var(--glass-text-secondary);
   font-size: 0.74rem;
   font-weight: 700;
-  transition: all 0.16s ease;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .work-mode-pill input[type="radio"]:checked + span {
@@ -3632,6 +3634,166 @@ details pre {
   color: var(--glass-gold);
 }
 
+/* ---------- Range-Pick Banner, Mobile Day Editor Popup & Standalone Bulk Apply Modal ---------- */
+.cal-range-pick-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: rgba(237, 233, 254, 0.92);
+  border: 1px solid rgba(109, 40, 217, 0.34);
+  color: #4c1d95;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.cal-popup-backdrop {
+  display: none;
+}
+
+.cal-mobile-close-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border-strong);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--glass-text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.cal-mobile-close-btn:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(220, 38, 38, 0.45);
+  color: #b91c1c;
+}
+
+.cal-bulk-popup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1310;
+  background: rgba(16, 32, 61, 0.48);
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.cal-bulk-popup-card {
+  width: 100%;
+  max-width: 470px;
+  max-height: 90vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: auto !important;
+  padding: 0 !important;
+  background: rgba(255, 255, 255, 0.98) !important;
+  border: 1.5px solid rgba(109, 40, 217, 0.36) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: 0 24px 64px rgba(16, 32, 61, 0.28) !important;
+}
+
+.cal-bulk-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  background: linear-gradient(135deg, rgba(245, 243, 255, 0.98) 0%, rgba(237, 233, 254, 0.85) 100%);
+  border-bottom: 1px solid rgba(109, 40, 217, 0.18);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.cal-bulk-popup-body {
+  padding: 1rem 1.1rem 1.1rem;
+}
+
+.cal-popup-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(109, 40, 217, 0.28);
+  background: rgba(255, 255, 255, 0.92);
+  color: #4c1d95;
+  font-size: 0.9rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.cal-popup-close-btn:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(220, 38, 38, 0.45);
+  color: #b91c1c;
+}
+
+@media (max-width: 1024px) {
+  .ph-calendar-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .ph-cal-cell {
+    min-height: 74px;
+    padding: 0.4rem 0.36rem;
+  }
+
+  .user-cal-cell {
+    min-height: 80px;
+  }
+
+  /* On mobile/tablet, hide Employee Log Attendance editor until a date is tapped */
+  #userCalendarDayEditor {
+    display: none;
+  }
+
+  #userCalendarDayEditor.is-mobile-popup-open {
+    display: block;
+    position: fixed;
+    z-index: 1300;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: calc(100vw - 24px);
+    max-width: 480px;
+    max-height: 88vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: rgba(255, 255, 255, 0.98);
+    border: 1.5px solid var(--glass-gold-border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 24px 64px rgba(16, 32, 61, 0.32);
+    padding: 1rem 1.05rem 1.1rem;
+  }
+
+  #userCalEditorBackdrop.is-open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1290;
+    background: rgba(16, 32, 61, 0.48);
+  }
+
+  #userCalMobileCloseBtn {
+    display: inline-flex;
+  }
+
+  body.cal-mobile-sheet-open {
+    overflow: hidden;
+  }
+}
+
 @media (max-width: 768px) {
   .cal-inline-metrics {
     width: 100%;
@@ -3641,6 +3803,80 @@ details pre {
 
   .cal-metric-cell {
     border-bottom: 1px solid var(--glass-border);
+  }
+}
+
+@media (max-width: 680px) {
+  .legal-header {
+    padding: 0.7rem 0;
+  }
+
+  .firm-logo {
+    font-size: 1.05rem;
+    letter-spacing: 1px;
+  }
+
+  .cal-top-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cal-top-actions {
+    justify-content: flex-start;
+  }
+
+  .cal-tools-menu {
+    right: auto;
+    left: 0;
+    max-width: calc(100vw - 2rem);
+  }
+
+  .ph-calendar-grid-card,
+  .ph-calendar-editor-card,
+  .ph-calendar-summary-card {
+    padding: 0.65rem;
+  }
+
+  .ph-calendar-weekdays,
+  .ph-calendar-grid {
+    gap: 0.22rem;
+  }
+
+  .ph-calendar-weekdays {
+    font-size: 0.64rem;
+    letter-spacing: 0.2px;
+  }
+
+  .ph-cal-cell,
+  .user-cal-cell {
+    min-height: 58px;
+    padding: 0.26rem 0.2rem;
+  }
+
+  .ph-cal-day-num {
+    font-size: 0.75rem;
+  }
+
+  .user-cal-hours-tag,
+  .ph-cal-mult,
+  .cal-lock-badge {
+    font-size: 0.56rem;
+    padding: 0.05rem 0.2rem;
+  }
+
+  .user-cal-entry-pill,
+  .user-cal-admin-tag,
+  .user-cal-prehol-warn,
+  .ph-cal-rest-hint {
+    font-size: 0.57rem;
+    padding: 0.08rem 0.2rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .user-cal-remark-snippet {
+    display: none;
   }
 }
 

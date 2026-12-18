@@ -1,0 +1,8 @@
+overall, pls improve the ui especially accessibility.
+
+in user, pls change the flow,
+
+A user has calendar, user can click a date and input their timein and timeout, also remarks, or they can set if the user is on leave (include type of leave), or absent, no input from the user will not count in the timesheet. the calendar should reflect the inputs from admin like if it's a holiday, etc. the calendar setting of the admin will always supersede the calendar of the user. 
+
+the user can generate a timesheet from the calendar, they just need to input the date range. 
+

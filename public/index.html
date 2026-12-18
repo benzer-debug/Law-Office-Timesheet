@@ -1834,6 +1834,13 @@
             </div>
         </div>
 
+        <div id="userRangePickBanner" class="cal-range-pick-banner mb-2" role="status" aria-live="polite" style="display: none;">
+            <span id="userRangePickBannerText">
+                <i class="fas fa-hand-pointer me-1" aria-hidden="true"></i> Multi-Day Mode: Tap a <strong>Start Date</strong>, then tap an <strong>End Date</strong> on the calendar.
+            </span>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="toggleUserRangePickMode(false)">Cancel</button>
+        </div>
+
         <div id="userCalendarYearContainer" class="year-cal-wrapper" style="display: none;"></div>
 
         <div id="userCalendarMonthLayout" class="ph-calendar-layout">
@@ -1852,13 +1859,20 @@
                 </div>
             </div>
 
-            <div class="ph-calendar-editor-card" id="userCalendarDayEditor" role="region" aria-labelledby="userCalSelectedDateHeading">
+            <div id="userCalEditorBackdrop" class="cal-popup-backdrop" onclick="closeUserCalDayPopup()" aria-hidden="true"></div>
+
+            <div class="ph-calendar-editor-card" id="userCalendarDayEditor" role="dialog" aria-labelledby="userCalSelectedDateHeading">
                 <div class="cal-editor-header">
                     <div>
                         <div class="cal-editor-eyebrow">Log Attendance for Date</div>
                         <h4 id="userCalSelectedDateHeading" class="cal-editor-date-title">Select a date</h4>
                     </div>
-                    <span id="userCalSelectedDateBadge" class="cal-date-chip">YYYY-MM-DD</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <span id="userCalSelectedDateBadge" class="cal-date-chip">YYYY-MM-DD</span>
+                        <button type="button" id="userCalMobileCloseBtn" class="cal-mobile-close-btn" aria-label="Close date attendance editor" onclick="closeUserCalDayPopup()">
+                            <i class="fas fa-times" aria-hidden="true"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Shown when selected date is inside a Submitted or Approved timesheet cutoff -->
@@ -1966,39 +1980,128 @@
                     </button>
                 </div>
 
-                <!-- Multi-Day Bulk Apply Box (Works with Shift+Click on Calendar) -->
-                <div id="userBulkRangeBox" class="bulk-range-box mt-3">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="small fw-bold" style="color: var(--glass-text);">
-                            <i class="fas fa-layer-group me-1" style="color: var(--glass-gold);" aria-hidden="true"></i> Multi-Day Bulk Apply
-                        </span>
-                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 0.74rem;" onclick="clearUserBulkRange()">Clear</button>
-                    </div>
-                    <div class="row g-2 mb-2">
-                        <div class="col-6">
-                            <label for="userBulkStart" class="form-label small mb-0">From</label>
-                            <input type="date" id="userBulkStart" class="form-control form-control-sm" oninput="syncUserBulkHighlight()">
-                        </div>
-                        <div class="col-6">
-                            <label for="userBulkEnd" class="form-label small mb-0">To</label>
-                            <input type="date" id="userBulkEnd" class="form-control form-control-sm" oninput="syncUserBulkHighlight()">
-                        </div>
-                    </div>
-                    <div class="form-check mb-2">
-                        <input class="form-check-input" type="checkbox" id="userBulkSkipWeekends" checked>
-                        <label class="form-check-label small" for="userBulkSkipWeekends">Skip Sat/Sun &amp; Admin Holidays</label>
-                    </div>
-                    <button type="button" id="applyUserBulkBtn" class="btn btn-sm btn-outline-primary w-100 fw-bold" onclick="applyUserCalendarBulkEntry()">
-                        <i class="fas fa-check-double me-1" aria-hidden="true"></i> Apply Current Form to Range
-                    </button>
-                    <small id="userBulkHint" class="text-muted d-block mt-1" style="font-size: 0.72rem;">
-                        Tip: Shift-click another calendar date to select a multi-day range (e.g., 3-day Leave or WFH week).
-                    </small>
-                </div>
-
                 <p class="small text-muted mt-2 mb-0">
                     <i class="fas fa-circle-info me-1" aria-hidden="true"></i> Dates with no saved input will not count in your timesheet.
                 </p>
+            </div>
+        </div>
+
+        <!-- Separated Multi-Day Bulk Apply Popup (Only opens when a multi-day date range is highlighted) -->
+        <div id="userBulkPopupModal" class="cal-bulk-popup-overlay" role="dialog" aria-modal="true" aria-labelledby="userBulkPopupTitle" style="display: none;" onclick="if (event.target === this) closeUserBulkPopup(true)">
+            <div id="userBulkRangeBox" class="bulk-range-box cal-bulk-popup-card">
+                <div class="cal-bulk-popup-header">
+                    <div>
+                        <div class="cal-editor-eyebrow" style="color: #6d28d9;">Multi-Day Selection</div>
+                        <h4 id="userBulkPopupTitle" class="cal-editor-date-title mb-0">
+                            <i class="fas fa-layer-group me-1" style="color: var(--glass-gold);" aria-hidden="true"></i> Multi-Day Bulk Apply
+                        </h4>
+                    </div>
+                    <button type="button" class="cal-popup-close-btn" aria-label="Close multi-day bulk apply" onclick="closeUserBulkPopup(true)">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div class="cal-bulk-popup-body">
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label for="userBulkStart" class="form-label small fw-bold mb-1">From Date</label>
+                            <input type="date" id="userBulkStart" class="form-control form-control-sm" oninput="syncUserBulkHighlight()">
+                        </div>
+                        <div class="col-6">
+                            <label for="userBulkEnd" class="form-label small fw-bold mb-1">To Date</label>
+                            <input type="date" id="userBulkEnd" class="form-control form-control-sm" oninput="syncUserBulkHighlight()">
+                        </div>
+                    </div>
+
+                    <small id="userBulkHint" class="d-block mb-3 fw-semibold" style="font-size: 0.78rem; color: #5b21b6;">
+                        Highlight a multi-day range on your calendar to apply attendance in bulk.
+                    </small>
+
+                    <fieldset class="mb-3">
+                        <legend class="form-label small fw-bold mb-1">Entry Type to Apply</legend>
+                        <div class="user-entry-mode-group" role="radiogroup" aria-label="Bulk attendance entry type">
+                            <label class="user-mode-option" for="bulkModeWork">
+                                <input type="radio" id="bulkModeWork" name="bulkEntryType" value="work" checked onchange="syncBulkPopupToMainForm()">
+                                <span><i class="fas fa-business-time" aria-hidden="true"></i> Worked</span>
+                            </label>
+                            <label class="user-mode-option" for="bulkModeLeave">
+                                <input type="radio" id="bulkModeLeave" name="bulkEntryType" value="leave" onchange="syncBulkPopupToMainForm()">
+                                <span><i class="fas fa-umbrella-beach" aria-hidden="true"></i> On Leave</span>
+                            </label>
+                            <label class="user-mode-option" for="bulkModeAbsent">
+                                <input type="radio" id="bulkModeAbsent" name="bulkEntryType" value="absent" onchange="syncBulkPopupToMainForm()">
+                                <span><i class="fas fa-user-slash" aria-hidden="true"></i> Absent</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div id="bulkWorkFields">
+                        <div class="shift-presets-row mb-2" role="group" aria-label="Bulk shift time presets">
+                            <button type="button" class="shift-preset-chip" onclick="applyBulkShiftPreset('08:00', '17:00')">8–5 Standard</button>
+                            <button type="button" class="shift-preset-chip" onclick="applyBulkShiftPreset('08:00', '12:00')">Half-Day AM</button>
+                            <button type="button" class="shift-preset-chip" onclick="applyBulkShiftPreset('13:00', '17:00')">Half-Day PM</button>
+                            <button type="button" class="shift-preset-chip" onclick="applyBulkShiftPreset('08:00', '19:00')">8–7 OT</button>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label for="bulkTimeIn" class="form-label small mb-1">Time In *</label>
+                                <input type="time" id="bulkTimeIn" class="form-control form-control-sm" value="08:00" oninput="syncBulkPopupToMainForm()">
+                            </div>
+                            <div class="col-6">
+                                <label for="bulkTimeOut" class="form-label small mb-1">Time Out</label>
+                                <input type="time" id="bulkTimeOut" class="form-control form-control-sm" value="17:00" oninput="syncBulkPopupToMainForm()">
+                            </div>
+                        </div>
+                        <fieldset class="mb-2">
+                            <legend class="form-label small fw-bold mb-1">Work Location / Mode</legend>
+                            <div class="work-mode-group" role="radiogroup" aria-label="Bulk work location tag">
+                                <label class="work-mode-pill" for="bulkLocOffice">
+                                    <input type="radio" id="bulkLocOffice" name="bulkWorkMode" value="office" checked onchange="syncBulkPopupToMainForm()">
+                                    <span><i class="fas fa-building" aria-hidden="true"></i> Office</span>
+                                </label>
+                                <label class="work-mode-pill" for="bulkLocCourt">
+                                    <input type="radio" id="bulkLocCourt" name="bulkWorkMode" value="court_field" onchange="syncBulkPopupToMainForm()">
+                                    <span><i class="fas fa-scale-balanced" aria-hidden="true"></i> Court / Field</span>
+                                </label>
+                                <label class="work-mode-pill" for="bulkLocWfh">
+                                    <input type="radio" id="bulkLocWfh" name="bulkWorkMode" value="wfh" onchange="syncBulkPopupToMainForm()">
+                                    <span><i class="fas fa-house-laptop" aria-hidden="true"></i> WFH</span>
+                                </label>
+                            </div>
+                        </fieldset>
+                    </div>
+
+                    <div id="bulkLeaveFields" style="display: none;" class="mb-2">
+                        <label for="bulkLeaveType" class="form-label small mb-1">Type of Leave *</label>
+                        <select id="bulkLeaveType" class="form-select form-select-sm" onchange="syncBulkPopupToMainForm()">
+                            <option value="Sick Leave">Sick Leave (Paid — 100%)</option>
+                            <option value="Vacation Leave">Vacation Leave (Paid — 100%)</option>
+                            <option value="Emergency Leave">Emergency Leave (Unpaid — 0%)</option>
+                            <option value="Maternity Leave">Maternity Leave (Paid — 100%)</option>
+                            <option value="Paternity Leave">Paternity Leave (Paid — 100%)</option>
+                            <option value="Bereavement Leave">Bereavement Leave (Paid — 100%)</option>
+                            <option value="Solo Parent Leave">Solo Parent Leave (Paid — 100%)</option>
+                            <option value="Unpaid Leave">Unpaid Leave (Unpaid — 0%)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="bulkRemarks" class="form-label small mb-1">Remarks / Tasks / Reason</label>
+                        <input type="text" id="bulkRemarks" class="form-control form-control-sm" maxlength="250" placeholder="e.g. WFH week, 3-day vacation leave, court hearings..." oninput="syncBulkPopupToMainForm()">
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="userBulkSkipWeekends" checked>
+                        <label class="form-check-label small" for="userBulkSkipWeekends">Skip Sat/Sun &amp; Admin Holidays</label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="closeUserBulkPopup(true)">Cancel</button>
+                        <button type="button" id="applyUserBulkBtn" class="btn btn-sm btn-primary flex-grow-1 fw-bold" onclick="applyUserCalendarBulkEntry()">
+                            <i class="fas fa-check-double me-1" aria-hidden="true"></i> Apply to Highlighted Range
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -2521,6 +2624,16 @@
             }
             return;
         }
+        const bulkModal = document.getElementById('userBulkPopupModal');
+        if (bulkModal && bulkModal.style.display && bulkModal.style.display !== 'none') {
+            window.closeUserBulkPopup?.(true);
+            return;
+        }
+        const dayEditorPopup = document.getElementById('userCalendarDayEditor');
+        if (dayEditorPopup && dayEditorPopup.classList.contains('is-mobile-popup-open')) {
+            window.closeUserCalDayPopup?.();
+            return;
+        }
         const closeMap = [
             ['adminMemberCalendarModal', () => window.closeAdminMemberCalendarModal?.()],
             ['passwordResetModal', () => window.closePasswordResetModal?.()],
@@ -2549,8 +2662,6 @@
         const toolsMenu = document.getElementById('calToolsMenu');
         if (toolsMenu && toolsMenu.style.display === 'block') {
             window.closeCalendarToolsMenu();
-            document.getElementById('calToolsToggleBtn')?.focus();
-            return;
         }
         const dropdown = document.getElementById('profileDropdown');
         const btn = document.getElementById('profileIconBtn');
@@ -2580,7 +2691,7 @@
         if (btn) btn.setAttribute('aria-expanded', 'false');
     };
 
-    // Close dropdown when clicking outside
+    // Close dropdowns when clicking outside
     document.addEventListener('click', function(event) {
         const toolsWrap = document.querySelector('.cal-tools-dropdown');
         if (toolsWrap && !toolsWrap.contains(event.target)) {
@@ -2588,15 +2699,9 @@
         }
         const profileContainer = document.querySelector('.profile-dropdown-container');
         if (profileContainer && !profileContainer.contains(event.target)) {
-            const toolsMenu = document.getElementById('calToolsMenu');
-        if (toolsMenu && toolsMenu.style.display === 'block') {
-            window.closeCalendarToolsMenu();
-            document.getElementById('calToolsToggleBtn')?.focus();
-            return;
-        }
-        const dropdown = document.getElementById('profileDropdown');
+            const dropdown = document.getElementById('profileDropdown');
             const btn = document.getElementById('profileIconBtn');
-            if (dropdown) {
+            if (dropdown && dropdown.classList.contains('show')) {
                 dropdown.classList.remove('show');
                 dropdown.style.display = 'none';
                 if (btn) btn.setAttribute('aria-expanded', 'false');
@@ -2909,10 +3014,13 @@
         const rangeBadge = document.getElementById('activePayPeriodBadge');
         if (rangeBadge) {
             if (hasValidRange) {
-                const startDisp = moment(startVal, 'YYYY-MM-DD').format('MMM DD');
-                const endDisp = moment(endVal, 'YYYY-MM-DD').format('MMM DD, YYYY');
+                const [sy, sm, sd] = startVal.split('-').map(Number);
+                const [ey, em, ed] = endVal.split('-').map(Number);
+                const mShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                const startDisp = `${mShort[sm - 1] || ''} ${String(sd).padStart(2, '0')}`;
+                const endDisp = `${mShort[em - 1] || ''} ${String(ed).padStart(2, '0')}, ${ey}`;
                 const dayCount = Math.round(
-                    (new Date(`${endVal}T00:00:00Z`) - new Date(`${startVal}T00:00:00Z`)) / 86400000
+                    (Date.UTC(ey, em - 1, ed) - Date.UTC(sy, sm - 1, sd)) / 86400000
                 ) + 1;
                 rangeBadge.textContent = `Highlighted: ${startDisp} – ${endDisp} (${dayCount} day${dayCount === 1 ? '' : 's'})`;
                 rangeBadge.style.display = 'inline-flex';
@@ -2929,13 +3037,15 @@
             cell.classList.toggle('is-range-end', Boolean(hasValidRange && d === endVal));
         });
 
-        document.querySelectorAll('#userCalendarYearContainer .yr-day-btn:not(.is-empty)').forEach((cell) => {
-            const d = cell.dataset.date || '';
-            const inRange = Boolean(hasValidRange && d >= startVal && d <= endVal);
-            cell.classList.toggle('is-in-range', inRange);
-            cell.classList.toggle('is-range-start', Boolean(hasValidRange && d === startVal));
-            cell.classList.toggle('is-range-end', Boolean(hasValidRange && d === endVal));
-        });
+        if (window.userCalendarState?.viewMode === 'year') {
+            document.querySelectorAll('#userCalendarYearContainer .yr-day-btn:not(.is-empty)').forEach((cell) => {
+                const d = cell.dataset.date || '';
+                const inRange = Boolean(hasValidRange && d >= startVal && d <= endVal);
+                cell.classList.toggle('is-in-range', inRange);
+                cell.classList.toggle('is-range-start', Boolean(hasValidRange && d === startVal));
+                cell.classList.toggle('is-range-end', Boolean(hasValidRange && d === endVal));
+            });
+        }
 
         if (typeof window.updateUserCalendarKpis === 'function') {
             window.updateUserCalendarKpis();
@@ -5318,82 +5428,140 @@
             cursorY += cardBodyH + 5.5;
 
             // -----------------------------------------------------------------
-            // 6. ITEMIZED PAYROLL ADJUSTMENTS TABLE (When Incentives/Bonuses/Advances Exist)
+            // 6. ITEMIZED PAYROLL ADJUSTMENTS SCHEDULE (Executive Law-Firm Ledger)
             // -----------------------------------------------------------------
             const adjustmentRows = [];
+            let adjSeq = 1;
             adjustments.incentives.forEach((entry, idx) => {
                 adjustmentRows.push([
-                    'Incentive (Added)',
-                    entry.source || `Incentive ${idx + 1}`,
+                    String(adjSeq++),
+                    'Incentive',
+                    entry.source || `Case / Project Incentive ${idx + 1}`,
                     `+ ${formatMoney(entry.amount || 0)}`
                 ]);
             });
             adjustments.bonuses.forEach((entry, idx) => {
                 adjustmentRows.push([
-                    'Bonus (Added)',
-                    `Bonus ${idx + 1}`,
+                    String(adjSeq++),
+                    'Bonus',
+                    entry.source || `Performance Bonus ${idx + 1}`,
                     `+ ${formatMoney(entry.amount || 0)}`
                 ]);
             });
             adjustments.salaryAdvances.forEach((entry, idx) => {
                 adjustmentRows.push([
-                    'Salary Advance (Deducted)',
-                    `Advance ${idx + 1}`,
+                    String(adjSeq++),
+                    'Salary Advance',
+                    entry.source || `Salary Advance Deduction ${idx + 1}`,
                     `- ${formatMoney(entry.amount || 0)}`
                 ]);
             });
 
             if (adjustmentRows.length > 0) {
+                const estAdjHeight = 16 + (adjustmentRows.length * 6.5) + 8;
+                if (cursorY + estAdjHeight > (PAGE_HEIGHT - 16)) {
+                    doc.addPage();
+                    cursorY = 18;
+                }
+
+                // Matching Section Eyebrow + Gold Accent Rule
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.2);
+                doc.setTextColor(...navyDark);
+                doc.text('ITEMIZED PAYROLL ADJUSTMENTS', MARGIN, cursorY);
+                doc.setDrawColor(...accentGold);
+                doc.setLineWidth(0.5);
+                doc.line(MARGIN, cursorY + 1.5, MARGIN + 52, cursorY + 1.5);
+                cursorY += 3.8;
+
+                // Clean non-zero summary label (omits noisy "0 bonus(es) | 0 advance(s)")
+                const adjSummaryParts = [];
+                if (adjustments.incentives.length > 0) {
+                    adjSummaryParts.push(`${adjustments.incentives.length} Incentive${adjustments.incentives.length === 1 ? '' : 's'}`);
+                }
+                if (adjustments.bonuses.length > 0) {
+                    adjSummaryParts.push(`${adjustments.bonuses.length} Bonus${adjustments.bonuses.length === 1 ? '' : 'es'}`);
+                }
+                if (adjustments.salaryAdvances.length > 0) {
+                    adjSummaryParts.push(`${adjustments.salaryAdvances.length} Salary Advance${adjustments.salaryAdvances.length === 1 ? '' : 's'}`);
+                }
+                const netAdjFormatted = netAdjustments > 0
+                    ? `+ ${formatMoney(netAdjustments)}`
+                    : (netAdjustments < 0 ? `- ${formatMoney(Math.abs(netAdjustments))}` : formatMoney(0));
+
                 doc.autoTable({
                     startY: cursorY,
-                    head: [['Itemized Adjustment Type', 'Project / Client / Details', 'Amount']],
+                    head: [['#', 'Category', 'Project / Client / Remarks', 'Amount']],
                     body: adjustmentRows,
-                    foot: [['TOTAL NET ADJUSTMENTS', `${adjustments.incentives.length} incentive(s) | ${adjustments.bonuses.length} bonus(es) | ${adjustments.salaryAdvances.length} advance(s)`, `${netAdjustments >= 0 ? '+' : ''}${formatMoney(netAdjustments)}`]],
+                    foot: [['', 'NET ADJUSTMENTS', adjSummaryParts.join('  |  '), netAdjFormatted]],
                     showFoot: 'lastPage',
                     margin: { left: MARGIN, right: MARGIN, bottom: 18 },
                     tableWidth: USABLE_WIDTH,
                     theme: 'grid',
                     headStyles: {
-                        fillColor: [232, 239, 250],
-                        textColor: navyDark,
-                        fontSize: 7.7,
+                        fillColor: navyMid,
+                        textColor: [255, 255, 255],
+                        fontSize: 7.5,
                         fontStyle: 'bold',
-                        cellPadding: 1.9
+                        valign: 'middle',
+                        cellPadding: { top: 2.1, bottom: 2.1, left: 2.4, right: 2.4 }
                     },
                     bodyStyles: {
                         fontSize: 7.5,
                         textColor: inkDark,
+                        fillColor: [255, 255, 255],
                         valign: 'middle',
                         lineColor: borderLight,
                         lineWidth: 0.2,
-                        cellPadding: 1.7
+                        cellPadding: { top: 2.0, bottom: 2.0, left: 2.4, right: 2.4 }
+                    },
+                    alternateRowStyles: {
+                        fillColor: [249, 251, 255]
                     },
                     footStyles: {
-                        fillColor: navyDark,
-                        textColor: [255, 255, 255],
-                        fontSize: 7.9,
+                        fillColor: [232, 239, 250],
+                        textColor: navyDark,
+                        fontSize: 7.7,
                         fontStyle: 'bold',
-                        cellPadding: 2.0
+                        valign: 'middle',
+                        lineColor: [184, 200, 224],
+                        lineWidth: 0.28,
+                        cellPadding: { top: 2.2, bottom: 2.2, left: 2.4, right: 2.4 }
                     },
                     columnStyles: {
-                        0: { cellWidth: 52, fontStyle: 'bold' },
-                        1: { cellWidth: 175, overflow: 'linebreak' },
-                        2: { cellWidth: 42, halign: 'right', fontStyle: 'bold' }
+                        0: { cellWidth: 14, halign: 'center', textColor: mutedLabel },
+                        1: { cellWidth: 44, fontStyle: 'bold' },
+                        2: { cellWidth: 169, overflow: 'linebreak', textColor: inkDark },
+                        3: { cellWidth: 42, halign: 'right', fontStyle: 'bold' }
                     },
                     didParseCell: function(data) {
-                        if (data.section === 'foot' && data.column.index === 2) {
-                            data.cell.styles.halign = 'right';
-                            data.cell.styles.textColor = goldBright;
+                        if (data.section === 'head') {
+                            if (data.column.index === 0) data.cell.styles.halign = 'center';
+                            if (data.column.index === 3) data.cell.styles.halign = 'right';
+                            return;
+                        }
+                        if (data.section === 'foot') {
+                            if (data.column.index === 2) {
+                                data.cell.styles.fontStyle = 'normal';
+                                data.cell.styles.textColor = slateText;
+                            }
+                            if (data.column.index === 3) {
+                                data.cell.styles.halign = 'right';
+                                data.cell.styles.textColor = netAdjustments > 0
+                                    ? [6, 95, 70]
+                                    : (netAdjustments < 0 ? [185, 28, 28] : navyDark);
+                            }
                             return;
                         }
                         if (data.section !== 'body') return;
-                        const rowType = String(data.row.raw?.[0] || '');
-                        if (rowType.startsWith('Salary Advance')) {
-                            data.cell.styles.fillColor = [254, 242, 242];
-                            data.cell.styles.textColor = [185, 28, 28];
-                        } else {
-                            data.cell.styles.fillColor = [240, 253, 244];
-                            data.cell.styles.textColor = [6, 95, 70];
+                        const rowType = String(data.row.raw?.[1] || '');
+                        const isAdvance = rowType === 'Salary Advance';
+                        // Clean restrained tint on Category column only; crisp white/ink on details
+                        if (data.column.index === 1) {
+                            data.cell.styles.fillColor = isAdvance ? [254, 242, 242] : [236, 253, 245];
+                            data.cell.styles.textColor = isAdvance ? [185, 28, 28] : [6, 95, 70];
+                        } else if (data.column.index === 3) {
+                            data.cell.styles.textColor = isAdvance ? [185, 28, 28] : [6, 95, 70];
                         }
                     }
                 });
@@ -5403,7 +5571,7 @@
             // -----------------------------------------------------------------
             // 7. POLICY BASIS, CERTIFICATION & 3-COLUMN EXECUTIVE SIGNATORIES
             // -----------------------------------------------------------------
-            if (cursorY > (PAGE_HEIGHT - 44)) {
+            if (cursorY > (PAGE_HEIGHT - 46)) {
                 doc.addPage();
                 cursorY = 18;
             }
@@ -5412,7 +5580,7 @@
             doc.setFillColor(...cardFill);
             doc.setDrawColor(...borderLight);
             doc.setLineWidth(0.25);
-            doc.roundedRect(MARGIN, cursorY, USABLE_WIDTH, 14.5, 1.5, 1.5, 'FD');
+            doc.roundedRect(MARGIN, cursorY, USABLE_WIDTH, 16.5, 1.5, 1.5, 'FD');
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(7.1);
             doc.setTextColor(...navyDark);
@@ -5428,11 +5596,11 @@
             doc.text(
                 'Certification: I certify that the attendance hours, leave entries, locations, and tasks recorded above are true and accurate and comply with Repol Law Office payroll policy.',
                 MARGIN + 3.2,
-                cursorY + 11.4,
+                cursorY + 13.0,
                 { maxWidth: USABLE_WIDTH - 6.4 }
             );
 
-            const sigLineY = cursorY + 27.5;
+            const sigLineY = cursorY + 29.0;
             const sigW = 78;
             const sigGap = (USABLE_WIDTH - (sigW * 3)) / 2;
             const signatories = [
@@ -6883,6 +7051,7 @@
             const headerBtn = document.createElement('button');
             headerBtn.type = 'button';
             headerBtn.className = 'yr-month-header';
+            headerBtn.dataset.monthIdx = String(mIdx);
             headerBtn.title = `Open ${YEAR_CAL_MONTH_NAMES[mIdx]} ${year} in Month View`;
             const nameSpan = document.createElement('span');
             nameSpan.className = 'yr-month-name';
@@ -6898,9 +7067,6 @@
                 countPill.textContent = pillText;
                 headerBtn.appendChild(countPill);
             }
-            headerBtn.addEventListener('click', () => {
-                if (typeof onSelectMonth === 'function') onSelectMonth(mIdx);
-            });
             card.appendChild(headerBtn);
 
             const wkBar = document.createElement('div');
@@ -6989,10 +7155,8 @@
 
                 const tip = tipParts.join(' · ');
                 dayBtn.title = tip;
+                dayBtn.dataset.monthIdx = String(mIdx);
                 dayBtn.setAttribute('aria-label', tip);
-                dayBtn.addEventListener('click', () => {
-                    if (typeof onSelectDate === 'function') onSelectDate(dateStr, mIdx);
-                });
                 daysGrid.appendChild(dayBtn);
             }
 
@@ -7001,6 +7165,26 @@
         }
 
         frag.appendChild(grid);
+        containerEl._yrHandlers = { onSelectMonth, onSelectDate };
+        if (containerEl.dataset.yrDelegated !== '1') {
+            containerEl.dataset.yrDelegated = '1';
+            containerEl.addEventListener('click', (e) => {
+                const handlers = containerEl._yrHandlers || {};
+                const dayEl = e.target.closest('.yr-day-btn');
+                if (dayEl && dayEl.dataset.date) {
+                    if (typeof handlers.onSelectDate === 'function') {
+                        handlers.onSelectDate(dayEl.dataset.date, Number(dayEl.dataset.monthIdx));
+                    }
+                    return;
+                }
+                const headerEl = e.target.closest('.yr-month-header');
+                if (headerEl && headerEl.dataset.monthIdx !== undefined) {
+                    if (typeof handlers.onSelectMonth === 'function') {
+                        handlers.onSelectMonth(Number(headerEl.dataset.monthIdx));
+                    }
+                }
+            });
+        }
         containerEl.replaceChildren(frag);
     }
 
@@ -7480,13 +7664,20 @@
                     'aria-label',
                     `${formatFastDateLong(year, month, dayNum, dow)}${rule ? ` — ${rule.label} (${Number(rule.workedMultiplier).toFixed(2)}x)` : (dow === 0 ? ' — Sunday Rest Day (1.30x)' : ' — Normal Workday')}`
                 );
-                cell.addEventListener('mousedown', (e) => {
-                    if (e.shiftKey) {
+                gridFrag.appendChild(cell);
+            }
+            if (grid.dataset.adminGridDelegated !== '1') {
+                grid.dataset.adminGridDelegated = '1';
+                grid.addEventListener('mousedown', (e) => {
+                    if (e.shiftKey && e.target.closest('.ph-cal-cell[data-date]')) {
                         e.preventDefault();
                         window.getSelection?.()?.removeAllRanges?.();
                     }
                 });
-                cell.addEventListener('click', (e) => {
+                grid.addEventListener('click', (e) => {
+                    const cellEl = e.target.closest('.ph-cal-cell[data-date]');
+                    if (!cellEl) return;
+                    const dateStr = cellEl.dataset.date;
                     if (window.adminCalendarState.rangePickMode) {
                         if (!window.adminCalendarState.rangePickAnchor) {
                             window.adminCalendarState.rangePickAnchor = dateStr;
@@ -7523,8 +7714,11 @@
                     }
                     window.selectCalendarDate(dateStr);
                 });
-                cell.addEventListener('keydown', (e) => handleCalendarGridKeydown(e, grid, window.selectCalendarDate));
-                gridFrag.appendChild(cell);
+                grid.addEventListener('keydown', (e) => {
+                    if (e.target.closest('.ph-cal-cell[data-date]')) {
+                        handleCalendarGridKeydown(e, grid, window.selectCalendarDate);
+                    }
+                });
             }
             grid.replaceChildren(gridFrag);
             window.syncAdminBulkHighlight?.();
@@ -8625,13 +8819,80 @@
                 ariaParts.push('In selected timesheet range');
             }
             cell.setAttribute('aria-label', ariaParts.join(' — '));
-            cell.addEventListener('mousedown', (e) => {
+            gridFrag.appendChild(cell);
+        }
+        if (grid.dataset.userGridDelegated !== '1') {
+            grid.dataset.userGridDelegated = '1';
+            let dragAnchorDate = null;
+            let dragLatestDate = null;
+            let dragMoved = false;
+            let suppressNextClick = false;
+
+            const finalizeDragSelection = () => {
+                if (!dragAnchorDate) return;
+                const aRaw = dragAnchorDate;
+                const bRaw = dragLatestDate || dragAnchorDate;
+                const didDrag = dragMoved && aRaw !== bRaw;
+                dragAnchorDate = null;
+                dragLatestDate = null;
+                dragMoved = false;
+                if (didDrag) {
+                    suppressNextClick = true;
+                    const a = aRaw <= bRaw ? aRaw : bRaw;
+                    const b = aRaw <= bRaw ? bRaw : aRaw;
+                    const sEl = document.getElementById('userBulkStart');
+                    const eEl = document.getElementById('userBulkEnd');
+                    if (sEl) sEl.value = a;
+                    if (eEl) eEl.value = b;
+                    window.syncUserBulkHighlight();
+                    window.openUserBulkPopup();
+                }
+            };
+
+            grid.addEventListener('mousedown', (e) => {
+                const cellEl = e.target.closest('.ph-cal-cell[data-date]');
+                if (!cellEl) return;
                 if (e.shiftKey) {
                     e.preventDefault();
                     window.getSelection?.()?.removeAllRanges?.();
+                    return;
+                }
+                if (e.button === 0 && !window.userCalendarState.rangePickMode) {
+                    dragAnchorDate = cellEl.dataset.date;
+                    dragLatestDate = dragAnchorDate;
+                    dragMoved = false;
                 }
             });
-            cell.addEventListener('click', (e) => {
+            grid.addEventListener('mouseover', (e) => {
+                if (!dragAnchorDate) return;
+                const cellEl = e.target.closest('.ph-cal-cell[data-date]');
+                if (!cellEl) return;
+                const hoverDate = cellEl.dataset.date;
+                if (hoverDate && hoverDate !== dragLatestDate) {
+                    dragLatestDate = hoverDate;
+                    if (hoverDate !== dragAnchorDate) {
+                        dragMoved = true;
+                        window.getSelection?.()?.removeAllRanges?.();
+                        const a = dragAnchorDate <= hoverDate ? dragAnchorDate : hoverDate;
+                        const b = dragAnchorDate <= hoverDate ? hoverDate : dragAnchorDate;
+                        const sEl = document.getElementById('userBulkStart');
+                        const eEl = document.getElementById('userBulkEnd');
+                        if (sEl) sEl.value = a;
+                        if (eEl) eEl.value = b;
+                        window.syncUserBulkHighlight();
+                    }
+                }
+            });
+            document.addEventListener('mouseup', finalizeDragSelection);
+
+            grid.addEventListener('click', (e) => {
+                if (suppressNextClick) {
+                    suppressNextClick = false;
+                    return;
+                }
+                const cellEl = e.target.closest('.ph-cal-cell[data-date]');
+                if (!cellEl) return;
+                const dateStr = cellEl.dataset.date;
                 if (window.userCalendarState.rangePickMode) {
                     const sEl = document.getElementById('userBulkStart');
                     const eEl = document.getElementById('userBulkEnd');
@@ -8641,8 +8902,10 @@
                         if (sEl) sEl.value = dateStr;
                         if (eEl) eEl.value = dateStr;
                         window.syncUserBulkHighlight();
-                        const hintEl = document.getElementById('userBulkHint');
-                        if (hintEl) hintEl.textContent = `Start date set (${dateStr}) — now click an End Date on the calendar.`;
+                        const bannerTxt = document.getElementById('userRangePickBannerText');
+                        if (bannerTxt) {
+                            bannerTxt.innerHTML = `<i class="fas fa-hand-pointer me-1" aria-hidden="true"></i> Start date set (<strong>${dateStr}</strong>) — now tap an <strong>End Date</strong> on the calendar.`;
+                        }
                         return;
                     }
                     const a = window.userCalendarState.rangePickAnchor <= dateStr ? window.userCalendarState.rangePickAnchor : dateStr;
@@ -8652,6 +8915,7 @@
                     if (sEl) sEl.value = a;
                     if (eEl) eEl.value = b;
                     window.syncUserBulkHighlight();
+                    window.openUserBulkPopup();
                     return;
                 }
                 if (e.shiftKey && window.userCalendarState.selectedDate) {
@@ -8664,19 +8928,50 @@
                     if (sEl) sEl.value = a;
                     if (eEl) eEl.value = b;
                     window.syncUserBulkHighlight();
+                    window.openUserBulkPopup();
                     return;
                 }
-                window.selectUserCalendarDate(dateStr);
+                window.selectUserCalendarDate(dateStr, { openMobileModal: true });
             });
-            cell.addEventListener('keydown', (e) => handleCalendarGridKeydown(e, grid, window.selectUserCalendarDate));
-            gridFrag.appendChild(cell);
+            grid.addEventListener('keydown', (e) => {
+                if (e.target.closest('.ph-cal-cell[data-date]')) {
+                    handleCalendarGridKeydown(e, grid, (d) => window.selectUserCalendarDate(d, { openMobileModal: false }));
+                }
+            });
         }
         grid.replaceChildren(gridFrag);
         window.syncUserBulkHighlight?.();
         updatePayPeriodRangeUI();
     }
 
-    window.selectUserCalendarDate = (dateStr) => {
+    window.openUserCalDayPopup = (force = false) => {
+        const isMobile = force || (typeof window.innerWidth === 'number' && window.innerWidth <= 1024);
+        if (!isMobile) {
+            window.closeUserCalDayPopup();
+            return;
+        }
+        const editor = document.getElementById('userCalendarDayEditor');
+        const backdrop = document.getElementById('userCalEditorBackdrop');
+        if (editor) editor.classList.add('is-mobile-popup-open');
+        if (backdrop) backdrop.classList.add('is-open');
+        document.body.classList.add('cal-mobile-sheet-open');
+    };
+
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 1024) {
+            window.closeUserCalDayPopup?.();
+        }
+    }, { passive: true });
+
+    window.closeUserCalDayPopup = () => {
+        const editor = document.getElementById('userCalendarDayEditor');
+        const backdrop = document.getElementById('userCalEditorBackdrop');
+        if (editor) editor.classList.remove('is-mobile-popup-open');
+        if (backdrop) backdrop.classList.remove('is-open');
+        document.body.classList.remove('cal-mobile-sheet-open');
+    };
+
+    window.selectUserCalendarDate = (dateStr, options = {}) => {
         if (!dateStr) return;
         window.userCalendarState.selectedDate = dateStr;
 
@@ -8686,13 +8981,19 @@
             el.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
         });
 
-        const parsed = moment(dateStr, 'YYYY-MM-DD', true);
         const headingEl = document.getElementById('userCalSelectedDateHeading');
         const badgeEl = document.getElementById('userCalSelectedDateBadge');
         const sundayHint = document.getElementById('userCalSundayNote');
         const adminOverrideBox = document.getElementById('userCalAdminOverrideBox');
         const lockedNoticeEl = document.getElementById('userCalLockedNotice');
-        if (headingEl) headingEl.textContent = parsed.isValid() ? parsed.format('dddd, MMMM DD, YYYY') : dateStr;
+        const dateParts = /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr.split('-').map(Number) : null;
+        const parsedDow = dateParts ? new Date(dateParts[0], dateParts[1] - 1, dateParts[2]).getDay() : -1;
+        const parsed = { isValid: () => Boolean(dateParts), day: () => parsedDow };
+        if (headingEl) {
+            headingEl.textContent = dateParts
+                ? formatFastDateLong(dateParts[0], dateParts[1] - 1, dateParts[2], parsedDow)
+                : dateStr;
+        }
         if (badgeEl) badgeEl.textContent = dateStr;
 
         const adminRule = window.userCalendarState.adminRulesByDate[dateStr] || window.userCalendarState.allAdminRulesByDate[dateStr] || null;
@@ -8797,6 +9098,101 @@
 
         window.handleUserEntryModeChange();
         window.updateUserCalendarHoursPreview();
+        if (options && options.openMobileModal) {
+            window.openUserCalDayPopup();
+        }
+    };
+
+    window.applyBulkShiftPreset = (tIn, tOut) => {
+        const workRadio = document.getElementById('bulkModeWork');
+        if (workRadio) workRadio.checked = true;
+        const inEl = document.getElementById('bulkTimeIn');
+        const outEl = document.getElementById('bulkTimeOut');
+        if (inEl) inEl.value = tIn;
+        if (outEl) outEl.value = tOut;
+        window.syncBulkPopupToMainForm();
+    };
+
+    window.syncMainFormToBulkPopup = () => {
+        const mainType = document.querySelector('input[name="userCalEntryType"]:checked')?.value || 'work';
+        const bulkTypeEl = document.querySelector(`input[name="bulkEntryType"][value="${mainType}"]`);
+        if (bulkTypeEl) bulkTypeEl.checked = true;
+
+        const bIn = document.getElementById('bulkTimeIn');
+        const bOut = document.getElementById('bulkTimeOut');
+        const mIn = document.getElementById('userCalTimeIn');
+        const mOut = document.getElementById('userCalTimeOut');
+        if (bIn) bIn.value = (mIn && mIn.value) ? mIn.value : '08:00';
+        if (bOut) bOut.value = (mOut && mOut.value) ? mOut.value : '17:00';
+
+        const mainLoc = document.querySelector('input[name="userCalWorkMode"]:checked')?.value || 'office';
+        const bulkLocEl = document.querySelector(`input[name="bulkWorkMode"][value="${mainLoc}"]`);
+        if (bulkLocEl) bulkLocEl.checked = true;
+
+        const bLeave = document.getElementById('bulkLeaveType');
+        const mLeave = document.getElementById('userCalLeaveType');
+        if (bLeave && mLeave) bLeave.value = mLeave.value;
+
+        const bRem = document.getElementById('bulkRemarks');
+        const mRem = document.getElementById('userCalRemarks');
+        if (bRem && mRem) bRem.value = mRem.value;
+
+        const bWorkBox = document.getElementById('bulkWorkFields');
+        const bLeaveBox = document.getElementById('bulkLeaveFields');
+        if (bWorkBox) bWorkBox.style.display = mainType === 'work' ? 'block' : 'none';
+        if (bLeaveBox) bLeaveBox.style.display = mainType === 'leave' ? 'block' : 'none';
+    };
+
+    window.syncBulkPopupToMainForm = () => {
+        const bulkType = document.querySelector('input[name="bulkEntryType"]:checked')?.value || 'work';
+        const mainTypeEl = document.querySelector(`input[name="userCalEntryType"][value="${bulkType}"]`);
+        if (mainTypeEl) mainTypeEl.checked = true;
+
+        const bWorkBox = document.getElementById('bulkWorkFields');
+        const bLeaveBox = document.getElementById('bulkLeaveFields');
+        if (bWorkBox) bWorkBox.style.display = bulkType === 'work' ? 'block' : 'none';
+        if (bLeaveBox) bLeaveBox.style.display = bulkType === 'leave' ? 'block' : 'none';
+
+        const bIn = document.getElementById('bulkTimeIn');
+        const bOut = document.getElementById('bulkTimeOut');
+        const mIn = document.getElementById('userCalTimeIn');
+        const mOut = document.getElementById('userCalTimeOut');
+        if (mIn && bIn) mIn.value = bIn.value;
+        if (mOut && bOut) mOut.value = bOut.value;
+
+        const bulkLoc = document.querySelector('input[name="bulkWorkMode"]:checked')?.value || 'office';
+        const mainLocEl = document.querySelector(`input[name="userCalWorkMode"][value="${bulkLoc}"]`);
+        if (mainLocEl) mainLocEl.checked = true;
+
+        const bLeave = document.getElementById('bulkLeaveType');
+        const mLeave = document.getElementById('userCalLeaveType');
+        if (mLeave && bLeave) mLeave.value = bLeave.value;
+
+        const bRem = document.getElementById('bulkRemarks');
+        const mRem = document.getElementById('userCalRemarks');
+        if (mRem && bRem) mRem.value = bRem.value;
+
+        window.handleUserEntryModeChange();
+    };
+
+    window.openUserBulkPopup = () => {
+        window.closeUserCalDayPopup?.();
+        window.syncMainFormToBulkPopup();
+        window.syncUserBulkHighlight();
+        const modal = document.getElementById('userBulkPopupModal');
+        if (modal) modal.style.display = 'flex';
+    };
+
+    window.closeUserBulkPopup = (clearRange = false) => {
+        const modal = document.getElementById('userBulkPopupModal');
+        if (modal) modal.style.display = 'none';
+        if (clearRange) {
+            const sEl = document.getElementById('userBulkStart');
+            const eEl = document.getElementById('userBulkEnd');
+            if (sEl) sEl.value = '';
+            if (eEl) eEl.value = '';
+            window.syncUserBulkHighlight();
+        }
     };
 
     window.applyUserShiftPreset = (tIn, tOut) => {
@@ -8822,6 +9218,12 @@
                 ? '<i class="fas fa-hand-pointer" aria-hidden="true"></i> Pick Start &amp; End…'
                 : '<i class="fas fa-layer-group" aria-hidden="true"></i> Select Multi-Day';
         }
+        const banner = document.getElementById('userRangePickBanner');
+        const bannerTxt = document.getElementById('userRangePickBannerText');
+        if (banner) banner.style.display = next ? 'flex' : 'none';
+        if (next && bannerTxt) {
+            bannerTxt.innerHTML = '<i class="fas fa-hand-pointer me-1" aria-hidden="true"></i> Multi-Day Mode: Tap a <strong>Start Date</strong>, then tap an <strong>End Date</strong> on the calendar.';
+        }
         const hintEl = document.getElementById('userBulkHint');
         if (next && hintEl) {
             hintEl.textContent = 'Multi-day pick mode ON: Click your Start Date, then click your End Date on the calendar.';
@@ -8843,20 +9245,16 @@
         const hintEl = document.getElementById('userBulkHint');
         const btn = document.getElementById('applyUserBulkBtn');
         if (dates.length > 0) {
-            if (hintEl) hintEl.textContent = `Selected ${dates.length} day(s): ${dates[0]} to ${dates[dates.length - 1]}. Click the purple button above to apply.`;
-            if (btn) btn.innerHTML = `<i class="fas fa-check-double me-1" aria-hidden="true"></i> Apply Form to ${dates.length} Day(s)`;
+            if (hintEl) hintEl.textContent = `Highlighted ${dates.length} day(s): ${dates[0]} to ${dates[dates.length - 1]}`;
+            if (btn) btn.innerHTML = `<i class="fas fa-check-double me-1" aria-hidden="true"></i> Apply to ${dates.length} Day(s)`;
         } else {
-            if (hintEl) hintEl.textContent = 'Click 1st date, then hold Shift + Click 2nd date — OR click "Select Multi-Day" above the calendar.';
-            if (btn) btn.innerHTML = '<i class="fas fa-check-double me-1" aria-hidden="true"></i> Apply Current Form to Range';
+            if (hintEl) hintEl.textContent = 'Highlight a multi-day range on your calendar to apply attendance in bulk.';
+            if (btn) btn.innerHTML = '<i class="fas fa-check-double me-1" aria-hidden="true"></i> Apply to Highlighted Range';
         }
     };
 
     window.clearUserBulkRange = () => {
-        const sEl = document.getElementById('userBulkStart');
-        const eEl = document.getElementById('userBulkEnd');
-        if (sEl) sEl.value = '';
-        if (eEl) eEl.value = '';
-        window.syncUserBulkHighlight();
+        window.closeUserBulkPopup(true);
     };
 
     window.applyUserCalendarBulkEntry = async () => {
@@ -9331,6 +9729,7 @@
             );
             renderUserCalendar();
             window.selectUserCalendarDate(dateStr);
+            window.closeUserCalDayPopup();
             syncMonthlyRecordsForUser(user.uid).catch((e) => console.warn('Background monthly sync:', e));
 
             const summaryMsg = entryType === 'work'
@@ -9411,6 +9810,7 @@
             );
             renderUserCalendar();
             window.selectUserCalendarDate(dateStr);
+            window.closeUserCalDayPopup();
             syncMonthlyRecordsForUser(user.uid).catch((e) => console.warn('Background monthly sync:', e));
             announceScreenReader(`Cleared entry for ${dateStr}. It will not count in your timesheet.`);
             showNotification({
@@ -9712,12 +10112,12 @@
         const firstDow = new Date(year, month, 1).getDay();
         const { lastDay } = getMonthDateBounds(year, month);
 
-        grid.replaceChildren();
+        const memberGridFrag = document.createDocumentFragment();
         for (let blank = 0; blank < firstDow; blank += 1) {
             const emptyCell = document.createElement('div');
             emptyCell.className = 'ph-cal-cell is-empty';
             emptyCell.setAttribute('aria-hidden', 'true');
-            grid.appendChild(emptyCell);
+            memberGridFrag.appendChild(emptyCell);
         }
 
         for (let dayNum = 1; dayNum <= lastDay; dayNum += 1) {
@@ -9817,10 +10217,21 @@
                 }
             }
 
-            cell.addEventListener('click', () => window.selectMemberCalendarDate(dateStr));
-            cell.addEventListener('keydown', (e) => handleCalendarGridKeydown(e, grid, window.selectMemberCalendarDate));
-            grid.appendChild(cell);
+            memberGridFrag.appendChild(cell);
         }
+        if (grid.dataset.memberGridDelegated !== '1') {
+            grid.dataset.memberGridDelegated = '1';
+            grid.addEventListener('click', (e) => {
+                const cellEl = e.target.closest('.ph-cal-cell[data-date]');
+                if (cellEl) window.selectMemberCalendarDate(cellEl.dataset.date);
+            });
+            grid.addEventListener('keydown', (e) => {
+                if (e.target.closest('.ph-cal-cell[data-date]')) {
+                    handleCalendarGridKeydown(e, grid, window.selectMemberCalendarDate);
+                }
+            });
+        }
+        grid.replaceChildren(memberGridFrag);
     }
 
     window.selectMemberCalendarDate = (dateStr) => {
@@ -9833,11 +10244,17 @@
             el.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
         });
 
-        const parsed = moment(dateStr, 'YYYY-MM-DD', true);
         const headingEl = document.getElementById('memberCalSelectedHeading');
         const badgeEl = document.getElementById('memberCalSelectedBadge');
         const bodyEl = document.getElementById('memberCalDetailBody');
-        if (headingEl) headingEl.textContent = parsed.isValid() ? parsed.format('dddd, MMMM DD, YYYY') : dateStr;
+        const dateParts = /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr.split('-').map(Number) : null;
+        const parsedDow = dateParts ? new Date(dateParts[0], dateParts[1] - 1, dateParts[2]).getDay() : -1;
+        const parsed = { isValid: () => Boolean(dateParts), day: () => parsedDow };
+        if (headingEl) {
+            headingEl.textContent = dateParts
+                ? formatFastDateLong(dateParts[0], dateParts[1] - 1, dateParts[2], parsedDow)
+                : dateStr;
+        }
         if (badgeEl) badgeEl.textContent = dateStr;
         if (!bodyEl) return;
 
@@ -10622,11 +11039,27 @@
         const chipsEl = document.getElementById('employeeCalendarChips');
         if (!banner || !chipsEl) return;
 
-        const todayPh = window.payrollEngine?.getPhilippineDateString
-            ? window.payrollEngine.getPhilippineDateString(new Date())
-            : moment().format('YYYY-MM-DD');
-        const endWindow = moment(todayPh, 'YYYY-MM-DD').add(45, 'days').format('YYYY-MM-DD');
-        const map = await fetchPayrollCalendarMap(todayPh, endWindow);
+        const todayPh = getTodayPhFast();
+        const endDateObj = new Date(`${todayPh}T00:00:00Z`);
+        endDateObj.setUTCDate(endDateObj.getUTCDate() + 45);
+        const endWindow = endDateObj.toISOString().slice(0, 10);
+        const startYear = Number(todayPh.slice(0, 4));
+        const endYear = Number(endWindow.slice(0, 4));
+        let map = null;
+        if (
+            startYear === endYear &&
+            window.userCalendarState?.loadedYear === startYear &&
+            window.userCalendarState?.allAdminRulesByDate
+        ) {
+            map = {};
+            Object.keys(window.userCalendarState.allAdminRulesByDate).forEach((dKey) => {
+                if (dKey >= todayPh && dKey <= endWindow) {
+                    map[dKey] = window.userCalendarState.allAdminRulesByDate[dKey];
+                }
+            });
+        } else {
+            map = await fetchPayrollCalendarMap(todayPh, endWindow);
+        }
         const dates = Object.keys(map).sort().slice(0, 6);
 
         chipsEl.replaceChildren();
@@ -10636,15 +11069,19 @@
         }
 
         const dayTypes = window.payrollEngine?.PHILIPPINE_CALENDAR_DAY_TYPES || {};
+        const mShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const frag = document.createDocumentFragment();
         dates.forEach((dKey) => {
             const rule = map[dKey];
             const preset = dayTypes[rule.dayType] || dayTypes.other || { badgeTheme: 'gold' };
             const chip = document.createElement('span');
             chip.className = `cal-legend-pill cal-theme-${preset.badgeTheme || 'gold'}`;
-            const formatted = moment(dKey, 'YYYY-MM-DD').format('MMM DD');
+            const [, mm, dd] = dKey.split('-');
+            const formatted = `${mShort[Number(mm) - 1] || mm} ${dd}`;
             chip.textContent = `${formatted}: ${rule.label} (${Number(rule.workedMultiplier).toFixed(2)}×)`;
-            chipsEl.appendChild(chip);
+            frag.appendChild(chip);
         });
+        chipsEl.appendChild(frag);
         banner.style.display = 'block';
     };
 
@@ -11445,11 +11882,8 @@
       const rateInput = document.getElementById('dailyRate');
       if (rateInput) rateInput.value = String(empData.dailyRate);
     }
-    await Promise.all([
-      syncMonthlyRecordsForUser(uid),
-      window.loadUserCalendarMonth(),
-      window.loadUpcomingFirmCalendarBanner()
-    ]);
+    await window.loadUserCalendarMonth();
+    await window.loadUpcomingFirmCalendarBanner();
   };
 
   // Keep window.loadDailyLogs synced with the interactive Employee Calendar

@@ -1002,10 +1002,10 @@ document.getElementById('timeOutButton').addEventListener('click', async () => {
     const logDoc = doc(db, 'daily_logs', docId);
     await updateDoc(logDoc, { timeOut: timeStr });
     await loadTodayLogs();
-    await saveMonthlyRecord(); // Auto-save monthly record
     flashLatestRecord();
     setButtonBusy(btn, false);
     showToast('Time out recorded at ' + timeStr.substring(0, 5), 'success');
+    saveMonthlyRecord().catch((err) => console.warn('Background monthly sync:', err));
   } catch (e) {
     showToast('Error recording time out: ' + e.message, 'error', 3200);
     setButtonBusy(btn, false);
